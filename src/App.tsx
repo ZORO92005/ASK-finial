@@ -46,7 +46,7 @@ export function App() {
 
   return (
     <ThemeProvider>
-      <BrowserRouter>
+      <BrowserRouter basename={import.meta.env.BASE_URL}>
         <PageTransitionProvider>
           <SmartCursor />
           <ScrollToTopOnRoute />
