@@ -1,0 +1,66 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 800" width="1200" height="800">
+  <rect width="1200" height="800" fill="#fcfcfa"/>
+  <!-- Architectural Structural Grid -->
+  <g stroke="#eceae3" stroke-width="1" stroke-dasharray="6 6">
+    <line x1="120" y1="60" x2="120" y2="740"/>
+    <line x1="420" y1="60" x2="420" y2="740"/>
+    <line x1="780" y1="60" x2="780" y2="740"/>
+    <line x1="1080" y1="60" x2="1080" y2="740"/>
+    <line x1="60" y1="120" x2="1140" y2="120"/>
+    <line x1="60" y1="440" x2="1140" y2="440"/>
+    <line x1="60" y1="680" x2="1140" y2="680"/>
+  </g>
+  <!-- Title Block -->
+  <text x="120" y="92" font-family="Montserrat, sans-serif" font-size="14" letter-spacing="4" fill="#8c7350">GROUND FLOOR PLAN · LEVEL 00 · SCALE 1:100</text>
+  <text x="980" y="92" font-family="Montserrat, sans-serif" font-size="12" letter-spacing="3" fill="#777777">N ↑</text>
+
+  <!-- Courtyard & Reflecting Pool (Bottom Center) -->
+  <rect x="420" y="440" width="360" height="240" fill="#f2f4f0" stroke="#c8c4ba" stroke-width="2"/>
+  <rect x="470" y="490" width="260" height="140" fill="#d9ebf0" stroke="#7ba6b5" stroke-width="2"/>
+  <text x="600" y="565" text-anchor="middle" font-family="Montserrat, sans-serif" font-size="13" letter-spacing="2" fill="#4e7582">REFLECTING POOL</text>
+
+  <!-- Outer Masonry Walls -->
+  <g fill="none" stroke="#171717" stroke-width="6">
+    <!-- Living Wing (Left) -->
+    <rect x="120" y="120" width="300" height="560"/>
+    <!-- Entrance Foyer (Top Center) -->
+    <rect x="420" y="120" width="360" height="170"/>
+    <!-- Dining & Kitchen Wing (Right) -->
+    <rect x="780" y="120" width="300" height="560"/>
+  </g>
+
+  <!-- Interior Partition & Staircase Core -->
+  <g stroke="#171717" stroke-width="3" fill="none">
+    <line x1="780" y1="410" x2="1080" y2="410"/>
+    <!-- Helical / Linear Staircase Steps -->
+    <rect x="820" y="440" width="220" height="120" fill="#f5f5f3" stroke="#777777" stroke-width="1.5"/>
+    <line x1="848" y1="440" x2="848" y2="560" stroke="#777777" stroke-width="1.5"/>
+    <line x1="876" y1="440" x2="876" y2="560" stroke="#777777" stroke-width="1.5"/>
+    <line x1="904" y1="440" x2="904" y2="560" stroke="#777777" stroke-width="1.5"/>
+    <line x1="932" y1="440" x2="932" y2="560" stroke="#777777" stroke-width="1.5"/>
+    <line x1="960" y1="440" x2="960" y2="560" stroke="#777777" stroke-width="1.5"/>
+    <line x1="988" y1="440" x2="988" y2="560" stroke="#777777" stroke-width="1.5"/>
+    <line x1="1016" y1="440" x2="1016" y2="560" stroke="#777777" stroke-width="1.5"/>
+  </g>
+
+  <!-- Glazing Openings -->
+  <g stroke="#8c7350" stroke-width="4">
+    <line x1="420" y1="310" x2="420" y2="425"/>
+    <line x1="480" y1="290" x2="720" y2="290"/>
+    <line x1="780" y1="200" x2="780" y2="330"/>
+  </g>
+
+  <!-- Architectural Room Annotations -->
+  <g font-family="Cormorant Garamond, Georgia, serif" fill="#171717" text-anchor="middle">
+    <text x="600" y="205" font-size="24">Entrance Foyer</text>
+    <text x="270" y="385" font-size="26">Living Gallery</text>
+    <text x="930" y="270" font-size="24">Dining &amp; Kitchen</text>
+    <text x="600" y="472" font-size="20">Courtyard Terrace</text>
+  </g>
+  <g font-family="Montserrat, sans-serif" font-size="11" fill="#777777" text-anchor="middle">
+    <text x="600" y="226">5.4m × 3.2m</text>
+    <text x="270" y="408">5.8m × 10.4m</text>
+    <text x="930" y="294">5.8m × 6.0m</text>
+    <text x="930" y="582">STAIR TO LEVEL 01 ↑</text>
+  </g>
+</svg>

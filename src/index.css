@@ -1,0 +1,141 @@
+@import "tailwindcss";
+
+@layer base {
+  :root {
+    --bg-warm: #F4F2ED;
+    --bg-stone: #D9D5CD;
+    --ink-muted: #77746E;
+    --ink-charcoal: #242421;
+    --accent-purple: #A78BFA;
+    --hairline: rgba(36, 36, 33, 0.16);
+    --hairline-light: rgba(244, 242, 237, 0.18);
+  }
+
+  html.dark {
+    --bg-warm: #07070B;
+    --bg-stone: #110D1B;
+    --ink-muted: #A69EC2;
+    --ink-charcoal: #F4F2FB;
+    --accent-purple: #A78BFA;
+    --hairline: rgba(167, 139, 250, 0.22);
+    --hairline-light: rgba(167, 139, 250, 0.24);
+  }
+
+  html {
+    font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+    background-color: var(--bg-warm);
+    color: var(--ink-charcoal);
+    overflow-x: clip;
+    text-rendering: optimizeLegibility;
+    font-size: clamp(14px, 0.9vw + 10px, 17px);
+  }
+
+  body {
+    overflow-x: clip;
+    background-color: var(--bg-warm);
+    color: var(--ink-charcoal);
+    padding-left: env(safe-area-inset-left);
+    padding-right: env(safe-area-inset-right);
+    transition: background-color 0.45s cubic-bezier(0.22, 1, 0.36, 1), color 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+}
+
+/* Black & Purple Dark Mode Palette Overrides */
+html.dark .bg-\[\#F4F2ED\] {
+  background-color: #07070B !important;
+}
+
+html.dark .bg-\[\#F4F2ED\]\/95 {
+  background-color: rgba(7, 7, 11, 0.94) !important;
+}
+
+html.dark .bg-\[\#F4F2ED\]\/90 {
+  background-color: rgba(17, 13, 27, 0.92) !important;
+}
+
+html.dark .bg-\[\#D9D5CD\] {
+  background-color: #110D1B !important;
+}
+
+html.dark .bg-\[\#242421\] {
+  background-color: #0D0A16 !important;
+}
+
+html.dark .bg-\[\#242421\]\/92 {
+  background-color: rgba(13, 10, 22, 0.92) !important;
+}
+
+html.dark .bg-\[\#242421\]\/85 {
+  background-color: rgba(13, 10, 22, 0.88) !important;
+}
+
+html.dark .text-\[\#242421\] {
+  color: #F4F2FB !important;
+}
+
+html.dark .text-\[\#242421\]\/80 {
+  color: rgba(244, 242, 251, 0.82) !important;
+}
+
+html.dark .text-\[\#77746E\] {
+  color: #A69EC2 !important;
+}
+
+html.dark .border-\[\#242421\] {
+  border-color: #1B152C !important;
+}
+
+html.dark .border-\[\#242421\]\/14,
+html.dark .border-\[\#242421\]\/15,
+html.dark .border-\[\#242421\]\/20,
+html.dark .border-\[\#242421\]\/25,
+html.dark .border-\[\#242421\]\/30 {
+  border-color: rgba(167, 139, 250, 0.28) !important;
+}
+
+html.dark .border-b-\[\#242421\]\/14 {
+  border-bottom-color: rgba(167, 139, 250, 0.22) !important;
+}
+
+html.dark .hover\:bg-\[\#242421\]:hover {
+  background-color: #A78BFA !important;
+}
+
+html.dark .hover\:text-\[\#F4F2ED\]:hover {
+  color: #07070B !important;
+}
+
+html.dark .hover\:text-\[\#242421\]:hover {
+  color: #C4B5FD !important;
+}
+
+html.dark .hover\:text-\[\#77746E\]:hover {
+  color: #A78BFA !important;
+}
+
+html.dark .after\:bg-\[\#242421\]::after {
+  background-color: #A78BFA !important;
+}
+
+html.dark .bg-\[\#242421\]\/16 {
+  background-color: rgba(167, 139, 250, 0.18) !important;
+}
+
+.font-display {
+  font-family: 'Instrument Serif', Georgia, serif;
+}
+
+.font-mono-arch {
+  font-family: 'Space Mono', monospace;
+}
+
+.clip-mask-hidden {
+  overflow: hidden;
+}
+
+.reduce-motion *, .reduce-motion *::before, .reduce-motion *::after {
+  animation-duration: 0.01ms !important;
+  animation-iteration-count: 1 !important;
+  transition-duration: 0.01ms !important;
+  scroll-behavior: auto !important;
+}
