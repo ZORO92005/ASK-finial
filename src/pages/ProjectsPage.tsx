@@ -11,7 +11,7 @@ import { usePageTransition } from '../components/PageTransition';
 import { useDocumentMeta } from '../hooks/useDocumentMeta';
 import { useLenis } from '../hooks/useLenis';
 import { prefersReducedMotion } from '../lib/gsap';
-import { ASK_PROJECTS } from '../data/askStudioData';
+import { useProjectStore } from '../data/projectStore';
 
 const CATEGORIES = ['All', 'Residential', 'Commercial', 'Residential Complexes', 'Bungalows'] as const;
 
@@ -23,14 +23,15 @@ export function ProjectsPage() {
   );
   const [activeCategory, setActiveCategory] = useState<string>('All');
   const { transitionTo } = usePageTransition();
+  const { visibleProjects } = useProjectStore();
   const lenisRef = useLenis(!prefersReducedMotion());
 
   const filtered = useMemo(
     () =>
       activeCategory === 'All'
-        ? ASK_PROJECTS
-        : ASK_PROJECTS.filter((p) => p.category === activeCategory),
-    [activeCategory]
+        ? visibleProjects
+        : visibleProjects.filter((p) => p.category === activeCategory),
+    [activeCategory, visibleProjects]
   );
 
   return (

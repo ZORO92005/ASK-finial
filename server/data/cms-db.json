@@ -1,0 +1,1207 @@
+{
+  "published": {
+    "pages": {
+      "home": [
+        {
+          "id": "home-hero",
+          "type": "hero",
+          "label": "Hero Showcase (Video & Headline)",
+          "visible": true,
+          "locked": true,
+          "eyebrow": "Dhar, Madhya Pradesh · Projects in Bilaspur, Chhattisgarh",
+          "heading": "Architecture Designed Around Life.",
+          "subheading": "Residential & commercial architecture, 3D visualisation, and structural planning — established 2020.",
+          "mediaType": "video",
+          "videoUrl": "/assets/video/hero-d5-medium.mp4",
+          "mobileVideoUrl": "/assets/video/hero-d5-low.mp4",
+          "posterUrl": "/assets/cinema/proto-hero-pool.webp",
+          "imageUrl": "/assets/cinema/proto-hero-pool.webp",
+          "scrimOpacity": 0.16,
+          "spacing": "normal",
+          "buttons": [
+            {
+              "label": "Explore Projects →",
+              "link": "/projects"
+            },
+            {
+              "label": "Contact",
+              "link": "/contact"
+            }
+          ]
+        },
+        {
+          "id": "home-studio-intro",
+          "type": "intro",
+          "label": "01 — Studio Introduction",
+          "visible": true,
+          "locked": true,
+          "eyebrow": "01 — Studio Introduction",
+          "heading": "ASK Architectural Studio was established in 2020 around functional design.",
+          "body": "Working across residential architecture, commercial design, architectural planning, structural planning, and 3D architectural visualisation, ASK Architectural Studio pairs clear floor plans with articulated 3D elevations.",
+          "mediaType": "image",
+          "imageUrl": "/assets/projects/gautham-residence.webp",
+          "background": "#F4F2ED",
+          "spacing": "normal",
+          "buttons": [
+            {
+              "label": "About the Studio →",
+              "link": "/studio"
+            }
+          ]
+        },
+        {
+          "id": "home-vision-scene",
+          "type": "vision",
+          "label": "Pinned Vision & Oculus Scene",
+          "visible": true,
+          "locked": true,
+          "eyebrow": "ASK ARCHITECTURAL STUDIO",
+          "heading": "Thoughtful Planning · Structural Clarity · 3D Visualisation",
+          "body": "Choreographed daylight, structural honesty, and spatial calm.",
+          "mediaType": "image",
+          "imageUrl": "/assets/cinema/proto-oculus.webp",
+          "videoUrl": "/assets/video/chapter-courtyard.mp4",
+          "background": "#242421",
+          "spacing": "normal"
+        },
+        {
+          "id": "home-blueprint-stages",
+          "type": "blueprint-stages",
+          "label": "Blueprint-to-Reality Stages",
+          "visible": true,
+          "locked": true,
+          "eyebrow": "Design / Delivery Approach",
+          "heading": "Blueprint-to-Reality Transformation",
+          "body": "Short narrative supported by process imagery, sketches, models or material details.",
+          "background": "#141413",
+          "spacing": "normal",
+          "extraImages": [
+            {
+              "label": "Architectural Sketch",
+              "caption": "Early spatial massing and circulation diagram.",
+              "url": "/assets/floorplans/indore-ground-floor.svg"
+            },
+            {
+              "label": "Technical Blueprint",
+              "caption": "Coordinated level geometry and structural grid.",
+              "url": "/assets/floorplans/indore-first-floor.svg"
+            },
+            {
+              "label": "Structural Envelope",
+              "caption": "Cantilevered slab and daylight aperture study.",
+              "url": "/assets/cinema/proto-canopy.webp"
+            },
+            {
+              "label": "Realistic Visualization",
+              "caption": "Calibrated daylight, atmosphere, and material surface.",
+              "url": "/assets/d5/d5-golden-aerial.webp"
+            }
+          ]
+        }
+      ],
+      "studio": [
+        {
+          "id": "studio-header",
+          "type": "page-header",
+          "label": "Studio Header & Hero Panorama",
+          "visible": true,
+          "locked": true,
+          "eyebrow": "Est. 2020 · Architecture and Design",
+          "heading": "ASK Architectural Studio",
+          "subheading": "An architecture and design practice established in 2020, associated with Dhar, Madhya Pradesh, and delivering residential and commercial projects across Bilaspur, Chhattisgarh.",
+          "mediaType": "image",
+          "imageUrl": "/assets/d5/d5-oval-courtyard.webp",
+          "spacing": "normal"
+        }
+      ],
+      "services": [
+        {
+          "id": "services-header",
+          "type": "page-header",
+          "label": "Services Overview Header",
+          "visible": true,
+          "locked": true,
+          "eyebrow": "Practice Capabilities",
+          "heading": "Architectural Services",
+          "subheading": "ASK Architectural Studio offers architectural design, residential and commercial planning, 3D architectural visualisation, structural planning, floor plans, and Vastu-oriented residential planning where applicable.",
+          "spacing": "normal"
+        }
+      ],
+      "projects": [
+        {
+          "id": "projects-header",
+          "type": "page-header",
+          "label": "Projects Archive Header",
+          "visible": true,
+          "locked": true,
+          "eyebrow": "Portfolio Archive",
+          "heading": "Selected Projects",
+          "subheading": "Residential, commercial, residential complex, and bungalow commissions. Representative architectural visuals are displayed where project-specific photographs are pending.",
+          "spacing": "normal"
+        }
+      ],
+      "locations": [
+        {
+          "id": "locations-header",
+          "type": "page-header",
+          "label": "Locations Directory Header",
+          "visible": true,
+          "locked": true,
+          "eyebrow": "Geographic Directory · Spatial Index",
+          "heading": "Project Locations",
+          "subheading": "Explore ASK Architectural Studio commissions plotted across Bilaspur and central India. Select any architectural marker to inspect site context, launch Google Maps directions, or jump directly to the project's 3D model and blueprint set.",
+          "spacing": "normal"
+        },
+        {
+          "id": "locations-custom-mxvh5hlw",
+          "type": "editorial-media",
+          "label": "Custom editorial media",
+          "visible": true,
+          "eyebrow": "ASK Architectural Studio",
+          "heading": "New Architectural Section",
+          "body": "Add editorial narrative, project highlights, or visual showcases.",
+          "background": "#F4F2ED",
+          "spacing": "normal",
+          "mediaType": "image",
+          "imageUrl": "/assets/cinema/hero-sunlit-ridge.webp",
+          "buttons": [
+            {
+              "label": "Explore Projects →",
+              "link": "/projects"
+            }
+          ]
+        }
+      ],
+      "models": [
+        {
+          "id": "models-header",
+          "type": "page-header",
+          "label": "3D Models Gallery Header",
+          "visible": true,
+          "locked": true,
+          "eyebrow": "Interactive Spatial Gallery · GLB / GLTF",
+          "heading": "Project 3D Models",
+          "subheading": "Orbit, zoom, and pan through ASK Architectural Studio's 3D massing studies. Models are lazy-loaded individually on demand; high-resolution geometry is fetched only when requested.",
+          "spacing": "normal"
+        }
+      ],
+      "blueprints": [
+        {
+          "id": "blueprints-header",
+          "type": "page-header",
+          "label": "Blueprints Library Header",
+          "visible": true,
+          "locked": true,
+          "eyebrow": "Technical Drawing Archive · PDF / PNG / JPG",
+          "heading": "Architectural Blueprints",
+          "subheading": "Browse coordinated floor plans, elevations, sections, site plans, structural drawings, and MEP layouts organized by project. Pan, zoom, and inspect sheets with controlled studio distribution.",
+          "spacing": "normal"
+        }
+      ],
+      "contact": [
+        {
+          "id": "contact-header",
+          "type": "page-header",
+          "label": "Contact Page Header",
+          "visible": true,
+          "locked": true,
+          "eyebrow": "Project Enquiries",
+          "heading": "Contact ASK Architectural Studio",
+          "subheading": "Share your plot location, project category, and planning requirements to start a conversation.",
+          "spacing": "normal"
+        }
+      ]
+    },
+    "services": [
+      {
+        "id": "architectural-design",
+        "index": "01",
+        "title": "Architectural Design",
+        "description": "Comprehensive spatial design shaped around site orientation, climate response, and everyday human circulation.",
+        "capabilities": [
+          "Concept massing",
+          "Spatial zoning",
+          "Envelope articulation"
+        ],
+        "image": "/assets/cinema/hero-sunlit-ridge.webp"
+      },
+      {
+        "id": "residential-planning",
+        "index": "02",
+        "title": "Residential Planning",
+        "description": "Thoughtful planning for independent homes, bungalows, and multi-storey residential complexes, including Vastu-oriented residential planning where applicable.",
+        "capabilities": [
+          "Vastu-oriented layouts",
+          "Daylight & ventilation",
+          "Multi-family planning"
+        ],
+        "image": "/assets/projects/gautham-residence.webp"
+      },
+      {
+        "id": "commercial-design",
+        "index": "03",
+        "title": "Commercial Design",
+        "description": "Functional, durable commercial environments balancing operational efficiency, structural clarity, and clear street presence.",
+        "capabilities": [
+          "Commercial zoning",
+          "Facade systems",
+          "Structural coordination"
+        ],
+        "image": "/assets/cinema/hero-cantilever-pool.webp"
+      },
+      {
+        "id": "3d-visualisation",
+        "index": "04",
+        "title": "3D Visualisation",
+        "description": "Photorealistic 3D architectural visualisation and lighting studies allowing clients to review spatial proportions and materials prior to construction.",
+        "capabilities": [
+          "Exterior & interior renders",
+          "Day & twilight studies",
+          "Material previews"
+        ],
+        "image": "/assets/d5/d5-golden-aerial.webp"
+      },
+      {
+        "id": "structural-planning",
+        "index": "05",
+        "title": "Structural Planning & Design",
+        "description": "Coordinated structural planning and technical drawings integrated directly with architectural intent for safe, efficient execution.",
+        "capabilities": [
+          "Structural framing layouts",
+          "Working drawings",
+          "Column & slab grids"
+        ],
+        "image": "/assets/d5/d5-night-pool.webp"
+      },
+      {
+        "id": "floor-plans-elevations",
+        "index": "06",
+        "title": "Floor Plans & 3D Elevations",
+        "description": "Clear, build-ready floor plans paired with articulated 3D elevations that express proportion, shadow lines, and material honesty.",
+        "capabilities": [
+          "Detailed floor plans",
+          "3D facade elevations",
+          "Dimensioned layouts"
+        ],
+        "image": "/assets/d5/d5-curvilinear-soffit.webp"
+      }
+    ],
+    "philosophy": [
+      {
+        "index": "01",
+        "title": "Thoughtful Planning",
+        "text": "Draft editorial note: Every residence and commercial space begins with site orientation, circulation efficiency, and Vastu-oriented planning where requested."
+      },
+      {
+        "index": "02",
+        "title": "Structural Clarity",
+        "text": "Draft editorial note: Architectural intent and structural planning are developed together so columns, spans, and elevations remain coherent."
+      },
+      {
+        "index": "03",
+        "title": "Visualisation Before Build",
+        "text": "Draft editorial note: Detailed floor plans and 3D visualisations help clients understand proportion, daylight, and materiality before execution."
+      }
+    ],
+    "processStages": [
+      {
+        "stage": "01 Discovery & Brief",
+        "description": "Review plot dimensions, site context, family or commercial requirements, and Vastu preferences where applicable.",
+        "deliverable": "Initial brief & site assessment",
+        "media": "/assets/floorplans/indore-ground-floor.svg",
+        "isSvg": true
+      },
+      {
+        "stage": "02 Floor Plans & Concept",
+        "description": "Develop functional floor plans, circulation zoning, and early spatial massing options.",
+        "deliverable": "Concept floor plans",
+        "media": "/assets/floorplans/indore-first-floor.svg",
+        "isSvg": true
+      },
+      {
+        "stage": "03 3D Elevations & Visualisation",
+        "description": "Articulate facade proportions, overhangs, and material palettes through 3D architectural visualisation.",
+        "deliverable": "3D elevations & exterior renders",
+        "media": "/assets/d5/d5-golden-aerial.webp",
+        "isSvg": false
+      },
+      {
+        "stage": "04 Structural Planning",
+        "description": "Coordinate structural framing, column layouts, and slab details alongside architectural drawings.",
+        "deliverable": "Structural planning & drawings",
+        "media": "/assets/d5/d5-night-pool.webp",
+        "isSvg": false
+      },
+      {
+        "stage": "05 Working Documentation",
+        "description": "Prepare detailed architectural and structural drawing sets required for site execution.",
+        "deliverable": "Working drawings & schedules",
+        "media": "/assets/floorplans/atelier-penthouse-plan.svg",
+        "isSvg": true
+      },
+      {
+        "stage": "06 Review & Handover",
+        "description": "Finalise drawing deliverables and support client review prior to construction.",
+        "deliverable": "Complete project drawing package",
+        "media": "/assets/panoramas/courtyard-terrace.webp",
+        "isSvg": false
+      }
+    ],
+    "studioInfo": {
+      "name": "ASK Architectural Studio",
+      "shortName": "ASK",
+      "tagline": "Thoughtful Architecture. Timeless Spaces.",
+      "heroHeadline": "Architecture Designed Around Life.",
+      "established": "2020",
+      "industry": "Architecture and Design",
+      "locations": "Dhar, Madhya Pradesh · Projects in Bilaspur, Chhattisgarh",
+      "addressPlaceholder": "Dhar, Madhya Pradesh (Official office address to be confirmed)",
+      "emailPlaceholder": "enquiry@askarchitecturalstudio.example (Official email to be confirmed)",
+      "phonePlaceholder": "+91 00000 00000 (Official phone number to be confirmed)"
+    },
+    "animations": {
+      "scrollTriggered": true,
+      "fadeAnimations": true,
+      "imageReveals": true,
+      "textReveals": true,
+      "parallax": true,
+      "parallaxIntensity": 1,
+      "scrollScrub": true,
+      "videoAutoplay": true,
+      "videoMuted": true,
+      "videoLoop": true,
+      "durationMultiplier": 1,
+      "delayMs": 0,
+      "transitionSpeedMs": 600,
+      "sectionTransitions": true
+    },
+    "design": {
+      "logoText": "ASK",
+      "logoItalic": "Architectural Studio",
+      "logoImageUrl": "",
+      "displayFont": "Instrument Serif",
+      "bodyFont": "Plus Jakarta Sans",
+      "monoFont": "Space Mono",
+      "bgWarm": "#F4F2ED",
+      "bgStone": "#D9D5CD",
+      "inkCharcoal": "#242421",
+      "accentPurple": "#A78BFA",
+      "sectionSpacing": "normal",
+      "buttonRadius": "0px",
+      "showLoadingScreen": true,
+      "showFooter": true
+    },
+    "modelDefaults": {
+      "enableRotate": true,
+      "enableZoom": true,
+      "enablePan": true,
+      "defaultCameraPreset": "aerial",
+      "autoLoadHighQuality": false
+    }
+  },
+  "draft": {
+    "pages": {
+      "home": [
+        {
+          "id": "home-hero",
+          "type": "hero",
+          "label": "Hero Showcase (Video & Headline)",
+          "visible": true,
+          "locked": true,
+          "eyebrow": "Dhar, Madhya Pradesh · Projects in Bilaspur, Chhattisgarh",
+          "heading": "Architecture Designed Around Life.",
+          "subheading": "Residential & commercial architecture, 3D visualisation, and structural planning — established 2020.",
+          "mediaType": "video",
+          "videoUrl": "/assets/video/hero-d5-medium.mp4",
+          "mobileVideoUrl": "/assets/video/hero-d5-low.mp4",
+          "posterUrl": "/assets/cinema/proto-hero-pool.webp",
+          "imageUrl": "/assets/cinema/proto-hero-pool.webp",
+          "scrimOpacity": 0.16,
+          "spacing": "normal",
+          "buttons": [
+            {
+              "label": "Explore Projects →",
+              "link": "/projects"
+            },
+            {
+              "label": "Contact",
+              "link": "/contact"
+            }
+          ]
+        },
+        {
+          "id": "home-studio-intro",
+          "type": "intro",
+          "label": "01 — Studio Introduction",
+          "visible": true,
+          "locked": true,
+          "eyebrow": "01 — Studio Introduction",
+          "heading": "ASK Architectural Studio was established in 2020 around functional design.",
+          "body": "Working across residential architecture, commercial design, architectural planning, structural planning, and 3D architectural visualisation, ASK Architectural Studio pairs clear floor plans with articulated 3D elevations.",
+          "mediaType": "image",
+          "imageUrl": "/assets/projects/gautham-residence.webp",
+          "background": "#F4F2ED",
+          "spacing": "normal",
+          "buttons": [
+            {
+              "label": "About the Studio →",
+              "link": "/studio"
+            }
+          ]
+        },
+        {
+          "id": "home-vision-scene",
+          "type": "vision",
+          "label": "Pinned Vision & Oculus Scene",
+          "visible": true,
+          "locked": true,
+          "eyebrow": "ASK ARCHITECTURAL STUDIO",
+          "heading": "Thoughtful Planning · Structural Clarity · 3D Visualisation",
+          "body": "Choreographed daylight, structural honesty, and spatial calm.",
+          "mediaType": "image",
+          "imageUrl": "/assets/cinema/proto-oculus.webp",
+          "videoUrl": "/assets/video/chapter-courtyard.mp4",
+          "background": "#242421",
+          "spacing": "normal"
+        },
+        {
+          "id": "home-blueprint-stages",
+          "type": "blueprint-stages",
+          "label": "Blueprint-to-Reality Stages",
+          "visible": true,
+          "locked": true,
+          "eyebrow": "Design / Delivery Approach",
+          "heading": "Blueprint-to-Reality Transformation",
+          "body": "Short narrative supported by process imagery, sketches, models or material details.",
+          "background": "#141413",
+          "spacing": "normal",
+          "extraImages": [
+            {
+              "label": "Architectural Sketch",
+              "caption": "Early spatial massing and circulation diagram.",
+              "url": "/assets/floorplans/indore-ground-floor.svg"
+            },
+            {
+              "label": "Technical Blueprint",
+              "caption": "Coordinated level geometry and structural grid.",
+              "url": "/assets/floorplans/indore-first-floor.svg"
+            },
+            {
+              "label": "Structural Envelope",
+              "caption": "Cantilevered slab and daylight aperture study.",
+              "url": "/assets/cinema/proto-canopy.webp"
+            },
+            {
+              "label": "Realistic Visualization",
+              "caption": "Calibrated daylight, atmosphere, and material surface.",
+              "url": "/assets/d5/d5-golden-aerial.webp"
+            }
+          ]
+        }
+      ],
+      "studio": [
+        {
+          "id": "studio-header",
+          "type": "page-header",
+          "label": "Studio Header & Hero Panorama",
+          "visible": true,
+          "locked": true,
+          "eyebrow": "Est. 2020 · Architecture and Design",
+          "heading": "ASK Architectural Studio",
+          "subheading": "An architecture and design practice established in 2020, associated with Dhar, Madhya Pradesh, and delivering residential and commercial projects across Bilaspur, Chhattisgarh.",
+          "mediaType": "image",
+          "imageUrl": "/assets/d5/d5-oval-courtyard.webp",
+          "spacing": "normal"
+        }
+      ],
+      "services": [
+        {
+          "id": "services-header",
+          "type": "page-header",
+          "label": "Services Overview Header",
+          "visible": true,
+          "locked": true,
+          "eyebrow": "Practice Capabilities",
+          "heading": "Architectural Services",
+          "subheading": "ASK Architectural Studio offers architectural design, residential and commercial planning, 3D architectural visualisation, structural planning, floor plans, and Vastu-oriented residential planning where applicable.",
+          "spacing": "normal"
+        }
+      ],
+      "projects": [
+        {
+          "id": "projects-header",
+          "type": "page-header",
+          "label": "Projects Archive Header",
+          "visible": true,
+          "locked": true,
+          "eyebrow": "Portfolio Archive",
+          "heading": "Selected Projects",
+          "subheading": "Residential, commercial, residential complex, and bungalow commissions. Representative architectural visuals are displayed where project-specific photographs are pending.",
+          "spacing": "normal"
+        }
+      ],
+      "locations": [
+        {
+          "id": "locations-header",
+          "type": "page-header",
+          "label": "Locations Directory Header",
+          "visible": true,
+          "locked": true,
+          "eyebrow": "Geographic Directory · Spatial Index",
+          "heading": "Project Locations",
+          "subheading": "Explore ASK Architectural Studio commissions plotted across Bilaspur and central India. Select any architectural marker to inspect site context, launch Google Maps directions, or jump directly to the project's 3D model and blueprint set.",
+          "spacing": "normal"
+        }
+      ],
+      "models": [
+        {
+          "id": "models-header",
+          "type": "page-header",
+          "label": "3D Models Gallery Header",
+          "visible": true,
+          "locked": true,
+          "eyebrow": "Interactive Spatial Gallery · GLB / GLTF",
+          "heading": "Project 3D Models",
+          "subheading": "Orbit, zoom, and pan through ASK Architectural Studio's 3D massing studies. Models are lazy-loaded individually on demand; high-resolution geometry is fetched only when requested.",
+          "spacing": "normal"
+        }
+      ],
+      "blueprints": [
+        {
+          "id": "blueprints-header",
+          "type": "page-header",
+          "label": "Blueprints Library Header",
+          "visible": true,
+          "locked": true,
+          "eyebrow": "Technical Drawing Archive · PDF / PNG / JPG",
+          "heading": "Architectural Blueprints",
+          "subheading": "Browse coordinated floor plans, elevations, sections, site plans, structural drawings, and MEP layouts organized by project. Pan, zoom, and inspect sheets with controlled studio distribution.",
+          "spacing": "normal"
+        }
+      ],
+      "contact": [
+        {
+          "id": "contact-header",
+          "type": "page-header",
+          "label": "Contact Page Header",
+          "visible": true,
+          "locked": true,
+          "eyebrow": "Project Enquiries",
+          "heading": "Contact ASK Architectural Studio",
+          "subheading": "Share your plot location, project category, and planning requirements to start a conversation.",
+          "spacing": "normal"
+        }
+      ]
+    },
+    "services": [
+      {
+        "id": "architectural-design",
+        "index": "01",
+        "title": "Architectural Design",
+        "description": "Comprehensive spatial design shaped around site orientation, climate response, and everyday human circulation.",
+        "capabilities": [
+          "Concept massing",
+          "Spatial zoning",
+          "Envelope articulation"
+        ],
+        "image": "/assets/cinema/hero-sunlit-ridge.webp"
+      },
+      {
+        "id": "residential-planning",
+        "index": "02",
+        "title": "Residential Planning",
+        "description": "Thoughtful planning for independent homes, bungalows, and multi-storey residential complexes, including Vastu-oriented residential planning where applicable.",
+        "capabilities": [
+          "Vastu-oriented layouts",
+          "Daylight & ventilation",
+          "Multi-family planning"
+        ],
+        "image": "/assets/projects/gautham-residence.webp"
+      },
+      {
+        "id": "commercial-design",
+        "index": "03",
+        "title": "Commercial Design",
+        "description": "Functional, durable commercial environments balancing operational efficiency, structural clarity, and clear street presence.",
+        "capabilities": [
+          "Commercial zoning",
+          "Facade systems",
+          "Structural coordination"
+        ],
+        "image": "/assets/cinema/hero-cantilever-pool.webp"
+      },
+      {
+        "id": "3d-visualisation",
+        "index": "04",
+        "title": "3D Visualisation",
+        "description": "Photorealistic 3D architectural visualisation and lighting studies allowing clients to review spatial proportions and materials prior to construction.",
+        "capabilities": [
+          "Exterior & interior renders",
+          "Day & twilight studies",
+          "Material previews"
+        ],
+        "image": "/assets/d5/d5-golden-aerial.webp"
+      },
+      {
+        "id": "structural-planning",
+        "index": "05",
+        "title": "Structural Planning & Design",
+        "description": "Coordinated structural planning and technical drawings integrated directly with architectural intent for safe, efficient execution.",
+        "capabilities": [
+          "Structural framing layouts",
+          "Working drawings",
+          "Column & slab grids"
+        ],
+        "image": "/assets/d5/d5-night-pool.webp"
+      },
+      {
+        "id": "floor-plans-elevations",
+        "index": "06",
+        "title": "Floor Plans & 3D Elevations",
+        "description": "Clear, build-ready floor plans paired with articulated 3D elevations that express proportion, shadow lines, and material honesty.",
+        "capabilities": [
+          "Detailed floor plans",
+          "3D facade elevations",
+          "Dimensioned layouts"
+        ],
+        "image": "/assets/d5/d5-curvilinear-soffit.webp"
+      }
+    ],
+    "philosophy": [
+      {
+        "index": "01",
+        "title": "Thoughtful Planning",
+        "text": "Draft editorial note: Every residence and commercial space begins with site orientation, circulation efficiency, and Vastu-oriented planning where requested."
+      },
+      {
+        "index": "02",
+        "title": "Structural Clarity",
+        "text": "Draft editorial note: Architectural intent and structural planning are developed together so columns, spans, and elevations remain coherent."
+      },
+      {
+        "index": "03",
+        "title": "Visualisation Before Build",
+        "text": "Draft editorial note: Detailed floor plans and 3D visualisations help clients understand proportion, daylight, and materiality before execution."
+      }
+    ],
+    "processStages": [
+      {
+        "stage": "01 Discovery & Brief",
+        "description": "Review plot dimensions, site context, family or commercial requirements, and Vastu preferences where applicable.",
+        "deliverable": "Initial brief & site assessment",
+        "media": "/assets/floorplans/indore-ground-floor.svg",
+        "isSvg": true
+      },
+      {
+        "stage": "02 Floor Plans & Concept",
+        "description": "Develop functional floor plans, circulation zoning, and early spatial massing options.",
+        "deliverable": "Concept floor plans",
+        "media": "/assets/floorplans/indore-first-floor.svg",
+        "isSvg": true
+      },
+      {
+        "stage": "03 3D Elevations & Visualisation",
+        "description": "Articulate facade proportions, overhangs, and material palettes through 3D architectural visualisation.",
+        "deliverable": "3D elevations & exterior renders",
+        "media": "/assets/d5/d5-golden-aerial.webp",
+        "isSvg": false
+      },
+      {
+        "stage": "04 Structural Planning",
+        "description": "Coordinate structural framing, column layouts, and slab details alongside architectural drawings.",
+        "deliverable": "Structural planning & drawings",
+        "media": "/assets/d5/d5-night-pool.webp",
+        "isSvg": false
+      },
+      {
+        "stage": "05 Working Documentation",
+        "description": "Prepare detailed architectural and structural drawing sets required for site execution.",
+        "deliverable": "Working drawings & schedules",
+        "media": "/assets/floorplans/atelier-penthouse-plan.svg",
+        "isSvg": true
+      },
+      {
+        "stage": "06 Review & Handover",
+        "description": "Finalise drawing deliverables and support client review prior to construction.",
+        "deliverable": "Complete project drawing package",
+        "media": "/assets/panoramas/courtyard-terrace.webp",
+        "isSvg": false
+      }
+    ],
+    "studioInfo": {
+      "name": "ASK Architectural Studio",
+      "shortName": "ASK",
+      "tagline": "Thoughtful Architecture. Timeless Spaces.",
+      "heroHeadline": "Architecture Designed Around Life.",
+      "established": "2020",
+      "industry": "Architecture and Design",
+      "locations": "Dhar, Madhya Pradesh · Projects in Bilaspur, Chhattisgarh",
+      "addressPlaceholder": "Dhar, Madhya Pradesh (Official office address to be confirmed)",
+      "emailPlaceholder": "enquiry@askarchitecturalstudio.example (Official email to be confirmed)",
+      "phonePlaceholder": "+91 00000 00000 (Official phone number to be confirmed)"
+    },
+    "animations": {
+      "scrollTriggered": true,
+      "fadeAnimations": true,
+      "imageReveals": true,
+      "textReveals": true,
+      "parallax": true,
+      "parallaxIntensity": 1,
+      "scrollScrub": true,
+      "videoAutoplay": true,
+      "videoMuted": true,
+      "videoLoop": true,
+      "durationMultiplier": 1,
+      "delayMs": 0,
+      "transitionSpeedMs": 600,
+      "sectionTransitions": true
+    },
+    "design": {
+      "logoText": "ASK",
+      "logoItalic": "Architectural Studio",
+      "logoImageUrl": "",
+      "displayFont": "Instrument Serif",
+      "bodyFont": "Plus Jakarta Sans",
+      "monoFont": "Space Mono",
+      "bgWarm": "#F4F2ED",
+      "bgStone": "#D9D5CD",
+      "inkCharcoal": "#242421",
+      "accentPurple": "#A78BFA",
+      "sectionSpacing": "normal",
+      "buttonRadius": "0px",
+      "showLoadingScreen": true,
+      "showFooter": true
+    },
+    "modelDefaults": {
+      "enableRotate": true,
+      "enableZoom": true,
+      "enablePan": true,
+      "defaultCameraPreset": "aerial",
+      "autoLoadHighQuality": false
+    }
+  },
+  "revisions": [],
+  "activityLog": [
+    {
+      "id": "632ffe7e-214b-49ac-bf3d-84f3c1b5ca00",
+      "timestamp": "2026-12-20T06:42:50.090Z",
+      "actor": "karansharma836859@gmail.com",
+      "action": "Saved Draft",
+      "target": "Removed section from locations"
+    },
+    {
+      "id": "7d217e08-6677-44b8-86d1-2422fc480c06",
+      "timestamp": "2026-12-20T06:42:50.084Z",
+      "actor": "karansharma836859@gmail.com",
+      "action": "Saved Draft",
+      "target": "Removed section from locations"
+    },
+    {
+      "id": "5e686c8c-4ced-4114-9a78-c258565a4e31",
+      "timestamp": "2026-12-20T06:42:49.831Z",
+      "actor": "karansharma836859@gmail.com",
+      "action": "Saved Draft",
+      "target": "Removed section from locations"
+    },
+    {
+      "id": "878c2aa1-3c0d-436b-96b0-637ebf25a6e1",
+      "timestamp": "2026-12-20T06:42:49.826Z",
+      "actor": "karansharma836859@gmail.com",
+      "action": "Saved Draft",
+      "target": "Removed section from locations"
+    },
+    {
+      "id": "dc175ec1-bace-441f-869b-1d268a3e5a88",
+      "timestamp": "2026-12-20T06:42:49.283Z",
+      "actor": "karansharma836859@gmail.com",
+      "action": "Saved Draft",
+      "target": "Removed section from locations"
+    },
+    {
+      "id": "31900da7-c66b-475d-ab02-0140203a92da",
+      "timestamp": "2026-12-20T06:42:49.278Z",
+      "actor": "karansharma836859@gmail.com",
+      "action": "Saved Draft",
+      "target": "Removed section from locations"
+    },
+    {
+      "id": "aec5bf60-ca87-493d-be40-9641a3bce10b",
+      "timestamp": "2026-12-20T06:42:41.917Z",
+      "actor": "karansharma836859@gmail.com",
+      "action": "Saved Draft",
+      "target": "Removed section from projects"
+    },
+    {
+      "id": "b084c369-ae09-49ca-9d43-98e6684507f5",
+      "timestamp": "2026-12-20T06:42:41.912Z",
+      "actor": "karansharma836859@gmail.com",
+      "action": "Saved Draft",
+      "target": "Removed section from projects"
+    },
+    {
+      "id": "66150aeb-29d5-4247-84ee-456ddd84bd30",
+      "timestamp": "2026-12-20T06:42:41.696Z",
+      "actor": "karansharma836859@gmail.com",
+      "action": "Saved Draft",
+      "target": "Removed section from projects"
+    },
+    {
+      "id": "64400d1a-60c2-4c13-bba9-ec493c831aef",
+      "timestamp": "2026-12-20T06:42:41.692Z",
+      "actor": "karansharma836859@gmail.com",
+      "action": "Saved Draft",
+      "target": "Removed section from projects"
+    },
+    {
+      "id": "bf624259-0b44-433c-8503-d1753443ec50",
+      "timestamp": "2026-12-20T06:42:41.410Z",
+      "actor": "karansharma836859@gmail.com",
+      "action": "Saved Draft",
+      "target": "Removed section from projects"
+    },
+    {
+      "id": "8f18dbf4-4574-4ff4-8316-95e80aaf0848",
+      "timestamp": "2026-12-20T06:42:41.405Z",
+      "actor": "karansharma836859@gmail.com",
+      "action": "Saved Draft",
+      "target": "Removed section from projects"
+    },
+    {
+      "id": "b5d3163c-554a-44a4-86e5-d42f973be14c",
+      "timestamp": "2026-12-20T06:40:38.086Z",
+      "actor": "karansharma836859@gmail.com",
+      "action": "Saved Draft",
+      "target": "Removed section from contact"
+    },
+    {
+      "id": "b6d6559e-1e6b-4ec2-9459-5a283beb7b7c",
+      "timestamp": "2026-12-20T06:40:38.081Z",
+      "actor": "karansharma836859@gmail.com",
+      "action": "Saved Draft",
+      "target": "Removed section from contact"
+    },
+    {
+      "id": "8b093c3e-b791-4a23-bef4-1fc49ff31819",
+      "timestamp": "2026-12-20T06:40:33.806Z",
+      "actor": "karansharma836859@gmail.com",
+      "action": "Saved Draft",
+      "target": "Added section to contact"
+    },
+    {
+      "id": "1286ebb4-1a7f-40e5-a1ae-964d14356abf",
+      "timestamp": "2026-12-20T06:40:33.801Z",
+      "actor": "karansharma836859@gmail.com",
+      "action": "Saved Draft",
+      "target": "Added section to contact"
+    },
+    {
+      "id": "39bb32bd-912a-42f7-889c-094eeacf6de0",
+      "timestamp": "2026-12-20T06:40:30.858Z",
+      "actor": "karansharma836859@gmail.com",
+      "action": "Saved Draft",
+      "target": "Removed section from contact"
+    },
+    {
+      "id": "b588f2f4-6a32-49fb-83b8-d3497e5f3d8a",
+      "timestamp": "2026-12-20T06:40:30.853Z",
+      "actor": "karansharma836859@gmail.com",
+      "action": "Saved Draft",
+      "target": "Removed section from contact"
+    },
+    {
+      "id": "7789fa6f-9398-4639-8871-c415178e7fe1",
+      "timestamp": "2026-12-20T06:40:25.593Z",
+      "actor": "karansharma836859@gmail.com",
+      "action": "Saved Draft",
+      "target": "Added section to contact"
+    },
+    {
+      "id": "016bad24-0316-41bf-ae22-e449fb8d321f",
+      "timestamp": "2026-12-20T06:40:25.585Z",
+      "actor": "karansharma836859@gmail.com",
+      "action": "Saved Draft",
+      "target": "Added section to contact"
+    },
+    {
+      "id": "288f1267-881e-4078-8889-adf1b8211ceb",
+      "timestamp": "2026-12-20T06:40:03.409Z",
+      "actor": "karansharma836859@gmail.com",
+      "action": "Saved Draft",
+      "target": "Removed section from blueprints"
+    },
+    {
+      "id": "90d96314-8dce-41b7-a095-73275a16e7c3",
+      "timestamp": "2026-12-20T06:40:03.404Z",
+      "actor": "karansharma836859@gmail.com",
+      "action": "Saved Draft",
+      "target": "Removed section from blueprints"
+    },
+    {
+      "id": "46f6a3ea-e771-4bdb-9885-9888ba1b5584",
+      "timestamp": "2026-12-20T06:40:03.082Z",
+      "actor": "karansharma836859@gmail.com",
+      "action": "Saved Draft",
+      "target": "Removed section from blueprints"
+    },
+    {
+      "id": "9b5a257b-985a-439a-b6a4-c9904268b505",
+      "timestamp": "2026-12-20T06:40:03.077Z",
+      "actor": "karansharma836859@gmail.com",
+      "action": "Saved Draft",
+      "target": "Removed section from blueprints"
+    },
+    {
+      "id": "1b03b3ed-34fc-4bce-9a04-249879672633",
+      "timestamp": "2026-12-20T06:40:02.776Z",
+      "actor": "karansharma836859@gmail.com",
+      "action": "Saved Draft",
+      "target": "Removed section from blueprints"
+    },
+    {
+      "id": "54f6c6f1-ccfc-41a7-b569-f384200b5245",
+      "timestamp": "2026-12-20T06:40:02.771Z",
+      "actor": "karansharma836859@gmail.com",
+      "action": "Saved Draft",
+      "target": "Removed section from blueprints"
+    },
+    {
+      "id": "ea09babd-401c-4009-aea6-38f56cb3342b",
+      "timestamp": "2026-12-20T06:40:02.471Z",
+      "actor": "karansharma836859@gmail.com",
+      "action": "Saved Draft",
+      "target": "Removed section from blueprints"
+    },
+    {
+      "id": "656b4c12-b534-4328-a6ed-88c6f8e4f081",
+      "timestamp": "2026-12-20T06:40:02.467Z",
+      "actor": "karansharma836859@gmail.com",
+      "action": "Saved Draft",
+      "target": "Removed section from blueprints"
+    },
+    {
+      "id": "e3b733eb-054a-495d-9e16-0469dee08857",
+      "timestamp": "2026-12-20T06:40:02.180Z",
+      "actor": "karansharma836859@gmail.com",
+      "action": "Saved Draft",
+      "target": "Removed section from blueprints"
+    },
+    {
+      "id": "287aaeee-a1af-43ba-8758-49ba68870235",
+      "timestamp": "2026-12-20T06:40:02.173Z",
+      "actor": "karansharma836859@gmail.com",
+      "action": "Saved Draft",
+      "target": "Removed section from blueprints"
+    },
+    {
+      "id": "1bca084b-e5d2-466e-82b9-3f73cf47cf1b",
+      "timestamp": "2026-12-20T06:40:01.841Z",
+      "actor": "karansharma836859@gmail.com",
+      "action": "Saved Draft",
+      "target": "Removed section from blueprints"
+    },
+    {
+      "id": "e2a5b9a7-598f-41d5-85c5-52b1d8da6a76",
+      "timestamp": "2026-12-20T06:40:01.836Z",
+      "actor": "karansharma836859@gmail.com",
+      "action": "Saved Draft",
+      "target": "Removed section from blueprints"
+    },
+    {
+      "id": "1ade4a09-1eda-4b6e-b452-f36f4c48106c",
+      "timestamp": "2026-12-20T06:39:54.910Z",
+      "actor": "karansharma836859@gmail.com",
+      "action": "Saved Draft",
+      "target": "Removed section from blueprints"
+    },
+    {
+      "id": "431ac31b-4341-4e88-b140-fd607f477147",
+      "timestamp": "2026-12-20T06:39:54.903Z",
+      "actor": "karansharma836859@gmail.com",
+      "action": "Saved Draft",
+      "target": "Removed section from blueprints"
+    },
+    {
+      "id": "16e4cf5f-2783-49cf-85d6-cedd04469e3c",
+      "timestamp": "2026-12-20T06:39:44.285Z",
+      "actor": "karansharma836859@gmail.com",
+      "action": "Saved Draft",
+      "target": "Added section to blueprints"
+    },
+    {
+      "id": "91d6f51a-1dec-4ee7-9030-cdb2a424fe6a",
+      "timestamp": "2026-12-20T06:39:44.278Z",
+      "actor": "karansharma836859@gmail.com",
+      "action": "Saved Draft",
+      "target": "Added section to blueprints"
+    },
+    {
+      "id": "0d5cf825-5bfa-4e03-bf5f-bfe8b1643d45",
+      "timestamp": "2026-12-20T06:39:44.067Z",
+      "actor": "karansharma836859@gmail.com",
+      "action": "Saved Draft",
+      "target": "Added section to blueprints"
+    },
+    {
+      "id": "4cef0935-8439-4f7d-900b-da970c35249f",
+      "timestamp": "2026-12-20T06:39:44.063Z",
+      "actor": "karansharma836859@gmail.com",
+      "action": "Saved Draft",
+      "target": "Added section to blueprints"
+    },
+    {
+      "id": "cf1ad380-97c2-4e43-9651-f31c4dc007bf",
+      "timestamp": "2026-12-20T06:39:43.575Z",
+      "actor": "karansharma836859@gmail.com",
+      "action": "Saved Draft",
+      "target": "Added section to blueprints"
+    },
+    {
+      "id": "927ded66-6b22-43ed-9187-9334a95ec2d0",
+      "timestamp": "2026-12-20T06:39:43.570Z",
+      "actor": "karansharma836859@gmail.com",
+      "action": "Saved Draft",
+      "target": "Added section to blueprints"
+    },
+    {
+      "id": "380003da-1cc4-43fe-b54e-491575393c1b",
+      "timestamp": "2026-12-20T06:39:42.957Z",
+      "actor": "karansharma836859@gmail.com",
+      "action": "Saved Draft",
+      "target": "Added section to blueprints"
+    },
+    {
+      "id": "757a80d6-7316-45ca-a244-a8ec184d8499",
+      "timestamp": "2026-12-20T06:39:42.952Z",
+      "actor": "karansharma836859@gmail.com",
+      "action": "Saved Draft",
+      "target": "Added section to blueprints"
+    },
+    {
+      "id": "6498316c-d7e8-4c82-9fb0-ea217ae08016",
+      "timestamp": "2026-12-20T06:39:42.751Z",
+      "actor": "karansharma836859@gmail.com",
+      "action": "Saved Draft",
+      "target": "Added section to blueprints"
+    },
+    {
+      "id": "18d3d4e2-c064-4703-ba83-dbd121a1bab2",
+      "timestamp": "2026-12-20T06:39:42.746Z",
+      "actor": "karansharma836859@gmail.com",
+      "action": "Saved Draft",
+      "target": "Added section to blueprints"
+    },
+    {
+      "id": "28dc81de-48c8-45ec-8900-8ea5bd4e837d",
+      "timestamp": "2026-12-20T06:39:42.493Z",
+      "actor": "karansharma836859@gmail.com",
+      "action": "Saved Draft",
+      "target": "Added section to blueprints"
+    },
+    {
+      "id": "cd6f057c-3d2c-46fb-b84a-1c6bb4a91714",
+      "timestamp": "2026-12-20T06:39:42.488Z",
+      "actor": "karansharma836859@gmail.com",
+      "action": "Saved Draft",
+      "target": "Added section to blueprints"
+    },
+    {
+      "id": "8695ab0c-a926-4592-a2e6-8325e7811c83",
+      "timestamp": "2026-12-20T06:39:41.485Z",
+      "actor": "karansharma836859@gmail.com",
+      "action": "Saved Draft",
+      "target": "Added section to blueprints"
+    },
+    {
+      "id": "69057c0e-950f-402d-9cf8-6d73095d8605",
+      "timestamp": "2026-12-20T06:39:41.480Z",
+      "actor": "karansharma836859@gmail.com",
+      "action": "Saved Draft",
+      "target": "Added section to blueprints"
+    },
+    {
+      "id": "76c3a8e1-8ec6-4e64-9319-eb1823ece405",
+      "timestamp": "2026-12-20T06:38:29.953Z",
+      "actor": "karansharma836859@gmail.com",
+      "action": "Saved Draft",
+      "target": "Added section to projects"
+    },
+    {
+      "id": "ed7e2032-8582-49e3-bec4-ea481e654f1b",
+      "timestamp": "2026-12-20T06:38:29.949Z",
+      "actor": "karansharma836859@gmail.com",
+      "action": "Saved Draft",
+      "target": "Added section to projects"
+    },
+    {
+      "id": "ecf116ef-6626-4f3b-b115-ec177f85c2d8",
+      "timestamp": "2026-12-20T06:38:23.342Z",
+      "actor": "karansharma836859@gmail.com",
+      "action": "Saved Draft",
+      "target": "Added section to projects"
+    },
+    {
+      "id": "67b7184e-8a61-4100-a747-63ab61064feb",
+      "timestamp": "2026-12-20T06:38:23.337Z",
+      "actor": "karansharma836859@gmail.com",
+      "action": "Saved Draft",
+      "target": "Added section to projects"
+    },
+    {
+      "id": "0afc22d2-d083-452f-9e49-059930e223e2",
+      "timestamp": "2026-12-20T06:38:18.523Z",
+      "actor": "karansharma836859@gmail.com",
+      "action": "Saved Draft",
+      "target": "Added section to projects"
+    },
+    {
+      "id": "7c7fd295-537d-4cf2-a38e-d057a72cd73f",
+      "timestamp": "2026-12-20T06:38:18.518Z",
+      "actor": "karansharma836859@gmail.com",
+      "action": "Saved Draft",
+      "target": "Added section to projects"
+    },
+    {
+      "id": "c2564200-3b7b-40f0-9cb2-fdc9e048246f",
+      "timestamp": "2026-12-20T06:38:14.878Z",
+      "actor": "karansharma836859@gmail.com",
+      "action": "Saved Draft",
+      "target": "Added section to locations"
+    },
+    {
+      "id": "2c3b5fc0-c841-4803-9aae-29e9ac90b3e9",
+      "timestamp": "2026-12-20T06:38:14.873Z",
+      "actor": "karansharma836859@gmail.com",
+      "action": "Saved Draft",
+      "target": "Added section to locations"
+    },
+    {
+      "id": "6ee09f7b-75a6-411f-ba83-2031790b8f81",
+      "timestamp": "2026-12-20T06:38:13.036Z",
+      "actor": "karansharma836859@gmail.com",
+      "action": "Saved Draft",
+      "target": "Added section to locations"
+    },
+    {
+      "id": "8f25190a-2d00-4e66-9888-9f9caef237b6",
+      "timestamp": "2026-12-20T06:38:13.027Z",
+      "actor": "karansharma836859@gmail.com",
+      "action": "Saved Draft",
+      "target": "Added section to locations"
+    },
+    {
+      "id": "92fb2032-236d-4ab9-bf34-1d22f7b96ac7",
+      "timestamp": "2026-12-20T06:38:08.242Z",
+      "actor": "karansharma836859@gmail.com",
+      "action": "Saved Draft",
+      "target": "Added section to locations"
+    },
+    {
+      "id": "34293771-3f86-4124-8afc-b918a0446ba7",
+      "timestamp": "2026-12-20T06:38:08.237Z",
+      "actor": "karansharma836859@gmail.com",
+      "action": "Saved Draft",
+      "target": "Added section to locations"
+    }
+  ],
+  "updatedAt": "2026-12-20T06:42:50.090Z"
+}

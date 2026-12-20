@@ -86,6 +86,21 @@ export function Footer({ onBackToTop }: FooterProps) {
                 </button>
               </li>
               <li>
+                <button type="button" onClick={() => transitionTo('/locations')} className="hover:text-[#D9D5CD] transition-colors cursor-pointer">
+                  Locations
+                </button>
+              </li>
+              <li>
+                <button type="button" onClick={() => transitionTo('/models')} className="hover:text-[#D9D5CD] transition-colors cursor-pointer">
+                  3D Models
+                </button>
+              </li>
+              <li>
+                <button type="button" onClick={() => transitionTo('/blueprints')} className="hover:text-[#D9D5CD] transition-colors cursor-pointer">
+                  Blueprints
+                </button>
+              </li>
+              <li>
                 <button type="button" onClick={() => transitionTo('/services')} className="hover:text-[#D9D5CD] transition-colors cursor-pointer">
                   Services
                 </button>

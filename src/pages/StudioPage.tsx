@@ -16,6 +16,9 @@ import {
   ASK_SERVICES,
   ASK_STUDIO,
 } from '../data/askStudioData';
+import { useCms } from '../data/cmsStore';
+import { CmsCustomSections } from '../components/CmsCustomSections';
+import { ResolvedVideo } from '../components/ResolvedVideo';
 
 const Model3DExplorer = lazy(() =>
   import('../components/interactive/Model3DExplorer').then((m) => ({ default: m.Model3DExplorer }))
@@ -28,6 +31,9 @@ export function StudioPage() {
     '/studio'
   );
   const { transitionTo } = usePageTransition();
+  const { activeSnapshot } = useCms();
+  const studioSections = activeSnapshot.pages.studio;
+  const studioHeader = studioSections.find((s) => s.id === 'studio-header');
   const lenisRef = useLenis(!prefersReducedMotion());
   const [activeStage, setActiveStage] = useState(0);
   const mediaWrapRef = useRef<HTMLDivElement>(null);
@@ -68,13 +74,23 @@ export function StudioPage() {
           />
 
           <div className="mb-16">
-            <ImageMaskReveal
-              src="/assets/d5/d5-oval-courtyard.webp"
-              alt="ASK Architectural Studio representative courtyard"
-              aspectClass="aspect-[21/9]"
-              loading="eager"
-              parallaxY={-28}
-            />
+            {studioHeader?.mediaType === 'video' && studioHeader.videoUrl ? (
+              <div className="aspect-[21/9] w-full overflow-hidden bg-[#141413]">
+                <ResolvedVideo
+                  src={studioHeader.videoUrl}
+                  poster={studioHeader.imageUrl}
+                  className="w-full h-full object-cover"
+                />
+              </div>
+            ) : (
+              <ImageMaskReveal
+                src={studioHeader?.imageUrl || '/assets/d5/d5-oval-courtyard.webp'}
+                alt="ASK Architectural Studio representative courtyard"
+                aspectClass="aspect-[21/9]"
+                loading="eager"
+                parallaxY={-28}
+              />
+            )}
           </div>
 
           {/* Background & Approach */}
@@ -225,6 +241,8 @@ export function StudioPage() {
           </button>
         </div>
       </main>
+
+      <CmsCustomSections sections={studioSections} />
 
       <Footer
         onBackToTop={() => {

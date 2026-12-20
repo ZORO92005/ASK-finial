@@ -4,6 +4,9 @@ import { CornerTicks } from './motion/CornerTicks';
 import { usePageTransition } from './PageTransition';
 import { useTheme } from './ThemeProvider';
 import { ASK_STUDIO } from '../data/askStudioData';
+import { useCms } from '../data/cmsStore';
+import { ResolvedVideo } from './ResolvedVideo';
+import { ResolvedImage } from './ResolvedImage';
 
 interface HeroSectionProps {
   introComplete: boolean;
@@ -20,6 +23,8 @@ export function HeroSection({ introComplete, onDiscoverClick }: HeroSectionProps
   const pillRef = useRef<HTMLButtonElement>(null);
   const { transitionTo } = usePageTransition();
   const { isDark, toggleTheme } = useTheme();
+  const { activeSnapshot } = useCms();
+  const heroSec = activeSnapshot.pages.home.find((s) => s.id === 'home-hero');
 
   useEffect(() => {
     if (!introComplete || prefersReducedMotion()) return;
@@ -241,52 +246,62 @@ export function HeroSection({ introComplete, onDiscoverClick }: HeroSectionProps
           className="relative w-[min(86vw,70dvh)] md:w-[clamp(44vw,56vw,68vw)] h-[clamp(30dvh,42dvh,48dvh)] overflow-hidden bg-[#242421] will-change-[width,height,transform]"
         >
           <CornerTicks tone="light" />
-          <video
-            className="h-full w-full object-cover object-center"
-            autoPlay
-            loop
-            muted
-            playsInline
-            poster="/assets/cinema/proto-hero-pool.webp"
-          >
-            <source src="/assets/video/hero-d5-medium.mp4" type="video/mp4" media="(min-width: 768px)" />
-            <source src="/assets/video/hero-d5-low.mp4" type="video/mp4" />
-          </video>
-          <div ref={scrimRef} className="absolute inset-0 bg-[#242421] opacity-16" />
+          {heroSec?.mediaType === 'image' && heroSec.imageUrl ? (
+            <ResolvedImage
+              src={heroSec.imageUrl}
+              alt={heroSec.heading || 'ASK Architectural Studio'}
+              className="h-full w-full object-cover object-center"
+            />
+          ) : (
+            <ResolvedVideo
+              className="h-full w-full object-cover object-center"
+              src={heroSec?.videoUrl || '/assets/video/hero-d5-medium.mp4'}
+              mobileSrc={heroSec?.mobileVideoUrl || '/assets/video/hero-d5-low.mp4'}
+              poster={heroSec?.posterUrl || '/assets/cinema/proto-hero-pool.webp'}
+            />
+          )}
+          <div
+            ref={scrimRef}
+            className="absolute inset-0 bg-[#242421]"
+            style={{ opacity: heroSec?.scrimOpacity ?? 0.16 }}
+          />
         </div>
       </div>
 
       <div className="pointer-events-none absolute inset-x-0 bottom-0 z-20 flex flex-col md:flex-row md:items-end justify-between gap-4 px-4 sm:px-6 md:px-10 pb-5 sm:pb-6 md:pb-10">
         <div className="flex flex-col gap-3">
           <div className="pointer-events-auto flex flex-wrap gap-3">
-            <button
-              type="button"
-              onClick={() => transitionTo('/projects')}
-              className="hero-enter-line bg-[#242421] text-[#F4F2ED] border border-[#F4F2ED]/20 px-4 py-2.5 font-mono-arch text-[11px] tracking-[0.15em] uppercase hover:bg-[#A78BFA] hover:text-[#141413] transition-colors cursor-pointer"
-            >
-              Explore Projects →
-            </button>
-            <button
-              type="button"
-              onClick={() => transitionTo('/contact')}
-              className="hero-enter-line bg-[#F4F2ED]/90 text-[#242421] border border-[#242421]/25 px-4 py-2.5 font-mono-arch text-[11px] tracking-[0.15em] uppercase hover:bg-[#242421] hover:text-[#F4F2ED] transition-colors cursor-pointer"
-            >
-              Contact
-            </button>
+            {(heroSec?.buttons || [
+              { label: 'Explore Projects →', link: '/projects' },
+              { label: 'Contact', link: '/contact' },
+            ]).map((btn, i) => (
+              <button
+                key={`${btn.label}-${i}`}
+                type="button"
+                onClick={() => transitionTo(btn.link)}
+                className={
+                  i === 0
+                    ? 'hero-enter-line bg-[#242421] text-[#F4F2ED] border border-[#F4F2ED]/20 px-4 py-2.5 font-mono-arch text-[11px] tracking-[0.15em] uppercase hover:bg-[#A78BFA] hover:text-[#141413] transition-colors cursor-pointer'
+                    : 'hero-enter-line bg-[#F4F2ED]/90 text-[#242421] border border-[#242421]/25 px-4 py-2.5 font-mono-arch text-[11px] tracking-[0.15em] uppercase hover:bg-[#242421] hover:text-[#F4F2ED] transition-colors cursor-pointer'
+                }
+              >
+                {btn.label}
+              </button>
+            ))}
           </div>
         </div>
 
         <div ref={headlineRef} className="md:text-right max-w-2xl">
           <h1 className="font-display text-[clamp(2.2rem,5.2vw,4.75rem)] leading-[0.95] tracking-[-0.02em]">
             <span className="block overflow-hidden">
-              <span className="hero-enter-line block">Architecture Designed</span>
-            </span>
-            <span className="block overflow-hidden">
-              <span className="hero-enter-line block">Around Life.</span>
+              <span className="hero-enter-line block">
+                {heroSec?.heading || 'Architecture Designed Around Life.'}
+              </span>
             </span>
           </h1>
           <p className="hero-enter-line mt-3 text-xs sm:text-sm opacity-80 max-w-md md:ml-auto">
-            Residential &amp; commercial architecture, 3D visualisation, and structural planning — established 2020.
+            {heroSec?.subheading ||
+              'Residential & commercial architecture, 3D visualisation, and structural planning — established 2020.'}
           </p>
         </div>
       </div>

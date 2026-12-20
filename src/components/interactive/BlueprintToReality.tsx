@@ -3,6 +3,8 @@ import { gsap, EASE_EDITORIAL, prefersReducedMotion } from '../../lib/gsap';
 import { CornerTicks } from '../motion/CornerTicks';
 import { SplitLines } from '../motion/SplitLines';
 import { SplitWords } from '../motion/SplitWords';
+import { useCms } from '../../data/cmsStore';
+import { ResolvedImage } from '../ResolvedImage';
 
 const STAGES = [
   {
@@ -36,9 +38,17 @@ const STAGES = [
 ];
 
 export function BlueprintToReality() {
+  const { activeSnapshot } = useCms();
+  const bpSec = activeSnapshot.pages.home.find((s) => s.id === 'home-blueprint-stages');
+  const stages = STAGES.map((st, idx) => {
+    const custom = bpSec?.extraImages?.[idx];
+    return custom
+      ? { ...st, label: custom.label || st.label, caption: custom.caption || st.caption, src: custom.url || st.src }
+      : st;
+  });
   const [activeIdx, setActiveIdx] = useState(0);
   const frameRef = useRef<HTMLDivElement>(null);
-  const stage = STAGES[activeIdx];
+  const stage = stages[activeIdx] || stages[0];
 
   useEffect(() => {
     if (prefersReducedMotion() || !frameRef.current) return;
@@ -78,7 +88,7 @@ export function BlueprintToReality() {
 
         {/* Stage Selector */}
         <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 mb-8">
-          {STAGES.map((s, idx) => {
+          {stages.map((s, idx) => {
             const active = idx === activeIdx;
             return (
               <button
@@ -113,7 +123,7 @@ export function BlueprintToReality() {
                 stage.mode === 'blueprint' ? 'bg-[#12131A]' : 'bg-[#F4F2ED]'
               }`}
             >
-              <img
+              <ResolvedImage
                 src={stage.src}
                 alt={stage.label}
                 className={`max-h-full max-w-full object-contain ${

@@ -9,6 +9,9 @@ import { useDocumentMeta } from '../hooks/useDocumentMeta';
 import { useLenis } from '../hooks/useLenis';
 import { prefersReducedMotion } from '../lib/gsap';
 import { ASK_SERVICES } from '../data/askStudioData';
+import { CmsServiceItem, useCms } from '../data/cmsStore';
+import { CmsCustomSections } from '../components/CmsCustomSections';
+import { ResolvedVideo } from '../components/ResolvedVideo';
 
 export function ServicesPage() {
   useDocumentMeta(
@@ -17,7 +20,12 @@ export function ServicesPage() {
     '/services'
   );
   const { transitionTo } = usePageTransition();
+  const { activeSnapshot } = useCms();
   const lenisRef = useLenis(!prefersReducedMotion());
+  const servicesList: CmsServiceItem[] =
+    activeSnapshot.services.length > 0 ? activeSnapshot.services : ASK_SERVICES;
+  const pageSections = activeSnapshot.pages.services;
+  const headerSec = pageSections.find((s) => s.id === 'services-header');
 
   return (
     <div className="min-h-screen bg-[#F4F2ED] text-[#242421]">
@@ -26,19 +34,22 @@ export function ServicesPage() {
       <main className="border-x-[12px] md:border-x-[18px] border-[#242421] px-6 md:px-14 pt-32 pb-24">
         <div className="max-w-7xl mx-auto">
           <SplitLines
-            lines={['Practice Capabilities']}
+            lines={[headerSec?.eyebrow || 'Practice Capabilities']}
             as="div"
             triggerOnScroll={false}
             className="font-mono-arch text-xs tracking-[0.2em] uppercase text-[#77746E] mb-3"
           />
           <SplitLines
-            lines={['Architectural Services']}
+            lines={[headerSec?.heading || 'Architectural Services']}
             as="h1"
             triggerOnScroll={false}
             className="font-display text-5xl sm:text-6xl md:text-7xl leading-[0.95] mb-6"
           />
           <SplitWords
-            text="ASK Architectural Studio offers architectural design, residential and commercial planning, 3D architectural visualisation, structural planning, floor plans, and Vastu-oriented residential planning where applicable."
+            text={
+              headerSec?.subheading ||
+              'ASK Architectural Studio offers architectural design, residential and commercial planning, 3D architectural visualisation, structural planning, floor plans, and Vastu-oriented residential planning where applicable.'
+            }
             triggerOnScroll={false}
             className="max-w-2xl text-base text-[#77746E] leading-relaxed mb-12"
           />
@@ -46,7 +57,7 @@ export function ServicesPage() {
           <HairlineRule className="mb-16" />
 
           <div className="flex flex-col gap-20">
-            {ASK_SERVICES.map((srv, idx) => {
+            {servicesList.map((srv, idx) => {
               const isEven = idx % 2 === 0;
               return (
                 <article
@@ -54,12 +65,18 @@ export function ServicesPage() {
                   className="grid grid-cols-1 md:grid-cols-12 gap-8 md:gap-12 items-center"
                 >
                   <div className={isEven ? 'md:col-span-6 md:order-1' : 'md:col-span-6 md:order-2'}>
-                    <ImageMaskReveal
-                      src={srv.image}
-                      alt={srv.title}
-                      aspectClass="aspect-[16/10]"
-                      parallaxY={isEven ? -24 : -32}
-                    />
+                    {srv.videoUrl ? (
+                      <div className="aspect-[16/10] w-full overflow-hidden bg-[#141413]">
+                        <ResolvedVideo src={srv.videoUrl} poster={srv.image} className="w-full h-full object-cover" />
+                      </div>
+                    ) : (
+                      <ImageMaskReveal
+                        src={srv.image}
+                        alt={srv.title}
+                        aspectClass="aspect-[16/10]"
+                        parallaxY={isEven ? -24 : -32}
+                      />
+                    )}
                   </div>
 
                   <div className={isEven ? 'md:col-span-6 md:order-2' : 'md:col-span-6 md:order-1'}>
@@ -100,6 +117,8 @@ export function ServicesPage() {
           </div>
         </div>
       </main>
+
+      <CmsCustomSections sections={pageSections} />
 
       <Footer
         onBackToTop={() => {

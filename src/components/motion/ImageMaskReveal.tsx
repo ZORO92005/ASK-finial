@@ -2,6 +2,8 @@ import { useEffect, useRef } from 'react';
 import { gsap, prefersReducedMotion } from '../../lib/gsap';
 import '../../lib/gsapEffects';
 import { CornerTicks } from './CornerTicks';
+import { useResolvedMediaUrl } from '../../lib/mediaStorage';
+import { useCms } from '../../data/cmsStore';
 
 interface ImageMaskRevealProps {
   src: string;
@@ -29,27 +31,36 @@ export function ImageMaskReveal({
   const wrapRef = useRef<HTMLDivElement>(null);
   const imgRef = useRef<HTMLImageElement>(null);
   const hoverRef = useRef<HTMLDivElement>(null);
+  const resolvedSrc = useResolvedMediaUrl(src);
+  const { activeSnapshot } = useCms();
+  const anim = activeSnapshot.animations;
 
   useEffect(() => {
-    if (prefersReducedMotion()) return;
+    if (prefersReducedMotion() || !anim.imageReveals || !anim.scrollTriggered) return;
     const wrap = wrapRef.current;
     const img = imgRef.current;
     if (!wrap || !img) return;
 
+    const scaledParallax = anim.parallax ? Math.round(parallaxY * anim.parallaxIntensity) : 0;
+    const durScale = anim.durationMultiplier || 1;
     const mm = gsap.matchMedia();
 
     mm.add('(min-width: 768px)', () => {
-      gsap.effects.mark3ClipReveal(wrap, { trigger: wrap, fromClip });
-      gsap.effects.mark3ImageScaleScrub(img, { trigger: wrap, y: parallaxY });
+      gsap.effects.mark3ClipReveal(wrap, { trigger: wrap, fromClip, duration: 1.2 * durScale });
+      if (anim.parallax) {
+        gsap.effects.mark3ImageScaleScrub(img, { trigger: wrap, y: scaledParallax });
+      }
     });
 
     mm.add('(max-width: 767px)', () => {
-      gsap.effects.mark3ClipReveal(wrap, { trigger: wrap, duration: 1.05, fromClip: 'inset(10% 0% 0% 0%)' });
-      gsap.effects.mark3ImageScaleScrub(img, { trigger: wrap, y: Math.round(parallaxY * 0.55), fromScale: 1.12 });
+      gsap.effects.mark3ClipReveal(wrap, { trigger: wrap, duration: 1.05 * durScale, fromClip: 'inset(10% 0% 0% 0%)' });
+      if (anim.parallax) {
+        gsap.effects.mark3ImageScaleScrub(img, { trigger: wrap, y: Math.round(scaledParallax * 0.55), fromScale: 1.12 });
+      }
     });
 
     return () => mm.revert();
-  }, [parallaxY, fromClip, src]);
+  }, [parallaxY, fromClip, resolvedSrc, anim.imageReveals, anim.scrollTriggered, anim.parallax, anim.parallaxIntensity, anim.durationMultiplier]);
 
   useEffect(() => {
     if (prefersReducedMotion()) return;
@@ -96,7 +107,7 @@ export function ImageMaskReveal({
       <div ref={hoverRef} className="h-full w-full will-change-transform">
         <img
           ref={imgRef}
-          src={src}
+          src={resolvedSrc || src}
           alt={alt}
           loading={loading}
           className="h-full w-full object-cover object-center will-change-transform"

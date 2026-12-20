@@ -20,6 +20,8 @@ import {
   ASK_SERVICES,
   ASK_STUDIO,
 } from '../data/askStudioData';
+import { useCms } from '../data/cmsStore';
+import { CmsCustomSections } from '../components/CmsCustomSections';
 
 interface HomePageProps {
   introComplete: boolean;
@@ -33,6 +35,12 @@ export function HomePage({ introComplete }: HomePageProps) {
   );
   const lenisRef = useLenis(!prefersReducedMotion());
   const { transitionTo } = usePageTransition();
+  const { activeSnapshot } = useCms();
+  const homeSections = activeSnapshot.pages.home;
+  const introSec = homeSections.find((s) => s.id === 'home-studio-intro');
+  const heroSec = homeSections.find((s) => s.id === 'home-hero');
+  const visionSec = homeSections.find((s) => s.id === 'home-vision-scene');
+  const bpSec = homeSections.find((s) => s.id === 'home-blueprint-stages');
   const [showPill, setShowPill] = useState(false);
   const [scrollProgress, setScrollProgress] = useState(0);
   const [activeCategory, setActiveCategory] = useState<'All' | 'Commercial' | 'Residential'>('All');
@@ -95,9 +103,12 @@ export function HomePage({ introComplete }: HomePageProps) {
       <Navbar />
 
       <main>
-        <HeroSection introComplete={introComplete} onDiscoverClick={scrollToStudioIntro} />
+        {(!heroSec || heroSec.visible) && (
+          <HeroSection introComplete={introComplete} onDiscoverClick={scrollToStudioIntro} />
+        )}
 
         {/* Studio Introduction */}
+        {(!introSec || introSec.visible) && (
         <section
           id="studio-intro"
           className="bg-[#F4F2ED] text-[#242421] border-x-[8px] sm:border-x-[12px] md:border-x-[18px] border-[#242421] px-4 sm:px-6 md:px-14 py-16 sm:py-24 md:py-32"
@@ -105,8 +116,8 @@ export function HomePage({ introComplete }: HomePageProps) {
           <div className="max-w-7xl mx-auto grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-center">
             <div className="lg:col-span-5">
               <ImageMaskReveal
-                src="/assets/projects/gautham-residence.webp"
-                alt="ASK Architectural Studio representative residential elevation"
+                src={introSec?.imageUrl || '/assets/projects/gautham-residence.webp'}
+                alt={introSec?.heading || 'ASK Architectural Studio representative residential elevation'}
                 aspectClass="aspect-[4/3] sm:aspect-[16/10] lg:aspect-[2/3]"
                 parallaxY={-34}
               />
@@ -164,6 +175,7 @@ export function HomePage({ introComplete }: HomePageProps) {
             </div>
           </div>
         </section>
+        )}
 
         {/* Featured Projects */}
         <section className="bg-[#D9D5CD] text-[#242421] border-x-[8px] sm:border-x-[12px] md:border-x-[18px] border-[#242421] px-4 sm:px-6 md:px-14 py-16 sm:py-24 md:py-32">
@@ -351,13 +363,16 @@ export function HomePage({ introComplete }: HomePageProps) {
         </section>
 
         {/* Blueprint-to-Reality Transformation */}
-        <BlueprintToReality />
+        {(!bpSec || bpSec.visible) && <BlueprintToReality />}
 
         {/* Pinned Architectural Storytelling */}
-        <VisionPinnedScene />
+        {(!visionSec || visionSec.visible) && <VisionPinnedScene />}
 
         {/* Interactive Material Explorer */}
         <MaterialExplorer />
+
+        {/* Admin-Added Custom Sections */}
+        <CmsCustomSections sections={homeSections} />
 
         {/* Closing Section */}
         <section className="relative bg-[#F4F2ED] text-[#242421] border-x-[8px] sm:border-x-[12px] md:border-x-[18px] border-[#242421] px-4 sm:px-6 md:px-14 py-16 sm:py-24 md:py-32">

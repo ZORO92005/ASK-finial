@@ -12,6 +12,9 @@ const NAV_LINKS = [
   { label: 'Home', path: '/' },
   { label: 'Studio', path: '/studio' },
   { label: 'Projects', path: '/projects' },
+  { label: 'Locations', path: '/locations' },
+  { label: 'Models', path: '/models' },
+  { label: 'Blueprints', path: '/blueprints' },
   { label: 'Services', path: '/services' },
   { label: 'Contact', path: '/contact' },
 ];

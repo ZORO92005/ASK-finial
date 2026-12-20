@@ -1,11 +1,73 @@
 export type ProjectCategory = 'Residential' | 'Commercial' | 'Residential Complexes' | 'Bungalows';
 
+export type ProjectBuildStatus = 'Concept' | 'In Progress' | 'Under Construction' | 'Completed';
+export type ProjectVisibility = 'visible' | 'hidden';
+export type PublicationStatus = 'Published' | 'Draft';
+
+export const BLUEPRINT_CATEGORIES = [
+  'Floor Plans',
+  'Elevations',
+  'Sections',
+  'Site Plans',
+  'Structural Drawings',
+  'Electrical Layouts',
+  'Plumbing Layouts',
+] as const;
+
+export type BlueprintCategory = (typeof BLUEPRINT_CATEGORIES)[number];
+export type BlueprintFormat = 'PDF' | 'PNG' | 'JPG' | 'SVG';
+
+export interface BlueprintDocument {
+  id: string;
+  title: string;
+  category: BlueprintCategory;
+  format: BlueprintFormat;
+  url: string;
+  sheetCode: string;
+  scale: string;
+  revision: string;
+  downloadAllowed: boolean;
+  notes?: string;
+}
+
+export interface ProjectCoordinates {
+  lat: number;
+  lng: number;
+  address: string;
+  district: string;
+}
+
+export interface ProjectModel3D {
+  standardUrl: string;
+  highQualityUrl?: string;
+  lods?: {
+    high?: string;
+    medium?: string;
+    low?: string;
+    mobile?: string;
+    manifestUrl?: string;
+    version?: string;
+  };
+  format: 'GLB' | 'GLTF';
+  standardSize: string;
+  highQualitySize?: string;
+  polyCount: string;
+  notes?: string;
+}
+
 export interface AskProject {
+  id: string;
   slug: string;
   index: string;
   title: string;
   category: ProjectCategory;
   location: string;
+  status: ProjectBuildStatus;
+  visibility: ProjectVisibility;
+  publicationStatus: PublicationStatus;
+  coordinates: ProjectCoordinates;
+  model3d: ProjectModel3D;
+  blueprints: BlueprintDocument[];
   scope: string[];
   summary: string;
   visualStatus: string;
@@ -87,11 +149,67 @@ export const ASK_SERVICES = [
 
 export const ASK_PROJECTS: AskProject[] = [
   {
+    id: 'ASK-01',
     slug: 'commercial-design-industrial-area-tifra',
     index: '01',
     title: 'Commercial Design — Industrial Area, Tifra',
     category: 'Commercial',
     location: 'Industrial Area, Tifra, Bilaspur',
+    status: 'Under Construction',
+    visibility: 'visible',
+    publicationStatus: 'Published',
+    coordinates: {
+      lat: 22.0548,
+      lng: 82.1384,
+      address: 'Sector B, Industrial Area, Tifra, Bilaspur, Chhattisgarh 495223',
+      district: 'Tifra · Bilaspur',
+    },
+    model3d: {
+      standardUrl: '/assets/models/cantilever-villa-levels.glb',
+      highQualityUrl: '/assets/models/cantilever-villa-levels.glb',
+      format: 'GLB',
+      standardSize: '1.2 MB',
+      highQualitySize: '2.8 MB',
+      polyCount: '42,500 tris',
+      notes: 'Structural bay massing and cantilevered loading canopy study.',
+    },
+    blueprints: [
+      {
+        id: 'ASK-01-BP-01',
+        title: 'Commercial Ground & Mezzanine Floor Plan',
+        category: 'Floor Plans',
+        format: 'PDF',
+        url: '/assets/blueprints/ask-floor-plan.pdf',
+        sheetCode: 'A-101',
+        scale: '1:100',
+        revision: 'Rev B',
+        downloadAllowed: true,
+        notes: 'Primary service bay circulation and office mezzanine layout.',
+      },
+      {
+        id: 'ASK-01-BP-02',
+        title: 'Column & Beam Structural Framing Grid',
+        category: 'Structural Drawings',
+        format: 'PDF',
+        url: '/assets/blueprints/ask-structural.pdf',
+        sheetCode: 'S-101',
+        scale: '1:100',
+        revision: 'Rev A',
+        downloadAllowed: false,
+        notes: 'Long-span RCC portal frame and foundation schedule (view-only).',
+      },
+      {
+        id: 'ASK-01-BP-03',
+        title: 'Industrial Plot Site & Setback Plan',
+        category: 'Site Plans',
+        format: 'PDF',
+        url: '/assets/blueprints/ask-site-plan.pdf',
+        sheetCode: 'A-001',
+        scale: '1:200',
+        revision: 'Rev A',
+        downloadAllowed: true,
+      },
+    ],
     scope: ['Commercial architecture', 'Architectural and structural design'],
     summary:
       'A commercial architecture commission in Industrial Area, Tifra combining functional spatial planning with coordinated architectural and structural design.',
@@ -113,11 +231,76 @@ export const ASK_PROJECTS: AskProject[] = [
       'Developed around clear structural spans, efficient service access, and durable exterior framing suited to commercial operations in Tifra.',
   },
   {
+    id: 'ASK-02',
     slug: 'residential-complex-new-bus-stand-tifra',
     index: '02',
     title: 'Residential Complex — New Bus Stand, Tifra',
     category: 'Residential Complexes',
     location: 'New Bus Stand, Tifra, Bilaspur',
+    status: 'In Progress',
+    visibility: 'visible',
+    publicationStatus: 'Published',
+    coordinates: {
+      lat: 22.0589,
+      lng: 82.1456,
+      address: 'Near New Bus Stand, Tifra, Bilaspur, Chhattisgarh 495223',
+      district: 'Tifra · Bilaspur',
+    },
+    model3d: {
+      standardUrl: '/assets/models/indore-courtyard-pavilion.glb',
+      highQualityUrl: '/assets/models/indore-courtyard-pavilion.glb',
+      format: 'GLB',
+      standardSize: '1.4 MB',
+      highQualitySize: '3.1 MB',
+      polyCount: '54,200 tris',
+      notes: 'Multi-storey stacked dwelling massing and central lightwell.',
+    },
+    blueprints: [
+      {
+        id: 'ASK-02-BP-01',
+        title: 'Typical Floor Plate — Multi-Unit Plan',
+        category: 'Floor Plans',
+        format: 'PDF',
+        url: '/assets/blueprints/ask-floor-plan.pdf',
+        sheetCode: 'A-102',
+        scale: '1:100',
+        revision: 'Rev C',
+        downloadAllowed: true,
+      },
+      {
+        id: 'ASK-02-BP-02',
+        title: 'North & East Facade Elevations',
+        category: 'Elevations',
+        format: 'PDF',
+        url: '/assets/blueprints/ask-elevation.pdf',
+        sheetCode: 'A-201',
+        scale: '1:100',
+        revision: 'Rev B',
+        downloadAllowed: true,
+      },
+      {
+        id: 'ASK-02-BP-03',
+        title: 'Longitudinal Core & Staircase Section',
+        category: 'Sections',
+        format: 'PDF',
+        url: '/assets/blueprints/ask-section.pdf',
+        sheetCode: 'A-301',
+        scale: '1:50',
+        revision: 'Rev A',
+        downloadAllowed: true,
+      },
+      {
+        id: 'ASK-02-BP-04',
+        title: 'Common Riser & Electrical Distribution',
+        category: 'Electrical Layouts',
+        format: 'PDF',
+        url: '/assets/blueprints/ask-electrical.pdf',
+        sheetCode: 'E-101',
+        scale: '1:100',
+        revision: 'Rev A',
+        downloadAllowed: false,
+      },
+    ],
     scope: ['Multi-storey residential design', '3D visualisation', 'Structural planning'],
     summary:
       'A multi-storey residential complex near New Bus Stand, Tifra integrating architectural planning, 3D visualisation, and structural planning.',
@@ -139,11 +322,52 @@ export const ASK_PROJECTS: AskProject[] = [
       'Focused on stacked vertical circulation, natural cross-ventilation across dwelling units, and a disciplined structural grid.',
   },
   {
+    id: 'ASK-03',
     slug: 'residential-design-chilhati',
     index: '03',
     title: 'Residential Design — Chilhati',
     category: 'Residential',
     location: 'Chilhati, Bilaspur',
+    status: 'Completed',
+    visibility: 'visible',
+    publicationStatus: 'Published',
+    coordinates: {
+      lat: 22.0785,
+      lng: 82.1892,
+      address: 'Chilhati Main Road, Bilaspur, Chhattisgarh 495006',
+      district: 'Chilhati · Bilaspur',
+    },
+    model3d: {
+      standardUrl: '/assets/models/indore-courtyard-pavilion.glb',
+      format: 'GLB',
+      standardSize: '1.1 MB',
+      polyCount: '36,800 tris',
+      notes: 'Daylight courtyard residence massing and roof overhang geometry.',
+    },
+    blueprints: [
+      {
+        id: 'ASK-03-BP-01',
+        title: 'Ground Floor Living & Courtyard Plan',
+        category: 'Floor Plans',
+        format: 'SVG',
+        url: '/assets/floorplans/indore-ground-floor.svg',
+        sheetCode: 'A-101',
+        scale: '1:100',
+        revision: 'As-Built',
+        downloadAllowed: true,
+      },
+      {
+        id: 'ASK-03-BP-02',
+        title: 'Plumbing & Rainwater Harvesting Layout',
+        category: 'Plumbing Layouts',
+        format: 'PDF',
+        url: '/assets/blueprints/ask-plumbing.pdf',
+        sheetCode: 'P-101',
+        scale: '1:100',
+        revision: 'Rev B',
+        downloadAllowed: true,
+      },
+    ],
     scope: ['Architectural design', 'Residential planning'],
     summary:
       'A bespoke residential design in Chilhati balancing quiet architectural proportions with practical day-to-day family living.',
@@ -165,11 +389,51 @@ export const ASK_PROJECTS: AskProject[] = [
       'Organised to bring natural light into primary living zones while maintaining privacy along the street edge.',
   },
   {
+    id: 'ASK-04',
     slug: 'residential-design-mahaveer-city-bilaspur',
     index: '04',
     title: 'Residential Design — Mahaveer City, Bilaspur',
     category: 'Residential',
     location: 'Mahaveer City, Bilaspur',
+    status: 'Completed',
+    visibility: 'visible',
+    publicationStatus: 'Published',
+    coordinates: {
+      lat: 22.0912,
+      lng: 82.1321,
+      address: 'Mahaveer City Phase II, Bilaspur, Chhattisgarh 495001',
+      district: 'Mahaveer City · Bilaspur',
+    },
+    model3d: {
+      standardUrl: '/assets/models/cantilever-villa-levels.glb',
+      format: 'GLB',
+      standardSize: '1.2 MB',
+      polyCount: '40,100 tris',
+    },
+    blueprints: [
+      {
+        id: 'ASK-04-BP-01',
+        title: 'Penthouse & Upper Suite Plan',
+        category: 'Floor Plans',
+        format: 'SVG',
+        url: '/assets/floorplans/atelier-penthouse-plan.svg',
+        sheetCode: 'A-104',
+        scale: '1:100',
+        revision: 'As-Built',
+        downloadAllowed: true,
+      },
+      {
+        id: 'ASK-04-BP-02',
+        title: 'Courtyard Render & Elevation Reference',
+        category: 'Elevations',
+        format: 'JPG',
+        url: '/assets/d5/d5-oval-courtyard.webp',
+        sheetCode: 'A-204',
+        scale: 'NTS',
+        revision: 'Rev A',
+        downloadAllowed: true,
+      },
+    ],
     scope: ['Architectural design', 'Residential planning'],
     summary:
       'A contemporary residence designed for Mahaveer City, Bilaspur, pairing clean exterior lines with functional interior zoning.',
@@ -191,11 +455,64 @@ export const ASK_PROJECTS: AskProject[] = [
       'Planned for clear separation between social entertaining spaces and private family quarters.',
   },
   {
+    id: 'ASK-05',
     slug: 'residential-design-mahima-nagar-sirgitti',
     index: '05',
     title: 'Residential Design — Mahima Nagar, Sirgitti',
     category: 'Residential',
     location: 'Mahima Nagar, Sirgitti, Bilaspur',
+    status: 'Under Construction',
+    visibility: 'visible',
+    publicationStatus: 'Published',
+    coordinates: {
+      lat: 22.0491,
+      lng: 82.1615,
+      address: 'Mahima Nagar, Sirgitti, Bilaspur, Chhattisgarh 495004',
+      district: 'Sirgitti · Bilaspur',
+    },
+    model3d: {
+      standardUrl: '/assets/models/cantilever-villa-levels.glb',
+      highQualityUrl: '/assets/models/cantilever-villa-levels.glb',
+      format: 'GLB',
+      standardSize: '1.2 MB',
+      highQualitySize: '2.9 MB',
+      polyCount: '44,800 tris',
+    },
+    blueprints: [
+      {
+        id: 'ASK-05-BP-01',
+        title: 'Ground Floor Working Plan',
+        category: 'Floor Plans',
+        format: 'SVG',
+        url: '/assets/floorplans/indore-ground-floor.svg',
+        sheetCode: 'A-101',
+        scale: '1:100',
+        revision: 'Rev C',
+        downloadAllowed: true,
+      },
+      {
+        id: 'ASK-05-BP-02',
+        title: 'Structural Column & Slab Schedule',
+        category: 'Structural Drawings',
+        format: 'PDF',
+        url: '/assets/blueprints/ask-structural.pdf',
+        sheetCode: 'S-102',
+        scale: '1:100',
+        revision: 'Rev B',
+        downloadAllowed: true,
+      },
+      {
+        id: 'ASK-05-BP-03',
+        title: 'Front Facade Articulation Elevation',
+        category: 'Elevations',
+        format: 'PDF',
+        url: '/assets/blueprints/ask-elevation.pdf',
+        sheetCode: 'A-202',
+        scale: '1:100',
+        revision: 'Rev B',
+        downloadAllowed: true,
+      },
+    ],
     scope: ['Floor plans', '3D elevations', 'Structural drawings'],
     summary:
       'A residential project in Mahima Nagar, Sirgitti delivered with detailed floor plans, 3D elevations, and coordinated structural drawings.',
@@ -218,11 +535,64 @@ export const ASK_PROJECTS: AskProject[] = [
       'Includes coordinated floor plan layouts, 3D facade articulation, and structural drawing sets prepared for construction.',
   },
   {
+    id: 'ASK-06',
     slug: 'residential-bungalow-nehru-nagar-mangla',
     index: '06',
     title: 'Residential Bungalow — Nehru Nagar, Mangla',
     category: 'Bungalows',
     location: 'Nehru Nagar, Mangla, Bilaspur',
+    status: 'In Progress',
+    visibility: 'visible',
+    publicationStatus: 'Published',
+    coordinates: {
+      lat: 22.0846,
+      lng: 82.1185,
+      address: 'Nehru Nagar, Mangla Chowk, Bilaspur, Chhattisgarh 495001',
+      district: 'Mangla · Bilaspur',
+    },
+    model3d: {
+      standardUrl: '/assets/models/indore-courtyard-pavilion.glb',
+      highQualityUrl: '/assets/models/indore-courtyard-pavilion.glb',
+      format: 'GLB',
+      standardSize: '1.3 MB',
+      highQualitySize: '3.0 MB',
+      polyCount: '48,900 tris',
+    },
+    blueprints: [
+      {
+        id: 'ASK-06-BP-01',
+        title: 'First Floor Vastu Suite Plan',
+        category: 'Floor Plans',
+        format: 'SVG',
+        url: '/assets/floorplans/indore-first-floor.svg',
+        sheetCode: 'A-102',
+        scale: '1:100',
+        revision: 'Rev B',
+        downloadAllowed: true,
+      },
+      {
+        id: 'ASK-06-BP-02',
+        title: 'Bungalow Site & Landscape Setback',
+        category: 'Site Plans',
+        format: 'PDF',
+        url: '/assets/blueprints/ask-site-plan.pdf',
+        sheetCode: 'A-001',
+        scale: '1:200',
+        revision: 'Rev A',
+        downloadAllowed: true,
+      },
+      {
+        id: 'ASK-06-BP-03',
+        title: 'Lighting & AC Conduit Electrical Layout',
+        category: 'Electrical Layouts',
+        format: 'PDF',
+        url: '/assets/blueprints/ask-electrical.pdf',
+        sheetCode: 'E-102',
+        scale: '1:100',
+        revision: 'Rev A',
+        downloadAllowed: true,
+      },
+    ],
     scope: ['Vastu-oriented planning', '3D elevation'],
     summary:
       'An independent residential bungalow in Nehru Nagar, Mangla developed with Vastu-oriented spatial planning and a tailored 3D elevation.',
@@ -245,11 +615,51 @@ export const ASK_PROJECTS: AskProject[] = [
       'Room orientations, entry sequence, and natural daylighting align with Vastu-oriented residential planning principles.',
   },
   {
+    id: 'ASK-07',
     slug: 'residential-design-swarnima-era-bahtrai',
     index: '07',
     title: 'Residential Design — Swarnima Era, Bahtrai',
     category: 'Residential',
     location: 'Swarnima Era, Bahtrai, Bilaspur',
+    status: 'Concept',
+    visibility: 'visible',
+    publicationStatus: 'Published',
+    coordinates: {
+      lat: 22.1035,
+      lng: 82.1542,
+      address: 'Swarnima Era Colony, Bahtrai, Bilaspur, Chhattisgarh 495006',
+      district: 'Bahtrai · Bilaspur',
+    },
+    model3d: {
+      standardUrl: '/assets/models/cantilever-villa-levels.glb',
+      format: 'GLB',
+      standardSize: '1.2 MB',
+      polyCount: '39,200 tris',
+    },
+    blueprints: [
+      {
+        id: 'ASK-07-BP-01',
+        title: 'Concept Floor Plan & Zoning',
+        category: 'Floor Plans',
+        format: 'PDF',
+        url: '/assets/blueprints/ask-floor-plan.pdf',
+        sheetCode: 'A-101',
+        scale: '1:100',
+        revision: 'Concept',
+        downloadAllowed: true,
+      },
+      {
+        id: 'ASK-07-BP-02',
+        title: 'Cross Section Through Living Atrium',
+        category: 'Sections',
+        format: 'PDF',
+        url: '/assets/blueprints/ask-section.pdf',
+        sheetCode: 'A-301',
+        scale: '1:50',
+        revision: 'Concept',
+        downloadAllowed: true,
+      },
+    ],
     scope: ['Architectural design', 'Residential planning'],
     summary:
       'A residential design in Swarnima Era, Bahtrai focused on clean geometry, functional room proportions, and lasting material character.',
@@ -271,11 +681,51 @@ export const ASK_PROJECTS: AskProject[] = [
       'Designed to maximise usable floor area while preserving visual calm and natural cross-ventilation.',
   },
   {
+    id: 'ASK-08',
     slug: 'residential-design-vivekanand-colony-mopka',
     index: '08',
     title: 'Residential Design — Vivekanand Colony, Mopka',
     category: 'Residential',
     location: 'Vivekanand Colony, Mopka, Bilaspur',
+    status: 'Completed',
+    visibility: 'visible',
+    publicationStatus: 'Published',
+    coordinates: {
+      lat: 22.0964,
+      lng: 82.1768,
+      address: 'Vivekanand Colony, Mopka, Bilaspur, Chhattisgarh 495006',
+      district: 'Mopka · Bilaspur',
+    },
+    model3d: {
+      standardUrl: '/assets/models/indore-courtyard-pavilion.glb',
+      format: 'GLB',
+      standardSize: '1.1 MB',
+      polyCount: '35,400 tris',
+    },
+    blueprints: [
+      {
+        id: 'ASK-08-BP-01',
+        title: 'Ground & Canopy Floor Plan',
+        category: 'Floor Plans',
+        format: 'PDF',
+        url: '/assets/blueprints/ask-floor-plan.pdf',
+        sheetCode: 'A-101',
+        scale: '1:100',
+        revision: 'As-Built',
+        downloadAllowed: true,
+      },
+      {
+        id: 'ASK-08-BP-02',
+        title: 'Plumbing & Septic Drainage Plan',
+        category: 'Plumbing Layouts',
+        format: 'PDF',
+        url: '/assets/blueprints/ask-plumbing.pdf',
+        sheetCode: 'P-101',
+        scale: '1:100',
+        revision: 'As-Built',
+        downloadAllowed: true,
+      },
+    ],
     scope: ['Architectural design', 'Residential planning'],
     summary:
       'A residential commission in Vivekanand Colony, Mopka crafted with balanced proportions, natural ventilation, and contemporary elevation detailing.',

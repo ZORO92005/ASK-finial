@@ -1,0 +1,59 @@
+%PDF-1.4
+1 0 obj << /Type /Catalog /Pages 2 0 R >> endobj
+2 0 obj << /Type /Pages /Kids [3 0 R] /Count 1 >> endobj
+3 0 obj << /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Contents 4 0 R /Resources << /Font << /F1 5 0 R >> >> >> endobj
+4 0 obj << /Length 780 >> stream
+BT
+/F1 18 Tf
+50 740 Td
+(WATER SUPPLY & DRAINAGE LAYOUT) Tj
+/F1 10 Tf
+0 -22 Td
+(ASK ARCHITECTURAL STUDIO  |  SHEET: P-101  |  SCALE: 1:100) Tj
+0 -16 Td
+(PROJECT: ASK ARCHITECTURAL STUDIO  |  DISCIPLINE: PLUMBING LAYOUTS) Tj
+ET
+0.8 w 40 40 532 712 re S
+0.4 w 48 48 516 696 re S
+360 48 204 72 re S
+360 84 m 564 84 l S
+0.25 w 0.6 0.55 0.98 RG
+90 180 432 460 re S
+90 320 m 522 320 l S
+90 480 m 522 480 l S
+230 180 m 230 640 l S
+380 180 m 380 640 l S
+1.8 w 0.14 0.14 0.13 RG
+120 220 370 380 re S
+120 400 m 340 400 l S
+290 220 m 290 490 l S
+340 400 m 340 600 l S
+180 490 m 490 490 l S
+0.5 w 120 618 m 490 618 l S
+104 220 m 104 600 l S
+BT
+/F1 9 Tf
+275 624 Td
+(18,400 MM OVERALL SPAN) Tj
+ET
+BT
+/F1 8 Tf
+372 98 Td
+(APPROVED FOR REVIEW - ASK STUDIO) Tj
+372 64 Td
+(SHEET P-101 // REV A) Tj
+ET
+endstream endobj
+5 0 obj << /Type /Font /Subtype /Type1 /BaseFont /Helvetica >> endobj
+xref
+0 6
+0000000000 65535 f 
+0000000009 00000 n 
+0000000058 00000 n 
+0000000115 00000 n 
+0000000241 00000 n 
+0000001072 00000 n 
+trailer << /Size 6 /Root 1 0 R >>
+startxref
+1142
+%%EOF

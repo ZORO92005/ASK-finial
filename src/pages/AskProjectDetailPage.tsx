@@ -10,16 +10,17 @@ import { usePageTransition } from '../components/PageTransition';
 import { useDocumentMeta } from '../hooks/useDocumentMeta';
 import { useLenis } from '../hooks/useLenis';
 import { prefersReducedMotion } from '../lib/gsap';
-import { ASK_PROJECTS } from '../data/askStudioData';
+import { useProjectStore } from '../data/projectStore';
 
 export function AskProjectDetailPage() {
   const { slug } = useParams<{ slug: string }>();
   const { transitionTo } = usePageTransition();
+  const { visibleProjects, getProjectByIdOrSlug } = useProjectStore();
   const lenisRef = useLenis(!prefersReducedMotion());
 
-  const currentIdx = ASK_PROJECTS.findIndex((p) => p.slug === slug);
-  const project = currentIdx >= 0 ? ASK_PROJECTS[currentIdx] : ASK_PROJECTS[0];
-  const related = ASK_PROJECTS.filter((p) => p.slug !== project.slug).slice(0, 2);
+  const found = getProjectByIdOrSlug(slug);
+  const project = found || visibleProjects[0];
+  const related = visibleProjects.filter((p) => p.slug !== project.slug).slice(0, 2);
 
   useDocumentMeta(
     `${project.title} — ASK Architectural Studio`,
@@ -62,6 +63,31 @@ export function AskProjectDetailPage() {
             </div>
           </div>
           <HairlineRule />
+
+          {/* Cross-Page Spatial Links */}
+          <div className="flex flex-wrap items-center gap-3 pt-6">
+            <button
+              type="button"
+              onClick={() => transitionTo(`/locations?project=${project.id}`)}
+              className="px-4 py-2.5 bg-[#242421] text-[#F4F2ED] font-mono-arch text-[11px] uppercase tracking-[0.14em] hover:bg-[#A78BFA] hover:text-[#0D0A16] transition-colors cursor-pointer"
+            >
+              View on Map ({project.id})
+            </button>
+            <button
+              type="button"
+              onClick={() => transitionTo(`/models?project=${project.id}`)}
+              className="px-4 py-2.5 border border-[#242421]/25 font-mono-arch text-[11px] uppercase tracking-[0.14em] hover:border-[#A78BFA] hover:text-[#A78BFA] transition-colors cursor-pointer"
+            >
+              Explore 3D Model
+            </button>
+            <button
+              type="button"
+              onClick={() => transitionTo(`/blueprints?project=${project.id}`)}
+              className="px-4 py-2.5 border border-[#242421]/25 font-mono-arch text-[11px] uppercase tracking-[0.14em] hover:border-[#A78BFA] hover:text-[#A78BFA] transition-colors cursor-pointer"
+            >
+              Open Blueprints ({project.blueprints.length})
+            </button>
+          </div>
         </section>
 
         {/* Hero Visual */}

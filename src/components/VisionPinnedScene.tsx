@@ -2,8 +2,13 @@ import { useEffect, useRef } from 'react';
 import { gsap, ScrollTrigger, prefersReducedMotion } from '../lib/gsap';
 import { CornerTicks } from './motion/CornerTicks';
 import { SplitWords } from './motion/SplitWords';
+import { useCms } from '../data/cmsStore';
+import { ResolvedImage } from './ResolvedImage';
+import { ResolvedVideo } from './ResolvedVideo';
 
 export function VisionPinnedScene() {
+  const { activeSnapshot } = useCms();
+  const visionSec = activeSnapshot.pages.home.find((s) => s.id === 'home-vision-scene');
   const sectionRef = useRef<HTMLElement>(null);
   const frameRef = useRef<HTMLDivElement>(null);
   const bgImgRef = useRef<HTMLImageElement>(null);
@@ -95,12 +100,19 @@ export function VisionPinnedScene() {
         className="relative w-[90vw] md:w-[64vw] h-[52dvh] md:h-[58dvh] overflow-hidden bg-[#242421] flex flex-col justify-between will-change-[width,height]"
       >
         <CornerTicks tone="light" />
-        <img
-          ref={bgImgRef}
-          src="/assets/cinema/proto-oculus.webp"
-          alt="Architectural oculus framing"
-          className="absolute inset-0 h-full w-full object-cover object-center opacity-50 will-change-transform"
-        />
+        {visionSec?.mediaType === 'video' && visionSec.videoUrl ? (
+          <ResolvedVideo
+            src={visionSec.videoUrl}
+            poster={visionSec.imageUrl}
+            className="absolute inset-0 h-full w-full object-cover object-center opacity-50"
+          />
+        ) : (
+          <ResolvedImage
+            src={visionSec?.imageUrl || '/assets/cinema/proto-oculus.webp'}
+            alt={visionSec?.heading || 'Architectural oculus framing'}
+            className="absolute inset-0 h-full w-full object-cover object-center opacity-50 will-change-transform"
+          />
+        )}
         <div className="absolute inset-0 bg-gradient-to-b from-[#242421]/60 via-[#242421]/30 to-[#242421]/80" />
 
         <div className="relative z-10 flex items-center justify-between px-6 md:px-12 pt-8 font-mono-arch text-[11px] tracking-[0.2em] uppercase text-[#F4F2ED]/85">
