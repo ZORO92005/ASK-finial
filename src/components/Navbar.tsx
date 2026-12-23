@@ -9,14 +9,13 @@ interface NavbarProps {
 }
 
 const NAV_LINKS = [
-  { label: 'Home', path: '/' },
-  { label: 'Studio', path: '/studio' },
-  { label: 'Projects', path: '/projects' },
-  { label: 'Locations', path: '/locations' },
-  { label: 'Models', path: '/models' },
-  { label: 'Blueprints', path: '/blueprints' },
-  { label: 'Services', path: '/services' },
-  { label: 'Contact', path: '/contact' },
+  { label: 'Walkthrough', path: '/walkthrough', matches: ['/walkthrough', '/models'] },
+  { label: 'Virtual Tour', path: '/virtual-tour', matches: ['/virtual-tour'] },
+  { label: 'Sales Kit', path: '/sales-kit', matches: ['/sales-kit', '/blueprints'] },
+  { label: 'Showcase', path: '/showcase', matches: ['/showcase'] },
+  { label: 'Services', path: '/services', matches: ['/services', '/architecture', '/studio', '/about'] },
+  { label: 'Portfolios', path: '/projects', matches: ['/projects', '/work', '/locations'] },
+  { label: 'Contact', path: '/contact', matches: ['/contact'] },
 ];
 
 export function Navbar({ alwaysVisible = false }: NavbarProps) {
@@ -62,10 +61,16 @@ export function Navbar({ alwaysVisible = false }: NavbarProps) {
   }, [location.pathname]);
 
   useEffect(() => {
-    const overlay = overlayRef.current;
-    if (!overlay || prefersReducedMotion()) return;
+    if (!menuOpen) return;
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setMenuOpen(false);
+    };
+    window.addEventListener('keydown', onKeyDown);
 
-    if (menuOpen) {
+    const overlay = overlayRef.current;
+    if (overlay && !prefersReducedMotion()) {
       gsap.fromTo(
         overlay,
         { clipPath: 'inset(0% 0% 100% 0%)' },
@@ -77,6 +82,10 @@ export function Navbar({ alwaysVisible = false }: NavbarProps) {
         { yPercent: 0, opacity: 1, duration: 0.6, stagger: 0.06, ease: EASE_EXPO, delay: 0.15 }
       );
     }
+    return () => {
+      document.body.style.overflow = prevOverflow;
+      window.removeEventListener('keydown', onKeyDown);
+    };
   }, [menuOpen]);
 
   const handleNavigate = (path: string) => {
@@ -98,18 +107,18 @@ export function Navbar({ alwaysVisible = false }: NavbarProps) {
             : '-translate-y-full opacity-0 pointer-events-none'
         }`}
       >
-        <div className="flex items-center justify-between px-5 md:px-10 py-3.5">
+        <div className="flex items-center justify-between gap-2 sm:gap-4 px-3 sm:px-5 lg:px-8 py-3.5">
           <button
             type="button"
             onClick={() => handleNavigate('/')}
-            className="nav-stagger-item group flex items-center gap-2.5 font-display text-2xl md:text-3xl tracking-[-0.03em] leading-none cursor-pointer"
+            className="nav-stagger-item group flex items-center gap-2 font-display text-lg sm:text-xl lg:text-2xl tracking-[-0.03em] leading-none cursor-pointer whitespace-nowrap shrink-0 rounded-[var(--radius-md)]"
           >
             <svg
               width="20"
               height="20"
               viewBox="0 0 64 64"
               fill="none"
-              className="transition-transform duration-500 group-hover:rotate-90"
+              className="transition-transform duration-500 group-hover:rotate-90 shrink-0"
               aria-hidden="true"
             >
               <path d="M22 14H14V50H22" stroke="currentColor" strokeWidth="4.5" />
@@ -117,21 +126,23 @@ export function Navbar({ alwaysVisible = false }: NavbarProps) {
               <rect x="27" y="27" width="10" height="10" fill="#A78BFA" />
             </svg>
             <span>
-              ASK <span className="text-[#77746E] italic text-xl md:text-2xl">Architectural Studio</span>
+              ASK <span className="hidden xl:inline text-[#77746E] italic text-lg xl:text-xl">Architectural Studio</span>
+              <span className="hidden sm:inline xl:hidden text-[#77746E] italic text-base lg:text-lg">Studio</span>
+              <span className="sm:hidden text-[#77746E] italic text-sm">Studio</span>
             </span>
           </button>
 
-          <nav className="hidden md:flex items-center gap-7 text-xs tracking-[0.12em] uppercase font-medium" aria-label="Primary Navigation">
+          <nav className="hidden lg:flex items-center gap-3 xl:gap-6 text-[10px] xl:text-[11px] tracking-[0.1em] xl:tracking-[0.11em] uppercase font-medium shrink-0" aria-label="Primary Navigation">
             {NAV_LINKS.map((item) => {
-              const active =
-                location.pathname === item.path ||
-                (item.path === '/projects' && location.pathname.startsWith('/projects/'));
+              const active = item.matches.some(
+                (m) => location.pathname === m || location.pathname.startsWith(`${m}/`)
+              );
               return (
                 <button
                   key={item.path}
                   type="button"
                   onClick={() => handleNavigate(item.path)}
-                  className={`nav-stagger-item relative py-1 transition-colors cursor-pointer after:content-[''] after:absolute after:left-0 after:bottom-0 after:h-px after:w-full after:bg-[#242421] after:transition-transform after:duration-300 ${
+                  className={`nav-stagger-item relative py-1.5 px-1 whitespace-nowrap shrink-0 rounded-[var(--radius-xs)] transition-colors cursor-pointer after:content-[''] after:absolute after:left-1 after:right-1 after:bottom-0.5 after:h-px after:bg-[#242421] after:transition-transform after:duration-300 ${
                     active
                       ? 'text-[#242421] after:scale-x-100'
                       : 'text-[#77746E] hover:text-[#242421] after:scale-x-0 hover:after:scale-x-100 after:origin-left'
@@ -145,14 +156,14 @@ export function Navbar({ alwaysVisible = false }: NavbarProps) {
               type="button"
               onClick={toggleTheme}
               aria-label={isDark ? 'Switch to light mode' : 'Switch to dark mode'}
-              className="nav-stagger-item flex items-center gap-2 font-mono-arch text-[11px] tracking-[0.14em] uppercase border border-[#242421]/25 px-3 py-1.5 rounded-full hover:border-[#A78BFA] transition-colors cursor-pointer"
+              className="nav-stagger-item flex items-center gap-1.5 font-mono-arch text-[10px] tracking-[0.14em] uppercase border border-[#242421]/25 px-3 py-1.5 rounded-full hover:border-[#A78BFA] transition-colors cursor-pointer whitespace-nowrap shrink-0"
             >
               <span className="h-2 w-2 rounded-full bg-[#A78BFA]" />
               <span>{isDark ? 'Light' : 'Dark'}</span>
             </button>
           </nav>
 
-          <div className="md:hidden flex items-center gap-2">
+          <div className="lg:hidden flex items-center gap-2 shrink-0">
             <button
               type="button"
               onClick={toggleTheme}
@@ -200,16 +211,18 @@ export function Navbar({ alwaysVisible = false }: NavbarProps) {
             </button>
           </div>
 
-          <nav className="flex flex-col gap-3 my-auto" aria-label="Mobile Navigation">
+          <nav className="flex flex-col gap-2 sm:gap-3 my-auto py-4 overflow-y-auto" aria-label="Mobile Navigation">
             {NAV_LINKS.map((item, i) => (
-              <div key={item.path} className="overflow-hidden">
+              <div key={item.path} className="overflow-hidden shrink-0">
                 <button
                   type="button"
                   onClick={() => handleNavigate(item.path)}
-                  className="mobile-nav-item flex items-baseline gap-4 font-display text-5xl sm:text-6xl tracking-[-0.02em] hover:text-[#77746E] transition-colors cursor-pointer text-left"
+                  className="mobile-nav-item flex items-baseline gap-3 sm:gap-4 font-display text-[clamp(1.65rem,6.5vw,3.25rem)] leading-[1.08] tracking-[-0.02em] hover:text-[#77746E] transition-colors cursor-pointer text-left max-w-full"
                 >
-                  <span className="font-mono-arch text-xs text-[#77746E]">0{i + 1}</span>
-                  <span>{item.label}</span>
+                  <span className="font-mono-arch text-xs text-[#77746E] shrink-0 w-6">
+                    {String(i + 1).padStart(2, '0')}
+                  </span>
+                  <span className="truncate">{item.label}</span>
                 </button>
               </div>
             ))}

@@ -16,6 +16,7 @@ import {
 } from 'lucide-react';
 import { Navbar } from '../components/Navbar';
 import { Footer } from '../components/Footer';
+import { SectionSubNav } from '../components/SectionSubNav';
 import { SplitLines } from '../components/motion/SplitLines';
 import { SplitWords } from '../components/motion/SplitWords';
 import { HairlineRule } from '../components/motion/HairlineRule';
@@ -26,7 +27,14 @@ import { useDocumentMeta } from '../hooks/useDocumentMeta';
 import { useLenis } from '../hooks/useLenis';
 import { gsap, prefersReducedMotion } from '../lib/gsap';
 import { resolveMediaUrl } from '../lib/mediaStorage';
+import {
+  exitFullscreenCompat,
+  getFullscreenElement,
+  onFullscreenChangeCompat,
+  requestFullscreenCompat,
+} from '../lib/browserCompat';
 import { useProjectStore } from '../data/projectStore';
+import { useCms } from '../data/cmsStore';
 import { AskProject } from '../data/askStudioData';
 
 type EnvMode = 'day' | 'sunset' | 'night';
@@ -79,6 +87,8 @@ export function ModelsPage() {
 
   const [searchParams, setSearchParams] = useSearchParams();
   const { visibleProjects, getProjectByIdOrSlug } = useProjectStore();
+  const { activeSnapshot } = useCms();
+  const modelDefaults = activeSnapshot.modelDefaults;
   const { transitionTo } = usePageTransition();
   useLenis(!prefersReducedMotion());
 
@@ -89,8 +99,8 @@ export function ModelsPage() {
   });
 
   const [envMode, setEnvMode] = useState<EnvMode>('day');
-  const [cameraPreset, setCameraPreset] = useState<CameraPresetId>('aerial');
-  const [highQualityRequested, setHighQualityRequested] = useState(false);
+  const [cameraPreset, setCameraPreset] = useState<CameraPresetId>(modelDefaults.defaultCameraPreset || 'aerial');
+  const [highQualityRequested, setHighQualityRequested] = useState(Boolean(modelDefaults.autoLoadHighQuality));
   const [wireframe, setWireframe] = useState(false);
   const [showGrid, setShowGrid] = useState(true);
   const [isFullscreen, setIsFullscreen] = useState(false);
@@ -166,12 +176,24 @@ export function ModelsPage() {
     const controls = new OrbitControls(camera, renderer.domElement);
     controls.enableDamping = true;
     controls.dampingFactor = 0.06;
-    controls.enablePan = true;
-    controls.enableZoom = true;
-    controls.enableRotate = true;
+    controls.enablePan = modelDefaults.enablePan;
+    controls.enableZoom = modelDefaults.enableZoom;
+    controls.enableRotate = modelDefaults.enableRotate;
     controls.minDistance = 2.5;
     controls.maxDistance = 24;
     controls.maxPolarAngle = Math.PI / 2 - 0.02;
+
+    const onContextLost = (e: Event) => {
+      e.preventDefault();
+      setWebglError(true);
+    };
+    renderer.domElement.addEventListener('webglcontextlost', onContextLost);
+
+    const onControlStart = () => {
+      gsap.killTweensOf(camera.position);
+      gsap.killTweensOf(controls.target);
+    };
+    controls.addEventListener('start', onControlStart);
 
     const ambientLight = new THREE.AmbientLight(0xffffff, ENV_CONFIG.day.ambient);
     scene.add(ambientLight);
@@ -231,9 +253,17 @@ export function ModelsPage() {
       cancelAnimationFrame(rafId);
       observer.disconnect();
       resizeObserver.disconnect();
+      gsap.killTweensOf(camera.position);
+      gsap.killTweensOf(controls.target);
+      controls.removeEventListener('start', onControlStart);
+      renderer.domElement.removeEventListener('webglcontextlost', onContextLost);
       if (sceneRefs.current.currentGroup) {
         disposeObject3D(sceneRefs.current.currentGroup);
       }
+      grid.geometry.dispose();
+      const gridMat = grid.material;
+      if (Array.isArray(gridMat)) gridMat.forEach((m) => m.dispose());
+      else gridMat.dispose();
       controls.dispose();
       renderer.dispose();
     };
@@ -333,7 +363,16 @@ export function ModelsPage() {
       cancelled = true;
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [selectedProject?.id, selectedProject?.model3d.standardUrl, selectedProject?.model3d.highQualityUrl, highQualityRequested]);
+  }, [
+    selectedProject?.id,
+    selectedProject?.model3d.standardUrl,
+    selectedProject?.model3d.highQualityUrl,
+    selectedProject?.model3d.lods?.high,
+    selectedProject?.model3d.lods?.medium,
+    selectedProject?.model3d.lods?.low,
+    selectedProject?.model3d.lods?.mobile,
+    highQualityRequested,
+  ]);
 
   // Apply lighting & environment
   useEffect(() => {
@@ -384,6 +423,8 @@ export function ModelsPage() {
       return;
     }
 
+    gsap.killTweensOf(camera.position);
+    gsap.killTweensOf(controls.target);
     gsap.to(camera.position, {
       x: preset.pos[0],
       y: preset.pos[1],
@@ -401,23 +442,24 @@ export function ModelsPage() {
     });
   }, []);
 
-  // Fullscreen listener
+  // Cross-browser fullscreen listener (supports Safari webkit prefix)
   useEffect(() => {
     const onFsChange = () => {
-      setIsFullscreen(Boolean(document.fullscreenElement));
+      setIsFullscreen(Boolean(getFullscreenElement()));
     };
-    document.addEventListener('fullscreenchange', onFsChange);
-    return () => document.removeEventListener('fullscreenchange', onFsChange);
+    return onFullscreenChangeCompat(onFsChange);
   }, []);
 
   const toggleFullscreen = async () => {
     const el = wrapperRef.current;
     if (!el) return;
     try {
-      if (!document.fullscreenElement) {
-        await el.requestFullscreen();
+      if (!getFullscreenElement()) {
+        const ok = await requestFullscreenCompat(el);
+        if (!ok) setIsFullscreen(true);
       } else {
-        await document.exitFullscreen();
+        const ok = await exitFullscreenCompat();
+        if (!ok) setIsFullscreen(false);
       }
     } catch {
       setIsFullscreen((prev) => !prev);
@@ -430,6 +472,13 @@ export function ModelsPage() {
 
       <main className="border-x-[12px] md:border-x-[18px] border-[#242421] px-6 md:px-14 pt-32 pb-24">
         <div className="max-w-7xl mx-auto">
+          <SectionSubNav
+            sectionLabel="Walkthrough"
+            items={[
+              { label: 'Walkthrough Films & 3D', path: '/walkthrough', matchPrefixes: ['/walkthrough/'] },
+              { label: 'Interactive 3D Models', path: '/models' },
+            ]}
+          />
           {/* Header */}
           <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6 pb-8">
             <div>

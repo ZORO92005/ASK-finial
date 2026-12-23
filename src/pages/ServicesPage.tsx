@@ -1,5 +1,6 @@
 import { Navbar } from '../components/Navbar';
 import { Footer } from '../components/Footer';
+import { SectionSubNav } from '../components/SectionSubNav';
 import { SplitLines } from '../components/motion/SplitLines';
 import { SplitWords } from '../components/motion/SplitWords';
 import { HairlineRule } from '../components/motion/HairlineRule';
@@ -33,6 +34,13 @@ export function ServicesPage() {
 
       <main className="border-x-[12px] md:border-x-[18px] border-[#242421] px-6 md:px-14 pt-32 pb-24">
         <div className="max-w-7xl mx-auto">
+          <SectionSubNav
+            sectionLabel="Services"
+            items={[
+              { label: 'Services & Capabilities', path: '/services', matchPrefixes: ['/architecture'] },
+              { label: 'Studio Profile & Process', path: '/studio', matchPrefixes: ['/about'] },
+            ]}
+          />
           <SplitLines
             lines={[headerSec?.eyebrow || 'Practice Capabilities']}
             as="div"
@@ -66,7 +74,7 @@ export function ServicesPage() {
                 >
                   <div className={isEven ? 'md:col-span-6 md:order-1' : 'md:col-span-6 md:order-2'}>
                     {srv.videoUrl ? (
-                      <div className="aspect-[16/10] w-full overflow-hidden bg-[#141413]">
+                      <div className="aspect-[16/10] w-full overflow-hidden rounded-[var(--radius-xl)] bg-[#141413]">
                         <ResolvedVideo src={srv.videoUrl} poster={srv.image} className="w-full h-full object-cover" />
                       </div>
                     ) : (

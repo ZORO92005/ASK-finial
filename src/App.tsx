@@ -6,6 +6,8 @@ import { ThemeProvider } from './components/ThemeProvider';
 import { ProjectStoreProvider } from './data/projectStore';
 import { CmsStoreProvider, useCms } from './data/cmsStore';
 import { SmartCursor } from './components/interactive/SmartCursor';
+import { ErrorBoundary } from './components/ErrorBoundary';
+import { PrivacyConsentBanner } from './components/PrivacyConsentBanner';
 import { HomePage } from './pages/HomePage';
 import { StudioPage } from './pages/StudioPage';
 import { ProjectsPage } from './pages/ProjectsPage';
@@ -26,6 +28,39 @@ const BlueprintsPage = lazy(() =>
 );
 const AdminPage = lazy(() =>
   import('./pages/AdminPage').then((m) => ({ default: m.AdminPage }))
+);
+const PrivacyPage = lazy(() =>
+  import('./pages/PrivacyPage').then((m) => ({ default: m.PrivacyPage }))
+);
+const TermsPage = lazy(() =>
+  import('./pages/TermsPage').then((m) => ({ default: m.TermsPage }))
+);
+const CookiesPage = lazy(() =>
+  import('./pages/CookiesPage').then((m) => ({ default: m.CookiesPage }))
+);
+const DataRequestPage = lazy(() =>
+  import('./pages/DataRequestPage').then((m) => ({ default: m.DataRequestPage }))
+);
+const VirtualToursPage = lazy(() =>
+  import('./pages/VirtualToursPage').then((m) => ({ default: m.VirtualToursPage }))
+);
+const VirtualTourDetailPage = lazy(() =>
+  import('./pages/VirtualTourDetailPage').then((m) => ({ default: m.VirtualTourDetailPage }))
+);
+const WalkthroughsPage = lazy(() =>
+  import('./pages/WalkthroughsPage').then((m) => ({ default: m.WalkthroughsPage }))
+);
+const WalkthroughDetailPage = lazy(() =>
+  import('./pages/WalkthroughDetailPage').then((m) => ({ default: m.WalkthroughDetailPage }))
+);
+const NotFoundPage = lazy(() =>
+  import('./pages/NotFoundPage').then((m) => ({ default: m.NotFoundPage }))
+);
+const SalesKitPage = lazy(() =>
+  import('./pages/SalesKitPage').then((m) => ({ default: m.SalesKitPage }))
+);
+const ShowcasePage = lazy(() =>
+  import('./pages/ShowcasePage').then((m) => ({ default: m.ShowcasePage }))
 );
 
 function RouteFallback() {
@@ -91,29 +126,56 @@ export function App() {
         <ProjectStoreProvider>
           <BrowserRouter basename={import.meta.env.BASE_URL}>
             <PageTransitionProvider>
+              <a
+                href="#main-content"
+                className="ask-skip-link"
+                onClick={(e) => {
+                  const target = document.querySelector('main');
+                  if (target) {
+                    e.preventDefault();
+                    target.setAttribute('tabindex', '-1');
+                    target.focus();
+                  }
+                }}
+              >
+                Skip to main content
+              </a>
               <SmartCursor />
               <ScrollToTopOnRoute />
               <LogoIntro onComplete={() => setIntroComplete(true)} />
               <PreviewModeBanner />
-              <Suspense fallback={<RouteFallback />}>
-                <Routes>
-                  <Route path="/" element={<HomePage introComplete={introComplete} />} />
-                  <Route path="/studio" element={<StudioPage />} />
-                  <Route path="/about" element={<StudioPage />} />
-                  <Route path="/projects" element={<ProjectsPage />} />
-                  <Route path="/work" element={<ProjectsPage />} />
-                  <Route path="/projects/:slug" element={<AskProjectDetailPage />} />
-                  <Route path="/work/:slug" element={<AskProjectDetailPage />} />
-                  <Route path="/locations" element={<LocationsPage />} />
-                  <Route path="/models" element={<ModelsPage />} />
-                  <Route path="/blueprints" element={<BlueprintsPage />} />
-                  <Route path="/admin" element={<AdminPage />} />
-                  <Route path="/services" element={<ServicesPage />} />
-                  <Route path="/architecture" element={<ServicesPage />} />
-                  <Route path="/contact" element={<ContactPage />} />
-                  <Route path="*" element={<HomePage introComplete={introComplete} />} />
-                </Routes>
-              </Suspense>
+              <PrivacyConsentBanner />
+              <ErrorBoundary>
+                <Suspense fallback={<RouteFallback />}>
+                  <Routes>
+                    <Route path="/" element={<HomePage introComplete={introComplete} />} />
+                    <Route path="/studio" element={<StudioPage />} />
+                    <Route path="/about" element={<StudioPage />} />
+                    <Route path="/projects" element={<ProjectsPage />} />
+                    <Route path="/work" element={<ProjectsPage />} />
+                    <Route path="/projects/:slug" element={<AskProjectDetailPage />} />
+                    <Route path="/work/:slug" element={<AskProjectDetailPage />} />
+                    <Route path="/locations" element={<LocationsPage />} />
+                    <Route path="/models" element={<ModelsPage />} />
+                    <Route path="/blueprints" element={<BlueprintsPage />} />
+                    <Route path="/virtual-tour" element={<VirtualToursPage />} />
+                    <Route path="/virtual-tour/:slug" element={<VirtualTourDetailPage />} />
+                    <Route path="/walkthrough" element={<WalkthroughsPage />} />
+                    <Route path="/walkthrough/:slug" element={<WalkthroughDetailPage />} />
+                    <Route path="/sales-kit" element={<SalesKitPage />} />
+                    <Route path="/showcase" element={<ShowcasePage />} />
+                    <Route path="/admin" element={<AdminPage />} />
+                    <Route path="/services" element={<ServicesPage />} />
+                    <Route path="/architecture" element={<ServicesPage />} />
+                    <Route path="/contact" element={<ContactPage />} />
+                    <Route path="/privacy" element={<PrivacyPage />} />
+                    <Route path="/terms" element={<TermsPage />} />
+                    <Route path="/cookies" element={<CookiesPage />} />
+                    <Route path="/data-request" element={<DataRequestPage />} />
+                    <Route path="*" element={<NotFoundPage />} />
+                  </Routes>
+                </Suspense>
+              </ErrorBoundary>
             </PageTransitionProvider>
           </BrowserRouter>
         </ProjectStoreProvider>

@@ -8,10 +8,12 @@ export function SmartCursor() {
 
   useEffect(() => {
     if (typeof window === 'undefined' || prefersReducedMotion()) return;
-    const isFinePointer = window.matchMedia('(pointer: fine)').matches;
-    if (!isFinePointer) return;
-
+    if (!window.matchMedia('(pointer: fine)').matches) return;
     setEnabled(true);
+  }, []);
+
+  useEffect(() => {
+    if (!enabled) return;
     const el = cursorRef.current;
     if (!el) return;
 
@@ -36,7 +38,7 @@ export function SmartCursor() {
       window.removeEventListener('mousemove', onMove);
       document.removeEventListener('mouseleave', onLeave);
     };
-  }, []);
+  }, [enabled]);
 
   if (!enabled) return null;
 

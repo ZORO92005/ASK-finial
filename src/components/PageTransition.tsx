@@ -18,10 +18,15 @@ export function PageTransitionProvider({ children }: { children: ReactNode }) {
   const navigate = useNavigate();
   const curtainRef = useRef<HTMLDivElement>(null);
   const wordmarkRef = useRef<HTMLDivElement>(null);
+  const activeTlRef = useRef<gsap.core.Timeline | null>(null);
   const [active, setActive] = useState(false);
 
   const transitionTo = useCallback(
     (path: string) => {
+      if (activeTlRef.current) {
+        activeTlRef.current.kill();
+        activeTlRef.current = null;
+      }
       if (prefersReducedMotion()) {
         navigate(path);
         return;
@@ -37,10 +42,12 @@ export function PageTransitionProvider({ children }: { children: ReactNode }) {
       setActive(true);
       const tl = gsap.timeline({
         onComplete: () => {
+          activeTlRef.current = null;
           setActive(false);
           ScrollTrigger.refresh();
         },
       });
+      activeTlRef.current = tl;
 
       // Curtain sweeps up from bottom (Taxi-style SPA transition)
       tl.fromTo(

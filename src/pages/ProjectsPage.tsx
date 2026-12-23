@@ -1,6 +1,7 @@
 import { useMemo, useState } from 'react';
 import { Navbar } from '../components/Navbar';
 import { Footer } from '../components/Footer';
+import { SectionSubNav } from '../components/SectionSubNav';
 import { SplitLines } from '../components/motion/SplitLines';
 import { SplitWords } from '../components/motion/SplitWords';
 import { HairlineRule } from '../components/motion/HairlineRule';
@@ -22,17 +23,19 @@ export function ProjectsPage() {
     '/projects'
   );
   const [activeCategory, setActiveCategory] = useState<string>('All');
+  const [searchQuery, setSearchQuery] = useState('');
   const { transitionTo } = usePageTransition();
   const { visibleProjects } = useProjectStore();
   const lenisRef = useLenis(!prefersReducedMotion());
 
-  const filtered = useMemo(
-    () =>
-      activeCategory === 'All'
-        ? visibleProjects
-        : visibleProjects.filter((p) => p.category === activeCategory),
-    [activeCategory, visibleProjects]
-  );
+  const filtered = useMemo(() => {
+    const q = searchQuery.trim().toLowerCase();
+    return visibleProjects.filter((p) => {
+      if (activeCategory !== 'All' && p.category !== activeCategory) return false;
+      if (q && !`${p.title} ${p.location} ${p.category} ${p.summary} ${p.status}`.toLowerCase().includes(q)) return false;
+      return true;
+    });
+  }, [activeCategory, searchQuery, visibleProjects]);
 
   return (
     <div className="min-h-screen bg-[#F4F2ED] text-[#242421]">
@@ -40,6 +43,13 @@ export function ProjectsPage() {
 
       <main className="border-x-[12px] md:border-x-[18px] border-[#242421] px-6 md:px-14 pt-32 pb-24">
         <div className="max-w-7xl mx-auto">
+          <SectionSubNav
+            sectionLabel="Portfolios"
+            items={[
+              { label: 'All Projects', path: '/projects', matchPrefixes: ['/projects/', '/work'] },
+              { label: 'Locations Map', path: '/locations' },
+            ]}
+          />
           <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 pb-8">
             <div>
               <SplitLines
@@ -56,21 +66,31 @@ export function ProjectsPage() {
               />
             </div>
 
-            <div className="flex flex-wrap gap-2">
-              {CATEGORIES.map((cat) => (
-                <button
-                  key={cat}
-                  type="button"
-                  onClick={() => setActiveCategory(cat)}
-                  className={`px-3.5 py-2 text-xs tracking-[0.06em] border transition-colors cursor-pointer ${
-                    activeCategory === cat
-                      ? 'bg-[#242421] text-[#F4F2ED] border-[#242421]'
-                      : 'border-[#242421]/20 hover:border-[#242421]'
-                  }`}
-                >
-                  {cat}
-                </button>
-              ))}
+            <div className="flex flex-col sm:flex-row sm:items-center gap-2.5">
+              <input
+                type="search"
+                value={searchQuery}
+                onChange={(e) => setSearchQuery(e.target.value)}
+                aria-label="Search projects"
+                placeholder="Search projects..."
+                className="px-3.5 py-2 bg-[#F4F2ED] border border-[#242421]/20 rounded-[var(--radius-sm)] text-xs focus:outline-none focus:border-[#A78BFA] sm:w-52"
+              />
+              <div className="flex flex-wrap gap-2">
+                {CATEGORIES.map((cat) => (
+                  <button
+                    key={cat}
+                    type="button"
+                    onClick={() => setActiveCategory(cat)}
+                    className={`px-3.5 py-2 text-xs tracking-[0.06em] border rounded-[var(--radius-md)] transition-colors cursor-pointer ${
+                      activeCategory === cat
+                        ? 'bg-[#242421] text-[#F4F2ED] border-[#242421]'
+                        : 'border-[#242421]/20 hover:border-[#242421]'
+                    }`}
+                  >
+                    {cat}
+                  </button>
+                ))}
+              </div>
             </div>
           </div>
 

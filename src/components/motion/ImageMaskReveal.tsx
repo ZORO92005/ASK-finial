@@ -101,17 +101,21 @@ export function ImageMaskReveal({
   return (
     <div
       ref={wrapRef}
-      className={`group relative overflow-hidden bg-[#EAE6DD] ${aspectClass} ${className}`}
+      className={`group relative overflow-hidden bg-[#EAE6DD] ${className.includes('rounded-') ? '' : 'rounded-[var(--radius-xl)]'} ${aspectClass} ${className}`}
     >
       {ticks && <CornerTicks tone={tone} />}
       <div ref={hoverRef} className="h-full w-full will-change-transform">
-        <img
-          ref={imgRef}
-          src={resolvedSrc || src}
-          alt={alt}
-          loading={loading}
-          className="h-full w-full object-cover object-center will-change-transform"
-        />
+        {resolvedSrc ? (
+          <img
+            ref={imgRef}
+            src={resolvedSrc}
+            alt={alt}
+            loading={loading}
+            className="h-full w-full object-cover object-center will-change-transform"
+          />
+        ) : (
+          <div className="h-full w-full bg-[#D9D5CD]/40 animate-pulse" aria-label={alt} />
+        )}
       </div>
       <div className="pointer-events-none absolute inset-0 bg-gradient-to-tr from-[#A78BFA]/0 via-transparent to-[#A78BFA]/15 opacity-0 group-hover:opacity-100 transition-opacity duration-500" />
     </div>

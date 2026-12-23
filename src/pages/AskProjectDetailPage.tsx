@@ -1,3 +1,4 @@
+import { useEffect, useState } from 'react';
 import { useParams } from 'react-router-dom';
 import { Navbar } from '../components/Navbar';
 import { Footer } from '../components/Footer';
@@ -6,10 +7,12 @@ import { SplitWords } from '../components/motion/SplitWords';
 import { HairlineRule } from '../components/motion/HairlineRule';
 import { ImageMaskReveal } from '../components/motion/ImageMaskReveal';
 import { CornerTicks } from '../components/motion/CornerTicks';
+import { ResolvedImage } from '../components/ResolvedImage';
 import { usePageTransition } from '../components/PageTransition';
 import { useDocumentMeta } from '../hooks/useDocumentMeta';
 import { useLenis } from '../hooks/useLenis';
 import { prefersReducedMotion } from '../lib/gsap';
+import { safeParseJson } from '../lib/security';
 import { useProjectStore } from '../data/projectStore';
 
 export function AskProjectDetailPage() {
@@ -19,14 +22,65 @@ export function AskProjectDetailPage() {
   const lenisRef = useLenis(!prefersReducedMotion());
 
   const found = getProjectByIdOrSlug(slug);
-  const project = found || visibleProjects[0];
-  const related = visibleProjects.filter((p) => p.slug !== project.slug).slice(0, 2);
+  const project = found;
+  const related = project ? visibleProjects.filter((p) => p.slug !== project.slug).slice(0, 2) : [];
+  const [linkedTourSlug, setLinkedTourSlug] = useState<string | null>(null);
+  const [linkedWtSlug, setLinkedWtSlug] = useState<string | null>(null);
+
+  useEffect(() => {
+    if (!project?.id) return;
+    let cancelled = false;
+    fetch('/api/virtual-tours', { credentials: 'same-origin' })
+      .then((res) => (res.ok ? safeParseJson<{ tours?: { slug: string; projectId?: string; status: string }[] }>(res) : null))
+      .then((json) => {
+        if (cancelled || !Array.isArray(json?.tours)) return;
+        const match = json.tours.find((t) => t.status === 'published' && t.projectId === project.id);
+        setLinkedTourSlug(match ? match.slug : null);
+      })
+      .catch(() => {});
+    fetch('/api/walkthroughs', { credentials: 'same-origin' })
+      .then((res) => (res.ok ? safeParseJson<{ walkthroughs?: { slug: string; projectId?: string; status: string }[] }>(res) : null))
+      .then((json) => {
+        if (cancelled || !Array.isArray(json?.walkthroughs)) return;
+        const match = json.walkthroughs.find((w) => w.status === 'published' && w.projectId === project.id);
+        setLinkedWtSlug(match ? match.slug : null);
+      })
+      .catch(() => {});
+    return () => {
+      cancelled = true;
+    };
+  }, [project?.id]);
 
   useDocumentMeta(
-    `${project.title} — ASK Architectural Studio`,
-    project.summary,
-    `/projects/${project.slug}`
+    project ? `${project.title} — ASK Architectural Studio` : 'Project Not Found — ASK Architectural Studio',
+    project ? project.summary : 'Requested architectural project was not found.',
+    project ? `/projects/${project.slug}` : '/projects'
   );
+
+  if (!project) {
+    return (
+      <div className="min-h-screen bg-[#F4F2ED] text-[#242421]">
+        <Navbar alwaysVisible />
+        <main className="border-x-[12px] md:border-x-[18px] border-[#242421] px-6 md:px-14 pt-40 pb-32 text-center">
+          <div className="font-mono-arch text-xs uppercase tracking-[0.2em] text-[#A78BFA] mb-3">
+            404 — Project Not Found
+          </div>
+          <h1 className="font-display text-5xl sm:text-6xl mb-6">Commission Unavailable</h1>
+          <p className="max-w-md mx-auto text-sm text-[#77746E] mb-8">
+            This project may have been moved, hidden, or renamed. Browse our published portfolio archive below.
+          </p>
+          <button
+            type="button"
+            onClick={() => transitionTo('/projects')}
+            className="bg-[#242421] text-[#F4F2ED] px-6 py-3 font-mono-arch text-xs uppercase tracking-[0.16em] cursor-pointer"
+          >
+            Back to Projects →
+          </button>
+        </main>
+        <Footer onBackToTop={() => window.scrollTo({ top: 0, behavior: 'smooth' })} />
+      </div>
+    );
+  }
 
   return (
     <div className="min-h-screen bg-[#F4F2ED] text-[#242421]">
@@ -87,6 +141,24 @@ export function AskProjectDetailPage() {
             >
               Open Blueprints ({project.blueprints.length})
             </button>
+            {linkedTourSlug && (
+              <button
+                type="button"
+                onClick={() => transitionTo(`/virtual-tour/${linkedTourSlug}`)}
+                className="px-4 py-2.5 bg-[#A78BFA] text-[#0D0A16] font-mono-arch text-[11px] uppercase tracking-[0.14em] font-bold hover:opacity-90 transition-opacity cursor-pointer"
+              >
+                Enter 360° Virtual Tour
+              </button>
+            )}
+            {linkedWtSlug && (
+              <button
+                type="button"
+                onClick={() => transitionTo(`/walkthrough/${linkedWtSlug}`)}
+                className="px-4 py-2.5 bg-[#242421] text-[#F4F2ED] border border-[#A78BFA] font-mono-arch text-[11px] uppercase tracking-[0.14em] font-bold hover:bg-[#A78BFA] hover:text-[#0D0A16] transition-colors cursor-pointer"
+              >
+                Watch Walkthrough Film
+              </button>
+            )}
           </div>
         </section>
 
@@ -161,7 +233,7 @@ export function AskProjectDetailPage() {
               </div>
               <div className="relative aspect-[16/9] max-w-3xl bg-[#D9D5CD]/40 border border-[#242421]/15 p-8 flex items-center justify-center">
                 <CornerTicks tone="dark" />
-                <img
+                <ResolvedImage
                   src={project.floorplanSvg}
                   alt={`${project.title} floor plan study`}
                   className="max-h-full max-w-full object-contain"

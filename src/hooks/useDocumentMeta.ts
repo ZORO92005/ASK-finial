@@ -18,6 +18,8 @@ export function useDocumentMeta(title: string, description: string, canonicalPat
       canonical.setAttribute('rel', 'canonical');
       document.head.appendChild(canonical);
     }
-    canonical.setAttribute('href', `${window.location.origin}${canonicalPath}`);
+    const base = (import.meta.env.BASE_URL || '/').replace(/\/$/, '');
+    const normalizedPath = canonicalPath.startsWith('/') ? canonicalPath : `/${canonicalPath}`;
+    canonical.setAttribute('href', `${window.location.origin}${base}${normalizedPath}`);
   }, [title, description, canonicalPath]);
 }

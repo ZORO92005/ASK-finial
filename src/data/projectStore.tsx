@@ -1,28 +1,33 @@
-import { createContext, ReactNode, useCallback, useContext, useEffect, useMemo, useState } from 'react';
+import { createContext, ReactNode, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
 import { ASK_PROJECTS, AskProject } from './askStudioData';
+import { secureFetch, safeParseJson } from '../lib/security';
 
 const STORAGE_KEY = 'ask_studio_projects_v1';
 
 interface ProjectStoreContextValue {
   projects: AskProject[];
   visibleProjects: AskProject[];
+  serverSynced: boolean;
   getProjectByIdOrSlug: (idOrSlug?: string | null) => AskProject | undefined;
   addProject: (project: AskProject) => void;
   updateProject: (id: string, updater: AskProject | ((prev: AskProject) => AskProject)) => void;
   deleteProject: (id: string) => void;
   resetToDefaults: () => void;
   importProjects: (next: AskProject[]) => void;
+  syncProjectsToServer: () => Promise<boolean>;
 }
 
 const ProjectStoreContext = createContext<ProjectStoreContextValue>({
   projects: ASK_PROJECTS,
   visibleProjects: ASK_PROJECTS,
+  serverSynced: false,
   getProjectByIdOrSlug: () => undefined,
   addProject: () => {},
   updateProject: () => {},
   deleteProject: () => {},
   resetToDefaults: () => {},
   importProjects: () => {},
+  syncProjectsToServer: async () => false,
 });
 
 export function useProjectStore() {
@@ -44,6 +49,29 @@ function loadInitialProjects(): AskProject[] {
 
 export function ProjectStoreProvider({ children }: { children: ReactNode }) {
   const [projects, setProjects] = useState<AskProject[]>(loadInitialProjects);
+  const [serverSynced, setServerSynced] = useState(false);
+  const saveTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const serverAvailableRef = useRef(false);
+
+  useEffect(() => {
+    let cancelled = false;
+    fetch('/api/projects', { credentials: 'same-origin' })
+      .then(async (res) => {
+        if (!res.ok) return;
+        serverAvailableRef.current = true;
+        const json = await safeParseJson<{ projects?: AskProject[] | null }>(res);
+        if (!cancelled && Array.isArray(json?.projects) && json.projects.length > 0) {
+          setProjects(json.projects);
+          setServerSynced(true);
+        }
+      })
+      .catch(() => {
+        serverAvailableRef.current = false;
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, []);
 
   useEffect(() => {
     try {
@@ -52,6 +80,47 @@ export function ProjectStoreProvider({ children }: { children: ReactNode }) {
       // Ignore quota errors if localStorage is full
     }
   }, [projects]);
+
+  const scheduleServerSync = useCallback((nextProjects: AskProject[]) => {
+    if (!serverAvailableRef.current) return;
+    if (saveTimerRef.current) clearTimeout(saveTimerRef.current);
+    saveTimerRef.current = setTimeout(async () => {
+      try {
+        const res = await secureFetch('/api/projects', {
+          method: 'PUT',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ projects: nextProjects }),
+        });
+        if (res.ok) setServerSynced(true);
+      } catch {
+        // Offline or unauthenticated
+      }
+    }, 500);
+  }, []);
+
+  const syncProjectsToServer = useCallback(async (): Promise<boolean> => {
+    try {
+      const res = await secureFetch('/api/projects', {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ projects }),
+      });
+      if (res.ok) {
+        serverAvailableRef.current = true;
+        setServerSynced(true);
+        return true;
+      }
+      return false;
+    } catch {
+      return false;
+    }
+  }, [projects]);
+
+  useEffect(() => {
+    return () => {
+      if (saveTimerRef.current) clearTimeout(saveTimerRef.current);
+    };
+  }, []);
 
   const visibleProjects = useMemo(
     () =>
@@ -73,51 +142,65 @@ export function ProjectStoreProvider({ children }: { children: ReactNode }) {
   );
 
   const addProject = useCallback((project: AskProject) => {
-    setProjects((prev) => [project, ...prev]);
-  }, []);
+    setProjects((prev) => {
+      const next = [project, ...prev];
+      scheduleServerSync(next);
+      return next;
+    });
+  }, [scheduleServerSync]);
 
   const updateProject = useCallback(
     (id: string, updater: AskProject | ((prev: AskProject) => AskProject)) => {
-      setProjects((prev) =>
-        prev.map((p) => {
+      setProjects((prev) => {
+        const next = prev.map((p) => {
           if (p.id !== id) return p;
           return typeof updater === 'function' ? updater(p) : updater;
-        })
-      );
+        });
+        scheduleServerSync(next);
+        return next;
+      });
     },
-    []
+    [scheduleServerSync]
   );
 
   const deleteProject = useCallback((id: string) => {
-    setProjects((prev) => prev.filter((p) => p.id !== id));
-  }, []);
+    setProjects((prev) => {
+      const next = prev.filter((p) => p.id !== id);
+      scheduleServerSync(next);
+      return next;
+    });
+  }, [scheduleServerSync]);
 
   const resetToDefaults = useCallback(() => {
     setProjects(ASK_PROJECTS);
+    scheduleServerSync(ASK_PROJECTS);
     try {
       window.localStorage.removeItem(STORAGE_KEY);
     } catch {
       // ignore
     }
-  }, []);
+  }, [scheduleServerSync]);
 
   const importProjects = useCallback((next: AskProject[]) => {
     if (Array.isArray(next) && next.length > 0) {
       setProjects(next);
+      scheduleServerSync(next);
     }
-  }, []);
+  }, [scheduleServerSync]);
 
   return (
     <ProjectStoreContext.Provider
       value={{
         projects,
         visibleProjects,
+        serverSynced,
         getProjectByIdOrSlug,
         addProject,
         updateProject,
         deleteProject,
         resetToDefaults,
         importProjects,
+        syncProjectsToServer,
       }}
     >
       {children}

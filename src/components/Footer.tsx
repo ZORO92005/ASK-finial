@@ -4,6 +4,7 @@ import { SplitLines } from './motion/SplitLines';
 import { HairlineRule } from './motion/HairlineRule';
 import { usePageTransition } from './PageTransition';
 import { useTheme } from './ThemeProvider';
+import { reopenConsentBanner } from '../lib/consent';
 import { ASK_STUDIO } from '../data/askStudioData';
 
 interface FooterProps {
@@ -70,47 +71,43 @@ export function Footer({ onBackToTop }: FooterProps) {
               Navigation
             </div>
             <ul className="space-y-2 text-sm">
-              <li>
-                <button type="button" onClick={() => transitionTo('/')} className="hover:text-[#D9D5CD] transition-colors cursor-pointer">
-                  Home
-                </button>
-              </li>
-              <li>
-                <button type="button" onClick={() => transitionTo('/studio')} className="hover:text-[#D9D5CD] transition-colors cursor-pointer">
-                  Studio
-                </button>
-              </li>
-              <li>
-                <button type="button" onClick={() => transitionTo('/projects')} className="hover:text-[#D9D5CD] transition-colors cursor-pointer">
-                  Projects
-                </button>
-              </li>
-              <li>
-                <button type="button" onClick={() => transitionTo('/locations')} className="hover:text-[#D9D5CD] transition-colors cursor-pointer">
-                  Locations
-                </button>
-              </li>
-              <li>
-                <button type="button" onClick={() => transitionTo('/models')} className="hover:text-[#D9D5CD] transition-colors cursor-pointer">
-                  3D Models
-                </button>
-              </li>
-              <li>
-                <button type="button" onClick={() => transitionTo('/blueprints')} className="hover:text-[#D9D5CD] transition-colors cursor-pointer">
-                  Blueprints
-                </button>
-              </li>
-              <li>
-                <button type="button" onClick={() => transitionTo('/services')} className="hover:text-[#D9D5CD] transition-colors cursor-pointer">
-                  Services
-                </button>
-              </li>
-              <li>
-                <button type="button" onClick={() => transitionTo('/contact')} className="hover:text-[#D9D5CD] transition-colors cursor-pointer">
-                  Contact
-                </button>
-              </li>
+              {[
+                { label: 'Walkthrough', path: '/walkthrough' },
+                { label: 'Virtual Tour', path: '/virtual-tour' },
+                { label: 'Sales Kit', path: '/sales-kit' },
+                { label: 'Showcase', path: '/showcase' },
+                { label: 'Services', path: '/services' },
+                { label: 'Portfolios', path: '/projects' },
+                { label: 'Contact', path: '/contact' },
+              ].map((item) => (
+                <li key={item.path}>
+                  <button
+                    type="button"
+                    onClick={() => transitionTo(item.path)}
+                    className="hover:text-[#D9D5CD] transition-colors cursor-pointer"
+                  >
+                    {item.label}
+                  </button>
+                </li>
+              ))}
             </ul>
+            <div className="font-mono-arch text-[10px] tracking-[0.16em] uppercase text-[#F4F2ED]/40 mt-5 mb-2">
+              Quick Directory
+            </div>
+            <div className="flex flex-wrap gap-x-3 gap-y-1 text-xs text-[#F4F2ED]/70">
+              <button type="button" onClick={() => transitionTo('/models')} className="hover:text-[#A78BFA] cursor-pointer">
+                3D Models
+              </button>
+              <button type="button" onClick={() => transitionTo('/blueprints')} className="hover:text-[#A78BFA] cursor-pointer">
+                Blueprints
+              </button>
+              <button type="button" onClick={() => transitionTo('/studio')} className="hover:text-[#A78BFA] cursor-pointer">
+                Studio
+              </button>
+              <button type="button" onClick={() => transitionTo('/locations')} className="hover:text-[#A78BFA] cursor-pointer">
+                Locations
+              </button>
+            </div>
           </div>
 
           <div className="md:col-span-4">
@@ -162,6 +159,23 @@ export function Footer({ onBackToTop }: FooterProps) {
 
         <div className="pt-6 flex flex-col sm:flex-row items-center justify-between gap-4 font-mono-arch text-[11px] tracking-[0.14em] uppercase text-[#F4F2ED]/50">
           <span>© {ASK_STUDIO.name}</span>
+          <div className="flex flex-wrap items-center justify-center gap-4 text-[10px]">
+            <button type="button" onClick={() => transitionTo('/privacy')} className="hover:text-[#A78BFA] transition-colors cursor-pointer">
+              Privacy
+            </button>
+            <button type="button" onClick={() => transitionTo('/terms')} className="hover:text-[#A78BFA] transition-colors cursor-pointer">
+              Terms
+            </button>
+            <button type="button" onClick={() => transitionTo('/cookies')} className="hover:text-[#A78BFA] transition-colors cursor-pointer">
+              Cookies
+            </button>
+            <button type="button" onClick={() => transitionTo('/data-request')} className="hover:text-[#A78BFA] transition-colors cursor-pointer">
+              Data Requests
+            </button>
+            <button type="button" onClick={reopenConsentBanner} className="hover:text-[#A78BFA] transition-colors cursor-pointer">
+              Cookie Preferences
+            </button>
+          </div>
           <span>Est. {ASK_STUDIO.established} · Architecture &amp; Design</span>
         </div>
       </div>

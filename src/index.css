@@ -9,9 +9,20 @@
     --accent-purple: #A78BFA;
     --hairline: rgba(36, 36, 33, 0.16);
     --hairline-light: rgba(244, 242, 237, 0.18);
+    --font-display: 'Instrument Serif', Georgia, serif;
+    --font-body: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+    --font-mono-arch: 'Space Mono', monospace;
+    /* Centralized Soft-Corner Architectural Radius Tokens (Light & Dark Themes) */
+    --radius-xs: 0.375rem;   /* 6px  — tags, badges, small chips */
+    --radius-sm: 0.5rem;     /* 8px  — inputs, selects, textareas */
+    --radius-md: 0.625rem;   /* 10px — buttons, nav buttons, dropdowns */
+    --radius-lg: 0.875rem;   /* 14px — cards, panels, asides */
+    --radius-xl: 1rem;       /* 16px — modals, dialogs, media frames */
+    --radius-2xl: 1.25rem;   /* 20px — large feature panels, hero frame */
   }
 
   html.dark {
+    color-scheme: dark;
     --bg-warm: #07070B;
     --bg-stone: #110D1B;
     --ink-muted: #A69EC2;
@@ -22,10 +33,12 @@
   }
 
   html {
-    font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+    font-family: var(--font-body);
     background-color: var(--bg-warm);
     color: var(--ink-charcoal);
     overflow-x: clip;
+    -webkit-text-size-adjust: 100%;
+    text-size-adjust: 100%;
     text-rendering: optimizeLegibility;
     font-size: clamp(14px, 0.9vw + 10px, 17px);
   }
@@ -36,7 +49,115 @@
     color: var(--ink-charcoal);
     padding-left: env(safe-area-inset-left);
     padding-right: env(safe-area-inset-right);
+    -webkit-tap-highlight-color: rgba(167, 139, 250, 0.22);
     transition: background-color 0.45s cubic-bezier(0.22, 1, 0.36, 1), color 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  @supports not (overflow-x: clip) {
+    html,
+    body {
+      overflow-x: hidden;
+    }
+  }
+
+  /* Hex fallbacks for browsers without oklch() (Safari < 15.4, Chrome < 111, Firefox < 113, older WebViews) */
+  @supports not (color: oklch(0 0 0)) {
+    :root {
+      --color-red-200: #fecaca;
+      --color-red-300: #fca5a5;
+      --color-red-400: #f87171;
+      --color-red-500: #ef4444;
+      --color-red-600: #dc2626;
+      --color-red-700: #b91c1c;
+      --color-amber-50: #fffbeb;
+      --color-amber-200: #fde68a;
+      --color-amber-300: #fcd34d;
+      --color-amber-400: #fbbf24;
+      --color-amber-500: #f59e0b;
+      --color-amber-700: #b45309;
+      --color-amber-800: #92400e;
+      --color-amber-900: #78350f;
+      --color-amber-950: #451a03;
+      --color-emerald-300: #6ee7b7;
+      --color-emerald-700: #047857;
+    }
+  }
+
+  /* Ensure vh fallbacks on older Safari/Firefox/Chrome without dvh support */
+  @supports not (height: 100dvh) {
+    .h-\[100dvh\] {
+      height: 100vh !important;
+    }
+    .h-\[52dvh\] {
+      height: 52vh !important;
+    }
+    .h-\[28dvh\] {
+      height: 28vh !important;
+    }
+    .h-\[clamp\(30dvh\,42dvh\,48dvh\)\] {
+      height: clamp(30vh, 42vh, 48vh) !important;
+    }
+    .w-\[min\(86vw\,70dvh\)\] {
+      width: min(86vw, 70vh) !important;
+    }
+    .min-h-screen {
+      min-height: 100vh !important;
+    }
+    @media (min-width: 768px) {
+      .md\:h-\[34dvh\] {
+        height: 34vh !important;
+      }
+      .md\:h-\[58dvh\] {
+        height: 58vh !important;
+      }
+    }
+  }
+
+  /* WebKit backdrop-filter fallback for Safari & older WebKit browsers */
+  .backdrop-blur-sm {
+    -webkit-backdrop-filter: blur(4px);
+    backdrop-filter: blur(4px);
+  }
+  .backdrop-blur-md {
+    -webkit-backdrop-filter: blur(12px);
+    backdrop-filter: blur(12px);
+  }
+
+  button,
+  input,
+  select,
+  textarea {
+    font-family: inherit;
+  }
+
+  /* Soft-corner interactive controls & containers (respects explicit rounded-full / rounded-none) */
+  input:not([type='checkbox']):not([type='radio']):not([type='range']):not([class*='rounded-']),
+  select:not([class*='rounded-']),
+  textarea:not([class*='rounded-']) {
+    border-radius: var(--radius-sm);
+  }
+
+  button:not(.rounded-full):not(.rounded-none):not([class*='rounded-']) {
+    border-radius: var(--radius-md);
+  }
+
+  dialog {
+    border-radius: var(--radius-xl);
+    overflow: hidden;
+  }
+
+  div.border:not(.rounded-full):not(.rounded-none):not([class*='rounded-']),
+  article.border:not(.rounded-full):not(.rounded-none):not([class*='rounded-']),
+  aside.border:not(.rounded-full):not(.rounded-none):not([class*='rounded-']),
+  form.border:not(.rounded-full):not(.rounded-none):not([class*='rounded-']),
+  section.border:not(.rounded-full):not(.rounded-none):not([class*='rounded-']),
+  a.border:not(.rounded-full):not(.rounded-none):not([class*='rounded-']) {
+    border-radius: var(--radius-lg);
+  }
+
+  :is(a, button, input, select, textarea, [tabindex]):focus-visible {
+    outline: 2px solid var(--accent-purple);
+    outline-offset: 2px;
   }
 }
 
@@ -57,6 +178,34 @@ html.dark .bg-\[\#D9D5CD\] {
   background-color: #110D1B !important;
 }
 
+html.dark .bg-\[\#EAE6DD\] {
+  background-color: #110D1B !important;
+}
+
+html.dark .bg-\[\#EAE6DD\]\/35,
+html.dark .bg-\[\#EAE6DD\]\/40,
+html.dark .bg-\[\#EAE6DD\]\/45,
+html.dark .bg-\[\#EAE6DD\]\/55 {
+  background-color: rgba(20, 16, 34, 0.86) !important;
+}
+
+html.dark .bg-\[\#F4F2ED\]\/60 {
+  background-color: rgba(17, 13, 27, 0.82) !important;
+}
+
+html.dark .border-\[\#242421\]\/12,
+html.dark .border-\[\#242421\]\/18 {
+  border-color: rgba(167, 139, 250, 0.24) !important;
+}
+
+html.dark .bg-\[\#0E0E0D\]\/16 {
+  background-color: rgba(167, 139, 250, 0.22) !important;
+}
+
+html.dark .bg-\[\#F5F3EE\]\/18 {
+  background-color: rgba(244, 242, 251, 0.16) !important;
+}
+
 html.dark .bg-\[\#242421\] {
   background-color: #0D0A16 !important;
 }
@@ -73,8 +222,9 @@ html.dark .text-\[\#242421\] {
   color: #F4F2FB !important;
 }
 
-html.dark .text-\[\#242421\]\/80 {
-  color: rgba(244, 242, 251, 0.82) !important;
+html.dark .text-\[\#242421\]\/80,
+html.dark .text-\[\#242421\]\/90 {
+  color: rgba(244, 242, 251, 0.88) !important;
 }
 
 html.dark .text-\[\#77746E\] {
@@ -122,11 +272,47 @@ html.dark .bg-\[\#242421\]\/16 {
 }
 
 .font-display {
-  font-family: 'Instrument Serif', Georgia, serif;
+  font-family: var(--font-display);
 }
 
 .font-mono-arch {
-  font-family: 'Space Mono', monospace;
+  font-family: var(--font-mono-arch);
+}
+
+.leaflet-container,
+.leaflet-container * {
+  font-family: var(--font-body);
+}
+
+/* Architectural dark-slate tint for keyless OpenStreetMap tiles in Dark Mode.
+   Applied to each 256×256 .leaflet-tile (NOT .leaflet-tile-pane, which has a 0×0 box
+   that causes Chromium to cull children when filter/will-change toggles live). */
+.ask-map-dark .leaflet-tile {
+  filter: invert(100%) hue-rotate(195deg) brightness(0.88) contrast(0.92) saturate(0.45);
+}
+
+/* Accessible skip-to-content link */
+.ask-skip-link {
+  position: fixed;
+  top: 0.75rem;
+  left: 0.75rem;
+  z-index: 120;
+  transform: translateY(-200%);
+  padding: 0.65rem 1rem;
+  background: #A78BFA;
+  color: #0D0A16;
+  font-family: var(--font-mono-arch);
+  font-size: 0.75rem;
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+  font-weight: 700;
+  transition: transform 0.2s ease;
+}
+
+.ask-skip-link:focus {
+  transform: translateY(0);
+  outline: 2px solid #F4F2FB;
+  outline-offset: 2px;
 }
 
 .clip-mask-hidden {
@@ -138,4 +324,33 @@ html.dark .bg-\[\#242421\]\/16 {
   animation-iteration-count: 1 !important;
   transition-duration: 0.01ms !important;
   scroll-behavior: auto !important;
+}
+
+/* Native modal scroll containment (Modern Web Guidance) */
+dialog:modal {
+  overscroll-behavior: contain;
+}
+dialog::backdrop {
+  overflow: hidden;
+  overscroll-behavior: contain;
+}
+
+/* Subtle interactive 360° hotspot pulse */
+@keyframes ask-hotspot-pulse {
+  0%, 100% {
+    box-shadow: 0 0 0 0 rgba(167, 139, 250, 0.42);
+  }
+  50% {
+    box-shadow: 0 0 0 10px rgba(167, 139, 250, 0);
+  }
+}
+
+.ask-vt-hotspot {
+  animation: ask-hotspot-pulse 2.8s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ask-vt-hotspot {
+    animation: none;
+  }
 }

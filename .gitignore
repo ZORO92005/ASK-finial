@@ -5,6 +5,16 @@ node_modules/
 dist/
 *.tsbuildinfo
 
+# Local runtime CMS state, secrets & uploads (NEVER commit)
+server/data/
+server/uploads/
+server/local-tmp/
+server/local-output/
+server/__pycache__/
+*.pyc
+*.session-secret
+*.env
+
 # Local backups & logs
 _backup_pre_ask/
 *.log
@@ -14,6 +24,7 @@ npm-debug.log*
 .env
 .env.local
 .env.*.local
+.env.production
 
 # OS / Editor
 .DS_Store

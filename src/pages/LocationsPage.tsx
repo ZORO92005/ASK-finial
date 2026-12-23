@@ -5,6 +5,7 @@ import 'leaflet/dist/leaflet.css';
 import { Compass, ExternalLink, FileText, Layers, MapPin, Navigation } from 'lucide-react';
 import { Navbar } from '../components/Navbar';
 import { Footer } from '../components/Footer';
+import { SectionSubNav } from '../components/SectionSubNav';
 import { SplitLines } from '../components/motion/SplitLines';
 import { SplitWords } from '../components/motion/SplitWords';
 import { HairlineRule } from '../components/motion/HairlineRule';
@@ -17,6 +18,7 @@ import { useLenis } from '../hooks/useLenis';
 import { prefersReducedMotion } from '../lib/gsap';
 import { useProjectStore } from '../data/projectStore';
 import { AskProject } from '../data/askStudioData';
+import { escapeHtml } from '../lib/security';
 
 const STATUS_FILTERS = ['All', 'Completed', 'Under Construction', 'In Progress', 'Concept'] as const;
 
@@ -34,6 +36,7 @@ export function LocationsPage() {
   useLenis(!prefersReducedMotion());
 
   const [statusFilter, setStatusFilter] = useState<string>('All');
+  const [tileError, setTileError] = useState(false);
   const [selectedId, setSelectedId] = useState<string>(() => {
     const param = searchParams.get('project');
     const found = getProjectByIdOrSlug(param);
@@ -73,7 +76,6 @@ export function LocationsPage() {
 
   const mapContainerRef = useRef<HTMLDivElement>(null);
   const mapRef = useRef<L.Map | null>(null);
-  const tileLayerRef = useRef<L.TileLayer | null>(null);
   const markersLayerRef = useRef<L.LayerGroup | null>(null);
 
   // Initialize Leaflet Map once
@@ -92,110 +94,181 @@ export function LocationsPage() {
       attributionControl: true,
     });
 
+    if (filteredProjects.length > 1) {
+      const groupBounds = L.latLngBounds(
+        filteredProjects.map((p) => [p.coordinates.lat, p.coordinates.lng] as [number, number])
+      );
+      map.fitBounds(groupBounds, { padding: [58, 72], maxZoom: 12 });
+    }
+
     L.control.zoom({ position: 'bottomright' }).addTo(map);
 
-    const tileUrl = isDark
-      ? 'https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png'
-      : 'https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png';
+    const tileUrl = 'https://tile.openstreetmap.org/{z}/{x}/{y}.png';
 
     const tileLayer = L.tileLayer(tileUrl, {
-      attribution: '&copy; OpenStreetMap &copy; CARTO',
+      attribution: '&copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">OpenStreetMap</a> contributors',
       maxZoom: 19,
     }).addTo(map);
+    tileLayer.on('tileerror', () => setTileError(true));
+    tileLayer.on('load', () => setTileError(false));
 
     const markersLayer = L.layerGroup().addTo(map);
 
     mapRef.current = map;
-    tileLayerRef.current = tileLayer;
     markersLayerRef.current = markersLayer;
 
     return () => {
       map.remove();
       mapRef.current = null;
-      tileLayerRef.current = null;
       markersLayerRef.current = null;
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  // Update tile layer when theme changes
-  useEffect(() => {
-    const map = mapRef.current;
-    if (!map) return;
-    if (tileLayerRef.current) {
-      map.removeLayer(tileLayerRef.current);
-    }
-    const tileUrl = isDark
-      ? 'https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png'
-      : 'https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png';
-    tileLayerRef.current = L.tileLayer(tileUrl, {
-      attribution: '&copy; OpenStreetMap &copy; CARTO',
-      maxZoom: 19,
-    }).addTo(map);
-  }, [isDark]);
+  // Theme changes apply purely via CSS (.ask-map-dark .leaflet-tile-pane) so loaded tiles never flicker or blank.
 
-  // Render custom architectural markers
+  // Render custom architectural markers (XSS-safe: HTML-escaped + DOM-constructed tooltip)
+  // Keeps every GPS anchor dot on its exact coordinate while fanning out overlapping pills per zoom level.
   useEffect(() => {
     const map = mapRef.current;
     const layer = markersLayerRef.current;
     if (!map || !layer) return;
 
-    layer.clearLayers();
+    const renderMarkers = () => {
+      layer.clearLayers();
 
-    filteredProjects.forEach((proj) => {
-      const isActive = proj.id === selectedProject?.id;
-      const icon = L.divIcon({
-        className: 'ask-arch-marker-wrapper',
-        html: `
-          <div style="
-            display:flex;align-items:center;gap:6px;
-            padding:5px 10px;
-            background:${isActive ? '#A78BFA' : '#242421'};
-            color:${isActive ? '#0D0A16' : '#F4F2ED'};
-            border:1.5px solid ${isActive ? '#F4F2ED' : '#A78BFA'};
-            font-family:'Space Mono',monospace;
-            font-size:11px;
-            letter-spacing:0.1em;
-            box-shadow:0 8px 24px rgba(0,0,0,0.28);
-            white-space:nowrap;
-            transform:translate(-50%,-100%);
-            transition:all 0.25s ease;
-          ">
-            <span style="width:6px;height:6px;background:${isActive ? '#0D0A16' : '#A78BFA'};display:inline-block;"></span>
-            <span style="font-weight:700;">${proj.index}</span>
-            <span style="opacity:0.85;">${proj.coordinates.district.split('·')[0].trim()}</span>
-          </div>
-        `,
-        iconSize: [0, 0],
-        iconAnchor: [0, 0],
+      // Compute pixel positions to offset only the label pill when two pins sit close together
+      const placedBoxes: { left: number; right: number; top: number; bottom: number }[] = [];
+      const markerConfigs = filteredProjects.map((proj) => {
+        const pt = map.latLngToContainerPoint([proj.coordinates.lat, proj.coordinates.lng]);
+        const districtShort = String(proj.coordinates.district || '').split('·')[0].trim();
+        const estW = Math.max(86, (proj.index.length + districtShort.length) * 8.6 + 40);
+        const estH = 30;
+        // Try default above-pin placement, then fan up / below / left / right if colliding
+        const candidates: [number, number][] = [
+          [0, -12],
+          [0, -48],
+          [0, 42],
+          [-Math.round(estW * 0.62), -12],
+          [Math.round(estW * 0.62), -12],
+          [0, -82],
+          [0, 74],
+        ];
+        let chosen: [number, number] = candidates[0];
+        for (const [ox, oy] of candidates) {
+          const left = pt.x + ox - estW / 2;
+          const right = pt.x + ox + estW / 2;
+          const bottom = pt.y + oy;
+          const top = bottom - estH;
+          const overlaps = placedBoxes.some(
+            (b) => !(right + 10 < b.left || left - 10 > b.right || bottom + 8 < b.top || top - 8 > b.bottom)
+          );
+          if (!overlaps) {
+            chosen = [ox, oy];
+            break;
+          }
+        }
+        placedBoxes.push({
+          left: pt.x + chosen[0] - estW / 2,
+          right: pt.x + chosen[0] + estW / 2,
+          bottom: pt.y + chosen[1],
+          top: pt.y + chosen[1] - estH,
+        });
+        return { proj, districtShort, offsetX: chosen[0], offsetY: chosen[1] };
       });
 
-      const marker = L.marker([proj.coordinates.lat, proj.coordinates.lng], { icon });
+      markerConfigs.forEach(({ proj, districtShort, offsetX, offsetY }) => {
+        const isActive = proj.id === selectedProject?.id;
+        const safeIndex = escapeHtml(proj.index);
+        const safeDistrict = escapeHtml(districtShort);
+        const icon = L.divIcon({
+          className: 'ask-arch-marker-wrapper',
+          html: `
+            <div style="position:relative;width:0;height:0;">
+              <span style="
+                position:absolute;left:0;top:0;width:8px;height:8px;
+                transform:translate(-50%,-50%);
+                border-radius:9999px;
+                background:${isActive ? '#A78BFA' : '#F4F2FB'};
+                border:2px solid #0D0A16;
+                box-shadow:0 0 0 2px ${isActive ? '#F4F2FB' : 'rgba(167,139,250,0.85)'};
+              "></span>
+              <div style="
+                position:absolute;left:${offsetX}px;top:${offsetY}px;
+                display:inline-flex;align-items:center;gap:6px;
+                width:max-content;
+                padding:5px 10px;
+                background:${isActive ? '#A78BFA' : '#181424'};
+                color:${isActive ? '#0D0A16' : '#F4F2FB'};
+                border:1.5px solid ${isActive ? '#F4F2FB' : '#A78BFA'};
+                border-radius:var(--radius-xs);
+                font-family:var(--font-mono-arch);
+                font-size:11px;
+                line-height:1.1;
+                letter-spacing:0.08em;
+                box-shadow:0 8px 24px rgba(0,0,0,0.32);
+                white-space:nowrap;
+                transform:translate(-50%,-100%);
+                transition:transform 0.2s ease, background-color 0.2s ease;
+              ">
+                <span style="width:6px;height:6px;flex-shrink:0;background:${isActive ? '#0D0A16' : '#A78BFA'};display:inline-block;"></span>
+                <span style="font-weight:700;flex-shrink:0;">${safeIndex}</span>
+                <span style="opacity:0.9;flex-shrink:0;">${safeDistrict}</span>
+              </div>
+            </div>
+          `,
+          iconSize: [0, 0],
+          iconAnchor: [0, 0],
+        });
 
-      marker.on('click', () => {
-        selectProject(proj);
+        const marker = L.marker([proj.coordinates.lat, proj.coordinates.lng], {
+          icon,
+          zIndexOffset: isActive ? 1000 : 0,
+        });
+
+        marker.on('click', () => {
+          selectProject(proj);
+        });
+
+        const tooltipEl = document.createElement('div');
+        tooltipEl.style.fontFamily = 'var(--font-mono-arch)';
+        tooltipEl.style.fontSize = '11px';
+        const titleEl = document.createElement('strong');
+        titleEl.textContent = proj.title;
+        const metaEl = document.createElement('span');
+        metaEl.textContent = `${proj.location} · ${proj.status}`;
+        tooltipEl.appendChild(titleEl);
+        tooltipEl.appendChild(document.createElement('br'));
+        tooltipEl.appendChild(metaEl);
+
+        marker.bindTooltip(tooltipEl, { direction: 'top', offset: [0, offsetY - 26] });
+        marker.addTo(layer);
       });
+    };
 
-      marker.bindTooltip(
-        `<div style="font-family:'Space Mono',monospace;font-size:11px;">
-          <strong>${proj.title}</strong><br/>
-          <span>${proj.location} · ${proj.status}</span>
-        </div>`,
-        { direction: 'top', offset: [0, -28] }
-      );
-
-      marker.addTo(layer);
-    });
-
-    if (selectedProject) {
-      map.flyTo(
-        [selectedProject.coordinates.lat, selectedProject.coordinates.lng],
-        Math.max(map.getZoom(), 13),
-        { duration: prefersReducedMotion() ? 0 : 0.7 }
-      );
-    }
+    renderMarkers();
+    map.on('zoomend', renderMarkers);
+    return () => {
+      map.off('zoomend', renderMarkers);
+    };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [filteredProjects, selectedProject?.id]);
+
+  // Only pan smoothly when the user clicks a different project (not on initial fitBounds load)
+  const hasMountedRef = useRef(false);
+  useEffect(() => {
+    const map = mapRef.current;
+    if (!map || !selectedProject) return;
+    if (!hasMountedRef.current) {
+      hasMountedRef.current = true;
+      return;
+    }
+    map.panTo(
+      [selectedProject.coordinates.lat, selectedProject.coordinates.lng],
+      { animate: !prefersReducedMotion(), duration: 0.6 }
+    );
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [selectedProject?.id]);
 
   const googleMapsUrl = selectedProject
     ? `https://www.google.com/maps/dir/?api=1&destination=${selectedProject.coordinates.lat},${selectedProject.coordinates.lng}`
@@ -207,6 +280,14 @@ export function LocationsPage() {
 
       <main className="border-x-[12px] md:border-x-[18px] border-[#242421] px-6 md:px-14 pt-32 pb-24">
         <div className="max-w-7xl mx-auto">
+          <SectionSubNav
+            sectionLabel="Portfolios"
+            items={[
+              { label: 'All Projects', path: '/projects', matchPrefixes: ['/projects/', '/work'] },
+              { label: 'Locations Map', path: '/locations' },
+              { label: 'Contact & Enquiries', path: '/contact' },
+            ]}
+          />
           {/* Header */}
           <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6 pb-8">
             <div>
@@ -252,14 +333,19 @@ export function LocationsPage() {
 
           {/* Map + Project Information Panel */}
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 mb-16">
-            {/* Interactive Map Viewport */}
-            <div className="lg:col-span-7 relative border border-[#242421]/20 bg-[#D9D5CD] min-h-[420px] md:min-h-[560px] overflow-hidden">
+            {/* Interactive Map Viewport (keep ask-map-dark on wrapper so React never overwrites Leaflet's container classes) */}
+            <div className={`lg:col-span-7 relative border border-[#242421]/20 bg-[#D9D5CD] min-h-[420px] md:min-h-[560px] flex flex-col overflow-hidden ${isDark ? 'ask-map-dark' : ''}`}>
               <CornerTicks />
               <div
                 ref={mapContainerRef}
-                className="w-full h-[420px] md:h-[560px] z-10"
+                className="w-full flex-1 min-h-[420px] md:min-h-[560px] z-10"
                 aria-label="Interactive Project Location Map"
               />
+              {tileError && (
+                <div className="absolute top-3 left-3 right-3 sm:right-auto z-[401] bg-[#242421]/92 text-[#F4F2ED] border border-[#A78BFA]/40 px-3 py-2 font-mono-arch text-[10px]">
+                  Basemap tiles unavailable offline. Project coordinates remain active below.
+                </div>
+              )}
 
               {/* Floating Selected Marker Card */}
               {selectedProject && (

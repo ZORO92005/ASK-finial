@@ -155,6 +155,7 @@ export function AdminPagesEditor() {
   };
 
   const activeRoute = PAGE_LABELS.find((p) => p.id === selectedPage)?.route || '/';
+  const previewSrc = `${(import.meta.env.BASE_URL || '/').replace(/\/$/, '')}${activeRoute}`;
 
   return (
     <div className="space-y-6">
@@ -224,7 +225,8 @@ export function AdminPagesEditor() {
           <div className="flex justify-center overflow-x-auto">
             <iframe
               title="Live CMS Preview"
-              src={activeRoute}
+              src={previewSrc}
+              sandbox="allow-scripts allow-same-origin allow-forms"
               className="bg-white border border-[#F4F2ED]/20 h-[540px] transition-all"
               style={{
                 width:
@@ -365,8 +367,8 @@ export function AdminPagesEditor() {
                   onChange={(e) =>
                     updateSection(sec.id, (s) => ({
                       ...s,
-                      body: e.target.value,
-                      subheading: e.target.value,
+                      ...(s.body !== undefined ? { body: e.target.value } : {}),
+                      ...(s.subheading !== undefined ? { subheading: e.target.value } : {}),
                     }))
                   }
                   className="w-full border border-[#242421]/20 px-3 py-2 text-sm bg-transparent"
@@ -469,7 +471,7 @@ export function AdminPagesEditor() {
                   </div>
                   {sec.videoUrl && (
                     <div className="aspect-[16/9] overflow-hidden border border-[#242421]/15 bg-[#141413]">
-                      <ResolvedVideo src={sec.videoUrl} controls className="w-full h-full object-cover" />
+                      <ResolvedVideo src={sec.videoUrl} autoPlay={false} controls className="w-full h-full object-cover" />
                     </div>
                   )}
                   <div className="flex flex-wrap gap-2">
@@ -579,7 +581,7 @@ export function AdminPagesEditor() {
               <div key={srv.id} className="border border-[#242421]/15 p-4 space-y-3">
                 <div className="aspect-[16/10] bg-[#141413] overflow-hidden">
                   {srv.videoUrl ? (
-                    <ResolvedVideo src={srv.videoUrl} controls className="w-full h-full object-cover" />
+                    <ResolvedVideo src={srv.videoUrl} autoPlay={false} controls className="w-full h-full object-cover" />
                   ) : (
                     <ResolvedImage src={srv.image} alt={srv.title} className="w-full h-full object-cover" />
                   )}

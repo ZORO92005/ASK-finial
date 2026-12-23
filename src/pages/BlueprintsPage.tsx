@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
-import * as pdfjsLib from 'pdfjs-dist';
-import pdfWorkerUrl from 'pdfjs-dist/build/pdf.worker.min.mjs?url';
+import * as pdfjsLib from 'pdfjs-dist/legacy/build/pdf.mjs';
+import pdfWorkerUrl from 'pdfjs-dist/legacy/build/pdf.worker.min.mjs?url';
 import {
   ChevronLeft,
   ChevronRight,
@@ -20,6 +20,7 @@ import {
 } from 'lucide-react';
 import { Navbar } from '../components/Navbar';
 import { Footer } from '../components/Footer';
+import { SectionSubNav } from '../components/SectionSubNav';
 import { SplitLines } from '../components/motion/SplitLines';
 import { SplitWords } from '../components/motion/SplitWords';
 import { HairlineRule } from '../components/motion/HairlineRule';
@@ -29,6 +30,13 @@ import { useDocumentMeta } from '../hooks/useDocumentMeta';
 import { useLenis } from '../hooks/useLenis';
 import { prefersReducedMotion } from '../lib/gsap';
 import { resolveMediaUrl } from '../lib/mediaStorage';
+import { sanitizeUrl } from '../lib/security';
+import {
+  exitFullscreenCompat,
+  getFullscreenElement,
+  onFullscreenChangeCompat,
+  requestFullscreenCompat,
+} from '../lib/browserCompat';
 import { useProjectStore } from '../data/projectStore';
 import {
   AskProject,
@@ -74,6 +82,7 @@ export function BlueprintsPage() {
 
   const dragStartRef = useRef<{ x: number; y: number; panX: number; panY: number } | null>(null);
   const viewerWrapperRef = useRef<HTMLDivElement>(null);
+  const stageRef = useRef<HTMLDivElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
 
   const selectedProject: AskProject | undefined = useMemo(
@@ -117,9 +126,8 @@ export function BlueprintsPage() {
   const selectedDoc: BlueprintDocument | undefined = useMemo(
     () =>
       filteredDrawings.find((d) => d.id === selectedDocId) ||
-      filteredDrawings[0] ||
-      selectedProject?.blueprints[0],
-    [filteredDrawings, selectedDocId, selectedProject]
+      filteredDrawings[0],
+    [filteredDrawings, selectedDocId]
   );
 
   // Reset zoom/pan when switching drawing
@@ -194,25 +202,47 @@ export function BlueprintsPage() {
     };
   }, [selectedDoc, resolvedUrl, pdfPage]);
 
-  // Fullscreen listener
+  // Cross-browser fullscreen listener (supports Safari webkit prefix)
   useEffect(() => {
-    const onFs = () => setIsFullscreen(Boolean(document.fullscreenElement));
-    document.addEventListener('fullscreenchange', onFs);
-    return () => document.removeEventListener('fullscreenchange', onFs);
+    const onFs = () => setIsFullscreen(Boolean(getFullscreenElement()));
+    return onFullscreenChangeCompat(onFs);
   }, []);
 
   const toggleFullscreen = async () => {
     const el = viewerWrapperRef.current;
     if (!el) return;
     try {
-      if (!document.fullscreenElement) await el.requestFullscreen();
-      else await document.exitFullscreen();
+      if (!getFullscreenElement()) {
+        const ok = await requestFullscreenCompat(el);
+        if (!ok) setIsFullscreen(true);
+      } else {
+        const ok = await exitFullscreenCompat();
+        if (!ok) setIsFullscreen(false);
+      }
     } catch {
       setIsFullscreen((p) => !p);
     }
   };
 
+  // Attach non-passive wheel listener so zooming does not scroll the page behind the viewer
+  useEffect(() => {
+    const stage = stageRef.current;
+    if (!stage) return;
+    const onWheel = (e: WheelEvent) => {
+      e.preventDefault();
+      const delta = e.deltaY < 0 ? 0.15 : -0.15;
+      setZoom((z) => Math.min(4, Math.max(0.5, +(z + delta).toFixed(2))));
+    };
+    stage.addEventListener('wheel', onWheel, { passive: false });
+    return () => stage.removeEventListener('wheel', onWheel);
+  }, []);
+
   const handlePointerDown = (e: React.PointerEvent<HTMLDivElement>) => {
+    try {
+      e.currentTarget.setPointerCapture(e.pointerId);
+    } catch {
+      // ignore if unsupported
+    }
     setIsDragging(true);
     dragStartRef.current = { x: e.clientX, y: e.clientY, panX: pan.x, panY: pan.y };
   };
@@ -232,9 +262,13 @@ export function BlueprintsPage() {
 
   const executeControlledDownload = (doc: BlueprintDocument) => {
     if (!doc.downloadAllowed || !resolvedUrl) return;
+    const safeHref = sanitizeUrl(resolvedUrl, { allowRelative: true, allowIdb: false });
+    const hrefToUse = resolvedUrl.startsWith('blob:') ? resolvedUrl : safeHref;
+    if (!hrefToUse) return;
+    const urlPathMatch = /\.([a-z0-9]{2,5})(?:[?#]|$)/i.exec(doc.url || '');
+    const ext = (urlPathMatch ? urlPathMatch[1] : doc.format).toLowerCase();
     const link = document.createElement('a');
-    link.href = resolvedUrl;
-    const ext = doc.format.toLowerCase();
+    link.href = hrefToUse;
     link.download = `${selectedProject?.id || 'ASK'}-${doc.sheetCode}-${doc.title
       .toLowerCase()
       .replace(/[^a-z0-9]+/g, '-')}.${ext}`;
@@ -250,6 +284,13 @@ export function BlueprintsPage() {
 
       <main className="border-x-[12px] md:border-x-[18px] border-[#242421] px-6 md:px-14 pt-32 pb-24">
         <div className="max-w-7xl mx-auto">
+          <SectionSubNav
+            sectionLabel="Sales Kit"
+            items={[
+              { label: 'Sales Kit Overview', path: '/sales-kit' },
+              { label: 'Blueprint Viewer (PDF)', path: '/blueprints' },
+            ]}
+          />
           {/* Header */}
           <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6 pb-8">
             <div>
@@ -511,16 +552,13 @@ export function BlueprintsPage() {
 
               {/* Interactive Pan & Zoom Canvas Stage */}
               <div
+                ref={stageRef}
                 onPointerDown={handlePointerDown}
                 onPointerMove={handlePointerMove}
                 onPointerUp={handlePointerUp}
+                onPointerCancel={handlePointerUp}
                 onPointerLeave={handlePointerUp}
-                onWheel={(e) => {
-                  e.preventDefault();
-                  const delta = e.deltaY < 0 ? 0.15 : -0.15;
-                  setZoom((z) => Math.min(4, Math.max(0.5, +(z + delta).toFixed(2))));
-                }}
-                className={`relative overflow-hidden select-none flex items-center justify-center ${
+                className={`relative overflow-hidden select-none touch-none flex items-center justify-center ${
                   isDragging ? 'cursor-grabbing' : 'cursor-grab'
                 } ${isFullscreen ? 'flex-1' : 'h-[440px] sm:h-[520px] md:h-[560px]'}`}
                 style={{

@@ -132,7 +132,7 @@ export function BlueprintToReality() {
               />
             </div>
           ) : (
-            <img
+            <ResolvedImage
               src={stage.src}
               alt={stage.label}
               loading="lazy"

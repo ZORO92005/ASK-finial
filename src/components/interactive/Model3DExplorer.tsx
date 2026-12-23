@@ -112,6 +112,7 @@ export function Model3DExplorer() {
       if (!container) return;
       const w = container.clientWidth;
       const h = container.clientHeight;
+      if (w <= 0 || h <= 0) return;
       camera.aspect = w / h;
       camera.updateProjectionMatrix();
       renderer.setSize(w, h);
@@ -158,6 +159,16 @@ export function Model3DExplorer() {
         if ((obj as THREE.Mesh).isMesh) {
           const mesh = obj as THREE.Mesh;
           mesh.geometry?.dispose();
+          const mats = Array.isArray(mesh.material) ? mesh.material : [mesh.material];
+          mats.forEach((mat) => {
+            if (!mat) return;
+            Object.values(mat).forEach((val) => {
+              if (val && typeof val === 'object' && 'isTexture' in val) {
+                (val as THREE.Texture).dispose();
+              }
+            });
+            mat.dispose();
+          });
         }
       });
     }
@@ -165,20 +176,27 @@ export function Model3DExplorer() {
     const loader = new GLTFLoader();
     let cancelled = false;
 
-    loader.load(MODELS[modelIdx].path, (gltf) => {
-      if (cancelled || !sceneRefs.current.scene) return;
-      const root = gltf.scene;
-      const box = new THREE.Box3().setFromObject(root);
-      const center = box.getCenter(new THREE.Vector3());
-      const size = box.getSize(new THREE.Vector3());
-      const maxDim = Math.max(size.x, size.y, size.z) || 1;
-      const scale = 5.2 / maxDim;
+    loader.load(
+      MODELS[modelIdx].path,
+      (gltf) => {
+        if (cancelled || !sceneRefs.current.scene) return;
+        const root = gltf.scene;
+        const box = new THREE.Box3().setFromObject(root);
+        const center = box.getCenter(new THREE.Vector3());
+        const size = box.getSize(new THREE.Vector3());
+        const maxDim = Math.max(size.x, size.y, size.z) || 1;
+        const scale = 5.2 / maxDim;
 
-      root.scale.setScalar(scale);
-      root.position.set(-center.x * scale, -box.min.y * scale, -center.z * scale);
-      sceneRefs.current.scene.add(root);
-      sceneRefs.current.currentGroup = root;
-    });
+        root.scale.setScalar(scale);
+        root.position.set(-center.x * scale, -box.min.y * scale, -center.z * scale);
+        sceneRefs.current.scene.add(root);
+        sceneRefs.current.currentGroup = root;
+      },
+      undefined,
+      () => {
+        if (!cancelled) setWebglError(true);
+      }
+    );
 
     return () => {
       cancelled = true;

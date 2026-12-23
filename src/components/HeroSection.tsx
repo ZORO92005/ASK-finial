@@ -89,8 +89,8 @@ export function HeroSection({ introComplete, onDiscoverClick }: HeroSectionProps
 
       tl.fromTo(
         mediaBoxRef.current,
-        { width: '56vw', height: '44dvh', borderRadius: '0px' },
-        { width: '100vw', height: '100dvh', duration: 1, ease: 'none' },
+        { width: '56vw', height: '34dvh', borderRadius: '20px' },
+        { width: '100vw', height: '100dvh', borderRadius: '0px', duration: 1, ease: 'none' },
         0
       );
 
@@ -102,14 +102,17 @@ export function HeroSection({ introComplete, onDiscoverClick }: HeroSectionProps
         0
       );
 
-      tl.to(
+      const startTextColor = isDark ? '#F4F2FB' : '#242421';
+      tl.fromTo(
         navBarRef.current,
+        { y: 0, color: startTextColor },
         { y: -90, color: '#F4F2ED', duration: 0.6, ease: 'power2.inOut', roundProps: 'y' },
         0.05
       );
 
-      tl.to(
+      tl.fromTo(
         headlineRef.current,
+        { y: 0, color: startTextColor },
         { color: '#F4F2ED', y: -24, duration: 0.85, ease: 'none', roundProps: 'y' },
         0.15
       );
@@ -135,20 +138,26 @@ export function HeroSection({ introComplete, onDiscoverClick }: HeroSectionProps
 
       tl.fromTo(
         mediaBoxRef.current,
-        { width: '86vw', height: '42dvh' },
-        { width: '100vw', height: '100dvh', duration: 1, ease: 'none' },
+        { width: '86vw', height: '28dvh', borderRadius: '16px' },
+        { width: '100vw', height: '100dvh', borderRadius: '0px', duration: 1, ease: 'none' },
         0
       );
       tl.fromTo(scrimRef.current, { opacity: 0.18 }, { opacity: 0.52, duration: 0.85 }, 0.1);
       tl.to(wordmarkBandRef.current, { yPercent: -100, opacity: 0, duration: 0.5 }, 0);
-      tl.to(headlineRef.current, { color: '#F4F2ED', y: -16, duration: 0.7 }, 0.2);
+      const startMobileColor = isDark ? '#F4F2FB' : '#242421';
+      tl.fromTo(
+        headlineRef.current,
+        { y: 0, color: startMobileColor },
+        { color: '#F4F2ED', y: -16, duration: 0.7 },
+        0.2
+      );
     });
 
     return () => {
       mm.revert();
       ScrollTrigger.refresh();
     };
-  }, []);
+  }, [isDark]);
 
   useEffect(() => {
     if (prefersReducedMotion()) return;
@@ -207,35 +216,41 @@ export function HeroSection({ introComplete, onDiscoverClick }: HeroSectionProps
 
       <nav
         ref={navBarRef}
-        className="relative z-20 flex flex-wrap items-center justify-between gap-2 px-4 sm:px-6 md:px-10 py-3 md:py-4 text-[11px] sm:text-xs md:text-sm tracking-[0.06em] uppercase font-medium"
+        className="relative z-20 flex flex-wrap items-center justify-between gap-x-4 gap-y-2 px-4 sm:px-6 md:px-10 py-3 md:py-4 text-[10px] sm:text-[11px] tracking-[0.1em] uppercase font-medium"
         aria-label="Hero Navigation"
       >
-        <div className="flex items-center gap-3 sm:gap-5 md:gap-8">
-          <button type="button" onClick={() => transitionTo('/studio')} className="hero-nav-item hover:opacity-70 transition-opacity cursor-pointer">
-            Studio
-          </button>
-          <button type="button" onClick={() => transitionTo('/projects')} className="hero-nav-item hover:opacity-70 transition-opacity cursor-pointer">
-            Projects
-          </button>
-          <button type="button" onClick={() => transitionTo('/services')} className="hero-nav-item hover:opacity-70 transition-opacity cursor-pointer">
-            Services
-          </button>
+        <div className="flex flex-wrap items-center gap-x-3 sm:gap-x-5 lg:gap-x-6 gap-y-1.5">
+          {[
+            { label: 'Walkthrough', path: '/walkthrough' },
+            { label: 'Virtual Tour', path: '/virtual-tour' },
+            { label: 'Sales Kit', path: '/sales-kit' },
+            { label: 'Showcase', path: '/showcase' },
+            { label: 'Services', path: '/services' },
+            { label: 'Portfolios', path: '/projects' },
+            { label: 'Contact', path: '/contact' },
+          ].map((item) => (
+            <button
+              key={item.path}
+              type="button"
+              onClick={() => transitionTo(item.path)}
+              className="hero-nav-item whitespace-nowrap hover:opacity-70 transition-opacity cursor-pointer"
+            >
+              {item.label}
+            </button>
+          ))}
         </div>
-        <div className="hero-nav-item hidden lg:block font-mono-arch text-[11px] opacity-70">
-          {ASK_STUDIO.locations}
-        </div>
-        <div className="flex items-center gap-4 md:gap-6">
+        <div className="flex items-center gap-3">
+          <span className="hero-nav-item hidden 2xl:inline font-mono-arch text-[10px] opacity-70 whitespace-nowrap">
+            {ASK_STUDIO.locations}
+          </span>
           <button
             type="button"
             onClick={toggleTheme}
             aria-label={isDark ? 'Switch to light mode' : 'Switch to dark mode'}
-            className="hero-nav-item flex items-center gap-2 font-mono-arch text-[11px] tracking-[0.14em] uppercase border border-[#242421]/25 px-3 py-1.5 rounded-full hover:border-[#A78BFA] transition-colors cursor-pointer"
+            className="hero-nav-item flex items-center gap-2 font-mono-arch text-[10px] tracking-[0.14em] uppercase border border-[#242421]/25 px-3 py-1.5 rounded-full hover:border-[#A78BFA] transition-colors cursor-pointer whitespace-nowrap"
           >
             <span className="h-2 w-2 rounded-full bg-[#A78BFA]" />
             <span>{isDark ? 'Light' : 'Dark'}</span>
-          </button>
-          <button type="button" onClick={() => transitionTo('/contact')} className="hero-nav-item hover:opacity-70 transition-opacity cursor-pointer">
-            Contact
           </button>
         </div>
       </nav>
@@ -243,7 +258,7 @@ export function HeroSection({ introComplete, onDiscoverClick }: HeroSectionProps
       <div className="pointer-events-none absolute inset-0 flex items-center justify-center">
         <div
           ref={mediaBoxRef}
-          className="relative w-[min(86vw,70dvh)] md:w-[clamp(44vw,56vw,68vw)] h-[clamp(30dvh,42dvh,48dvh)] overflow-hidden bg-[#242421] will-change-[width,height,transform]"
+          className="relative w-[min(86vw,70dvh)] md:w-[clamp(44vw,56vw,68vw)] h-[28dvh] md:h-[34dvh] rounded-[var(--radius-xl)] md:rounded-[var(--radius-2xl)] overflow-hidden bg-[#242421] will-change-[width,height,transform,border-radius]"
         >
           <CornerTicks tone="light" />
           {heroSec?.mediaType === 'image' && heroSec.imageUrl ? (
@@ -292,14 +307,14 @@ export function HeroSection({ introComplete, onDiscoverClick }: HeroSectionProps
         </div>
 
         <div ref={headlineRef} className="md:text-right max-w-2xl">
-          <h1 className="font-display text-[clamp(2.2rem,5.2vw,4.75rem)] leading-[0.95] tracking-[-0.02em]">
-            <span className="block overflow-hidden">
+          <h1 className="font-display text-[clamp(1.9rem,4.3vw,4rem)] leading-[0.96] tracking-[-0.02em]">
+            <span className="block overflow-hidden pb-[0.08em] -mb-[0.08em]">
               <span className="hero-enter-line block">
                 {heroSec?.heading || 'Architecture Designed Around Life.'}
               </span>
             </span>
           </h1>
-          <p className="hero-enter-line mt-3 text-xs sm:text-sm opacity-80 max-w-md md:ml-auto">
+          <p className="hero-enter-line mt-2.5 text-xs sm:text-sm text-[#242421]/90 max-w-md md:ml-auto">
             {heroSec?.subheading ||
               'Residential & commercial architecture, 3D visualisation, and structural planning — established 2020.'}
           </p>

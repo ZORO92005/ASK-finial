@@ -1,13 +1,16 @@
 import { FormEvent, useState } from 'react';
 import { Navbar } from '../components/Navbar';
 import { Footer } from '../components/Footer';
+import { SectionSubNav } from '../components/SectionSubNav';
 import { SplitLines } from '../components/motion/SplitLines';
 import { SplitWords } from '../components/motion/SplitWords';
 import { HairlineRule } from '../components/motion/HairlineRule';
 import { useDocumentMeta } from '../hooks/useDocumentMeta';
 import { useLenis } from '../hooks/useLenis';
 import { prefersReducedMotion } from '../lib/gsap';
+import { safeParseJson } from '../lib/security';
 import { ASK_SERVICES, ASK_STUDIO } from '../data/askStudioData';
+import { usePageTransition } from '../components/PageTransition';
 
 const BUDGET_OPTIONS = ['Not sure', 'Concept & Planning', 'Full Architectural & Structural Scope'];
 
@@ -18,6 +21,7 @@ export function ContactPage() {
     '/contact'
   );
   const lenisRef = useLenis(!prefersReducedMotion());
+  const { transitionTo } = usePageTransition();
 
   const [fullName, setFullName] = useState('');
   const [email, setEmail] = useState('');
@@ -27,10 +31,12 @@ export function ContactPage() {
   const [projectLocation, setProjectLocation] = useState('');
   const [budget, setBudget] = useState(BUDGET_OPTIONS[0]);
   const [message, setMessage] = useState('');
+  const [consentGiven, setConsentGiven] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const [submitted, setSubmitted] = useState(false);
+  const [submitting, setSubmitting] = useState(false);
+  const [submitResult, setSubmitResult] = useState<{ mode: 'server' | 'offline'; ref?: string } | null>(null);
 
-  const handleSubmit = (e: FormEvent) => {
+  const handleSubmit = async (e: FormEvent) => {
     e.preventDefault();
     setError(null);
 
@@ -46,8 +52,42 @@ export function ContactPage() {
       setError('Please provide brief details about your project (at least 10 characters).');
       return;
     }
+    if (!consentGiven) {
+      setError('Please confirm consent for ASK Architectural Studio to process this enquiry.');
+      return;
+    }
 
-    setSubmitted(true);
+    setSubmitting(true);
+    try {
+      const res = await fetch('/api/contact', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          fullName: fullName.trim(),
+          email: email.trim(),
+          phone: phone.trim(),
+          organisation: organisation.trim(),
+          enquiryType,
+          projectLocation: projectLocation.trim(),
+          budget,
+          message: message.trim(),
+          consentGiven,
+        }),
+      });
+      if (res.ok) {
+        const json = await safeParseJson<{ referenceId?: string }>(res);
+        setSubmitResult({ mode: 'server', ref: json?.referenceId });
+      } else if (res.status === 404 || res.status === 405 || res.status >= 500) {
+        setSubmitResult({ mode: 'offline' });
+      } else {
+        const json = await safeParseJson<{ error?: string }>(res);
+        setError(json?.error || `Submission failed (${res.status}).`);
+      }
+    } catch {
+      setSubmitResult({ mode: 'offline' });
+    } finally {
+      setSubmitting(false);
+    }
   };
 
   return (
@@ -56,6 +96,13 @@ export function ContactPage() {
 
       <main className="border-x-[12px] md:border-x-[18px] border-[#242421] px-6 md:px-14 pt-32 pb-24">
         <div className="max-w-7xl mx-auto">
+          <SectionSubNav
+            sectionLabel="Contact"
+            items={[
+              { label: 'Enquiries & Studio', path: '/contact' },
+              { label: 'Site Map & Directions', path: '/locations' },
+            ]}
+          />
           <SplitLines
             lines={['Project Enquiries']}
             as="div"
@@ -116,20 +163,27 @@ export function ContactPage() {
             </div>
 
             <div className="lg:col-span-7">
-              {submitted ? (
+              {submitResult ? (
                 <div className="bg-[#D9D5CD] border border-[#242421]/20 p-8 md:p-10">
                   <div className="font-mono-arch text-xs uppercase tracking-[0.16em] text-[#242421] mb-3">
-                    Enquiry Validated
+                    {submitResult.mode === 'server' ? 'Enquiry Received' : 'Enquiry Validated (Static Mode)'}
                   </div>
                   <h2 className="font-display text-3xl md:text-4xl mb-4">
                     Thank you, {fullName.trim()}
                   </h2>
-                  <p className="text-sm text-[#242421]/80 leading-relaxed mb-6">
-                    Your enquiry for <strong>{enquiryType}</strong> has been validated on the client side. Connect a verified studio mailbox or backend endpoint to receive live submissions.
-                  </p>
+                  {submitResult.mode === 'server' ? (
+                    <p className="text-sm text-[#242421]/80 leading-relaxed mb-6">
+                      Your enquiry for <strong>{enquiryType}</strong> has been securely stored on the studio server. Reference ID:{' '}
+                      <strong className="font-mono-arch">{submitResult.ref}</strong>.
+                    </p>
+                  ) : (
+                    <p className="text-sm text-[#242421]/80 leading-relaxed mb-6">
+                      Your enquiry for <strong>{enquiryType}</strong> passed validation, but this static deployment has no live backend endpoint, so nothing was transmitted. Connect a verified studio mailbox or backend service before launch.
+                    </p>
+                  )}
                   <button
                     type="button"
-                    onClick={() => setSubmitted(false)}
+                    onClick={() => setSubmitResult(null)}
                     className="bg-[#242421] text-[#F4F2ED] px-6 py-3 font-mono-arch text-xs tracking-[0.16em] uppercase cursor-pointer"
                   >
                     Edit Enquiry
@@ -262,6 +316,27 @@ export function ContactPage() {
                     />
                   </div>
 
+                  <label className="flex items-start gap-2.5 text-xs text-[#242421]/80 cursor-pointer">
+                    <input
+                      type="checkbox"
+                      checked={consentGiven}
+                      onChange={(e) => setConsentGiven(e.target.checked)}
+                      className="mt-0.5 accent-[#A78BFA]"
+                      required
+                    />
+                    <span>
+                      I consent to ASK Architectural Studio processing these details solely to respond to my enquiry, in accordance with the{' '}
+                      <button
+                        type="button"
+                        onClick={() => transitionTo('/privacy')}
+                        className="underline cursor-pointer"
+                      >
+                        Privacy Policy
+                      </button>
+                      .
+                    </span>
+                  </label>
+
                   {error && (
                     <p role="alert" className="text-xs font-mono-arch text-red-700">
                       {error}
@@ -270,9 +345,10 @@ export function ContactPage() {
 
                   <button
                     type="submit"
-                    className="bg-[#242421] text-[#F4F2ED] px-8 py-4 font-mono-arch text-xs tracking-[0.18em] uppercase hover:bg-[#A78BFA] hover:text-[#141413] transition-colors cursor-pointer"
+                    disabled={submitting}
+                    className="bg-[#242421] text-[#F4F2ED] px-8 py-4 font-mono-arch text-xs tracking-[0.18em] uppercase hover:bg-[#A78BFA] hover:text-[#141413] transition-colors cursor-pointer disabled:opacity-50"
                   >
-                    Submit Enquiry →
+                    {submitting ? 'Submitting...' : 'Submit Enquiry →'}
                   </button>
                 </form>
               )}

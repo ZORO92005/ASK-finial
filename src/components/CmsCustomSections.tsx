@@ -5,6 +5,7 @@ import { ResolvedVideo } from './ResolvedVideo';
 import { SplitLines } from './motion/SplitLines';
 import { SplitWords } from './motion/SplitWords';
 import { CornerTicks } from './motion/CornerTicks';
+import { isDarkHexColor, sanitizeUrl } from '../lib/security';
 
 const SPACING_CLASSES: Record<NonNullable<CmsSection['spacing']>, string> = {
   compact: 'py-10 md:py-14',
@@ -30,10 +31,7 @@ export function CmsCustomSections({ sections }: CmsCustomSectionsProps) {
       {customSections.map((sec) => {
         const padClass = SPACING_CLASSES[sec.spacing || 'normal'];
         const bg = sec.background || '#F4F2ED';
-        const isDarkBg =
-          bg.toLowerCase() === '#242421' ||
-          bg.toLowerCase() === '#141413' ||
-          bg.toLowerCase() === '#0d0a16';
+        const isDarkBg = isDarkHexColor(bg);
         const textCls = isDarkBg ? 'text-[#F4F2ED]' : 'text-[#242421]';
 
         if (sec.type === 'fullscreen-media') {
@@ -110,11 +108,15 @@ export function CmsCustomSections({ sections }: CmsCustomSectionsProps) {
                       <button
                         key={`${btn.label}-${i}`}
                         type="button"
-                        onClick={() =>
-                          btn.link.startsWith('http')
-                            ? window.open(btn.link, '_blank', 'noopener,noreferrer')
-                            : transitionTo(btn.link)
-                        }
+                        onClick={() => {
+                          const safe = sanitizeUrl(btn.link);
+                          if (!safe) return;
+                          if (safe.startsWith('http://') || safe.startsWith('https://')) {
+                            window.open(safe, '_blank', 'noopener,noreferrer');
+                          } else {
+                            transitionTo(safe);
+                          }
+                        }}
                         className="px-5 py-3 bg-[#A78BFA] text-[#0D0A16] font-mono-arch text-xs uppercase tracking-[0.14em] hover:opacity-90 transition-opacity cursor-pointer"
                       >
                         {btn.label}
@@ -175,11 +177,15 @@ export function CmsCustomSections({ sections }: CmsCustomSectionsProps) {
                       <button
                         key={`${btn.label}-${i}`}
                         type="button"
-                        onClick={() =>
-                          btn.link.startsWith('http')
-                            ? window.open(btn.link, '_blank', 'noopener,noreferrer')
-                            : transitionTo(btn.link)
-                        }
+                        onClick={() => {
+                          const safe = sanitizeUrl(btn.link);
+                          if (!safe) return;
+                          if (safe.startsWith('http://') || safe.startsWith('https://')) {
+                            window.open(safe, '_blank', 'noopener,noreferrer');
+                          } else {
+                            transitionTo(safe);
+                          }
+                        }}
                         className="px-5 py-2.5 border border-current/30 font-mono-arch text-xs uppercase tracking-[0.14em] hover:border-[#A78BFA] transition-colors cursor-pointer"
                       >
                         {btn.label}

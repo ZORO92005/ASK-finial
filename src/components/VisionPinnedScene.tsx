@@ -11,7 +11,7 @@ export function VisionPinnedScene() {
   const visionSec = activeSnapshot.pages.home.find((s) => s.id === 'home-vision-scene');
   const sectionRef = useRef<HTMLElement>(null);
   const frameRef = useRef<HTMLDivElement>(null);
-  const bgImgRef = useRef<HTMLImageElement>(null);
+  const bgImgRef = useRef<HTMLDivElement>(null);
   const trackRef = useRef<HTMLDivElement>(null);
   const detailCardRef = useRef<HTMLDivElement>(null);
 
@@ -107,11 +107,13 @@ export function VisionPinnedScene() {
             className="absolute inset-0 h-full w-full object-cover object-center opacity-50"
           />
         ) : (
-          <ResolvedImage
-            src={visionSec?.imageUrl || '/assets/cinema/proto-oculus.webp'}
-            alt={visionSec?.heading || 'Architectural oculus framing'}
-            className="absolute inset-0 h-full w-full object-cover object-center opacity-50 will-change-transform"
-          />
+          <div ref={bgImgRef} className="absolute inset-0 h-full w-full will-change-transform">
+            <ResolvedImage
+              src={visionSec?.imageUrl || '/assets/cinema/proto-oculus.webp'}
+              alt={visionSec?.heading || 'Architectural oculus framing'}
+              className="h-full w-full object-cover object-center opacity-50"
+            />
+          </div>
         )}
         <div className="absolute inset-0 bg-gradient-to-b from-[#242421]/60 via-[#242421]/30 to-[#242421]/80" />
 

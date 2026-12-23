@@ -1,24 +1,37 @@
 {
-  "name": "mark3-architecture",
+  "name": "ask-architectural-studio",
   "private": true,
   "version": "1.0.0",
   "type": "module",
+  "browserslist": [
+    "> 0.2%",
+    "last 4 versions",
+    "Firefox ESR",
+    "Chrome >= 80",
+    "Edge >= 80",
+    "Safari >= 13.1",
+    "iOS >= 13.1",
+    "Samsung >= 12",
+    "not dead"
+  ],
   "scripts": {
     "dev": "vite",
     "cms": "node server/cms-server.mjs",
     "dev:full": "vite",
     "build": "tsc -b && vite build",
-    "preview": "vite preview"
+    "preview": "vite preview",
+    "test:security": "node --test tests/security/security.test.mjs tests/security/virtual_tours.test.mjs tests/security/walkthroughs.test.mjs && python -m unittest tests/security/test_zip_helper.py -v",
+    "sbom": "node scripts/generate-sbom.mjs"
   },
   "dependencies": {
     "@gltf-transform/core": "^4.5.1",
     "@gltf-transform/functions": "^4.5.1",
-    "@types/leaflet": "^1.9.23",
-    "@types/three": "^0.187.0",
     "gsap": "^3.12.7",
     "leaflet": "^1.9.4",
     "lenis": "^1.1.20",
     "lucide-react": "^0.475.0",
+    "marzipano": "0.10.2",
+    "openskp": "1.11.0",
     "pdfjs-dist": "^6.5.438",
     "react": "^19.0.0",
     "react-dom": "^19.0.0",
@@ -27,8 +40,10 @@
   },
   "devDependencies": {
     "@tailwindcss/vite": "^4.0.9",
+    "@types/leaflet": "^1.9.23",
     "@types/react": "^19.0.10",
     "@types/react-dom": "^19.0.4",
+    "@types/three": "^0.187.0",
     "@vitejs/plugin-react": "^4.3.4",
     "tailwindcss": "^4.0.9",
     "typescript": "~5.7.2",

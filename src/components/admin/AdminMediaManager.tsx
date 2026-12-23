@@ -24,7 +24,13 @@ interface AdminMediaManagerProps {
 const FOLDERS = ['all', 'videos', 'cinema', 'projects', 'renders', 'models', 'blueprints', 'general'];
 
 async function optimizeImageFile(file: File, maxDim = 1920, quality = 0.84): Promise<{ file: File; width?: number; height?: number }> {
-  if (!file.type.startsWith('image/') || file.type === 'image/svg+xml') {
+  // Preserve SVGs, animated GIFs, and already-compressed WebP files untouched
+  if (
+    !file.type.startsWith('image/') ||
+    file.type === 'image/svg+xml' ||
+    file.type === 'image/gif' ||
+    file.type === 'image/webp'
+  ) {
     return { file };
   }
   return new Promise((resolve) => {
@@ -119,17 +125,26 @@ export function AdminMediaManager({ onSelectAsset, filterType = 'all' }: AdminMe
     setUploading(true);
     try {
       let count = 0;
+      const failures: string[] = [];
       for (const rawFile of Array.from(files)) {
-        if (optimizeImages && rawFile.type.startsWith('image/')) {
-          const { file, width, height } = await optimizeImageFile(rawFile);
-          await uploadMediaAsset(file, uploadFolder, { width, height });
-        } else {
-          await uploadMediaAsset(rawFile, uploadFolder);
+        try {
+          if (optimizeImages && rawFile.type.startsWith('image/')) {
+            const { file, width, height } = await optimizeImageFile(rawFile);
+            await uploadMediaAsset(file, uploadFolder, { width, height });
+          } else {
+            await uploadMediaAsset(rawFile, uploadFolder);
+          }
+          count += 1;
+        } catch (err) {
+          failures.push(`${rawFile.name}: ${err instanceof Error ? err.message : 'failed'}`);
         }
-        count += 1;
       }
-      setNotice(`Uploaded ${count} asset(s) to "${uploadFolder}".`);
-      setTimeout(() => setNotice(null), 3000);
+      if (failures.length > 0) {
+        setNotice(`Uploaded ${count}, failed ${failures.length} (${failures[0]})`);
+      } else {
+        setNotice(`Uploaded ${count} asset(s) to "${uploadFolder}".`);
+      }
+      setTimeout(() => setNotice(null), 5000);
     } finally {
       setUploading(false);
     }
@@ -301,7 +316,7 @@ export function AdminMediaManager({ onSelectAsset, filterType = 'all' }: AdminMe
                   {isImg ? (
                     <ResolvedImage src={asset.url} alt={asset.name} className="w-full h-full object-cover" />
                   ) : isVid ? (
-                    <ResolvedVideo src={asset.url} controls className="w-full h-full object-cover" />
+                    <ResolvedVideo src={asset.url} autoPlay={false} controls className="w-full h-full object-cover" />
                   ) : isModel ? (
                     <div className="text-[#A78BFA] flex flex-col items-center gap-1 font-mono-arch text-[10px] uppercase">
                       <Layers className="w-8 h-8" />

@@ -1,11 +1,15 @@
 import { useEffect, useRef, useState } from 'react';
+import { useLocation } from 'react-router-dom';
 import { gsap, EASE_EXPO, EASE_SMOOTH, prefersReducedMotion } from '../lib/gsap';
+import { useCms } from '../data/cmsStore';
 
 interface LogoIntroProps {
   onComplete: () => void;
 }
 
 export function LogoIntro({ onComplete }: LogoIntroProps) {
+  const { pathname } = useLocation();
+  const { activeSnapshot } = useCms();
   const rootRef = useRef<HTMLDivElement>(null);
   const onCompleteRef = useRef(onComplete);
   onCompleteRef.current = onComplete;
@@ -14,7 +18,12 @@ export function LogoIntro({ onComplete }: LogoIntroProps) {
   const [done, setDone] = useState(false);
 
   useEffect(() => {
-    if (prefersReducedMotion()) {
+    const skipForRoute =
+      pathname.startsWith('/admin') ||
+      pathname.startsWith('/virtual-tour') ||
+      pathname.startsWith('/walkthrough') ||
+      ['/privacy', '/terms', '/cookies', '/data-request'].includes(pathname);
+    if (prefersReducedMotion() || skipForRoute || activeSnapshot.design.showLoadingScreen === false) {
       setPercent(100);
       setDone(true);
       onCompleteRef.current();

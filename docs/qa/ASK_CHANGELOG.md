@@ -1,0 +1,27 @@
+# ASK Studio — Audit Changelog
+
+**Date:** 2026-12-24  
+All modifications were performed in place without rebuilding the site or deleting existing features/assets.
+
+| File | Change Summary |
+|---|---|
+| `src/pages/LocationsPage.tsx` | Replaced Carto basemap tiles with keyless OpenStreetMap (`tile.openstreetmap.org` + OSM attribution); added `width: max-content` and high-contrast styling to Leaflet `divIcon` markers with exact GPS anchor dots + pixel-aware pill fanning on `zoomend` (**0/28** pairwise overlaps); replaced initial `flyTo(zoom: 13)` with `fitBounds` (padding `[58, 72]`, `maxZoom: 12`) + `panTo` on selection; switched map container to `flex-1` full height; removed `tileLayer.redraw()` effect; moved `ask-map-dark` class onto outer wrapper so React never overwrites Leaflet's `.leaflet-container` classes. |
+| `src/index.css` | Added `.ask-map-dark .leaflet-tile` dark-slate filter (avoiding Chromium `0×0` `.leaflet-tile-pane` culling), `.ask-skip-link` accessible focus styles, `h-[28dvh]` / `md:h-[34dvh]` `@supports not (height: 100dvh)` fallbacks, and `html.dark .text-\[\#242421\]\/90`. |
+| `vite.config.ts` | Updated `PROD_CSP` (`img-src`, `connect-src`) for OpenStreetMap tiles; added `build.rollupOptions.output.manualChunks` (`react-vendor`, `gsap-vendor`, `three-vendor`); fixed `autoStartCmsServerPlugin()` so Vite config restarts keep the spawned CMS server alive cleanly instead of leaving port `4175` dead. |
+| `src/pages/PrivacyPage.tsx` | Updated third-party tile provider disclosure from CartoDB to OpenStreetMap. |
+| `src/components/Navbar.tsx` | Switched desktop 10-link `<nav>` breakpoint from `md:` to `xl:` (`1280px+`) with `whitespace-nowrap shrink-0`; shortened mobile brand below `sm:` to `ASK Studio`; fixed mobile menu numbering (`01`–`10` via `padStart(2, '0')`), added `overflow-y-auto`, and reduced fluid link sizing so `07 Walkthroughs` never clips. |
+| `src/components/Footer.tsx` | Added `360° Tours` (`/virtual-tour`) and `Walkthroughs` (`/walkthrough`) navigation links. |
+| `src/pages/StudioPage.tsx` | Changed hero `h1` to fluid `text-[clamp(2.3rem,6.8vw,5.25rem)] leading-[0.98] break-words` to prevent `"al"` clipping at `768×1024`. |
+| `src/components/HeroSection.tsx` | Adjusted initial hero media box height to `28dvh` / `34dvh` and headline clamp to eliminate overlap at `1366`/`1440`/`1920`; replaced hardcoded GSAP `tl.to(..., { color: '#F4F2ED' })` with theme-aware `fromTo(isDark ? '#F4F2FB' : '#242421' → '#F4F2ED')` keyed on `[isDark]`; added `pb-[0.08em] -mb-[0.08em]` clip buffer. |
+| `src/pages/HomePage.tsx` | Hidden `FloatingPill` once `<footer>` enters the bottom viewport (`footerTop < window.innerHeight - 24`). |
+| `src/components/motion/SplitLines.tsx` | Added `pb-[0.1em] -mb-[0.1em]` on line reveal wrappers to prevent descender/cap clipping. |
+| `src/pages/NotFoundPage.tsx` | Created branded 404 route screen (`Space Not Mapped`). |
+| `src/App.tsx` | Wired `<Route path="*" element={<NotFoundPage />} />` and added accessible skip-to-main-content link. |
+| `index.html` | Added `og:image`, `twitter:card`/`title`/`description`/`image`, and `ArchitecturalService` JSON-LD structured data. |
+| `public/sitemap.xml` | Expanded from 5 routes to 24 routes (including all 8 projects, legal pages, tours, and walkthroughs; relative paths pending official domain). |
+| `src/components/walkthrough/FirstPerson3DViewer.tsx` | *(Earlier in same session)* Unified `auto_tour`/`manual` state machine, exact pose preservation on interrupt, damped look + FOV wheel/pinch zoom, smooth `Resume Tour` / `Restart`. |
+| `src/components/walkthrough/WalkthroughViewer.tsx` | *(Earlier in same session)* Collapsed side panel by default below `768px`, combined chapter card + skip button into non-overlapping flex bar. |
+| `src/components/Navbar.tsx`, `src/components/HeroSection.tsx`, `src/components/Footer.tsx` | Consolidated primary navigation into the exact **7 sections**: `Walkthrough`, `Virtual Tour`, `Sales Kit`, `Showcase`, `Services`, `Portfolios`, `Contact`. Enabled single-line horizontal nav down to `lg:` (`1024px+`, compact `ASK Studio` between `1024px–1279px` with `51.6px` clearance); added `Quick Directory` links (`3D Models`, `Blueprints`, `Studio`, `Locations`) in Footer. |
+| `src/pages/SalesKitPage.tsx`, `src/pages/ShowcasePage.tsx`, `src/components/SectionSubNav.tsx`, `src/App.tsx` | Added `/sales-kit` (aggregates existing PDFs with `sheetCode`/`scale`/`revision`, 3 SVG floor plans, verified specs & downloads — zero fake files) and `/showcase` (reuses `projectStore`, `BlueprintToReality`, `VisionPinnedScene`, `MaterialExplorer` — zero duplicate records); added nested `SectionSubNav` across grouped routes; preserved every old URL. |
+| `src/pages/ProjectsPage.tsx`, `public/sitemap.xml` | Added soft-corner search input beside category filters on `/projects`; added `/sales-kit` and `/showcase` to `sitemap.xml` (26 routes). |
+| `src/index.css`, `src/components/motion/ImageMaskReveal.tsx`, `src/pages/WalkthroughsPage.tsx`, `src/pages/VirtualToursPage.tsx`, `src/pages/ServicesPage.tsx`, `src/pages/LocationsPage.tsx` | Introduced centralized soft-corner CSS tokens (`--radius-xs` `6px` through `--radius-2xl` `20px`) applied consistently across public & `/admin` UI (inputs, buttons, cards, dialogs, media frames, Leaflet pills, focus rings) and added Dark-mode overrides for translucent `#EAE6DD`/`#F4F2ED` stone surfaces and `#242421` subtle borders. |

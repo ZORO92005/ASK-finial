@@ -66,7 +66,10 @@ export function HomePage({ introComplete }: HomePageProps) {
       const y = window.scrollY;
       const maxScroll = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
       setScrollProgress(Math.min(100, Math.max(0, (y / maxScroll) * 100)));
-      setShowPill(y > window.innerHeight * 0.9);
+      const footerEl = document.querySelector('footer');
+      const footerTop = footerEl ? footerEl.getBoundingClientRect().top : window.innerHeight + 1;
+      const footerVisible = footerTop < window.innerHeight - 24;
+      setShowPill(y > window.innerHeight * 0.9 && !footerVisible);
     };
     onScroll();
     window.addEventListener('scroll', onScroll, { passive: true });

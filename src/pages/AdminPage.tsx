@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useMemo, useState } from 'react';
 import {
   Check,
   Download,
@@ -20,6 +20,7 @@ import { ResolvedImage } from '../components/ResolvedImage';
 import { usePageTransition } from '../components/PageTransition';
 import { useDocumentMeta } from '../hooks/useDocumentMeta';
 import { saveMediaFile } from '../lib/mediaStorage';
+import { sanitizeUrl } from '../lib/security';
 import { useProjectStore } from '../data/projectStore';
 import { useCms } from '../data/cmsStore';
 import {
@@ -38,6 +39,9 @@ import { AdminPagesEditor } from '../components/admin/AdminPagesEditor';
 import { AdminAnimationsPanel } from '../components/admin/AdminAnimationsPanel';
 import { AdminDesignPanel } from '../components/admin/AdminDesignPanel';
 import { AdminLocal3DProcessor } from '../components/admin/AdminLocal3DProcessor';
+import { AdminVirtualTours } from '../components/admin/AdminVirtualTours';
+import { AdminWalkthroughs } from '../components/admin/AdminWalkthroughs';
+import { AdminSecurityPanel } from '../components/admin/AdminSecurityPanel';
 
 const PROJECT_CATEGORIES: ProjectCategory[] = [
   'Residential',
@@ -53,7 +57,7 @@ const BUILD_STATUSES: ProjectBuildStatus[] = [
   'Completed',
 ];
 
-type MainModule = 'dashboard' | 'pages' | 'media' | 'projects' | 'local3d' | 'animations' | 'design';
+type MainModule = 'dashboard' | 'pages' | 'media' | 'projects' | 'local3d' | 'tours' | 'walkthroughs' | 'animations' | 'design' | 'security';
 type ProjectTab = 'info' | 'location' | 'model' | 'blueprints' | 'photos';
 
 function createBlankProject(count: number): AskProject {
@@ -110,7 +114,7 @@ export function AdminPage() {
     '/admin'
   );
 
-  const { projects, addProject, updateProject, deleteProject, resetToDefaults } =
+  const { projects, addProject, updateProject, deleteProject, resetToDefaults, importProjects, syncProjectsToServer } =
     useProjectStore();
   const {
     draft,
@@ -119,8 +123,12 @@ export function AdminPage() {
     setPreviewMode,
     publishChanges,
     revertToRevision,
+    uploadMediaAsset,
+    serverConnected,
     revisions,
     lastUpdatedAt,
+    lastError,
+    clearError,
   } = useCms();
   const { transitionTo } = usePageTransition();
 
@@ -145,17 +153,36 @@ export function AdminPage() {
   const [photoCaption, setPhotoCaption] = useState('');
 
   const selectedProject = projects.find((p) => p.id === selectedId) || projects[0];
-  const hasUnpublishedChanges = JSON.stringify(draft) !== JSON.stringify(published);
+  const hasUnpublishedChanges = useMemo(
+    () => JSON.stringify(draft) !== JSON.stringify(published),
+    [draft, published]
+  );
 
   const flashNotice = (msg: string) => {
     setSavedNotice(msg);
-    setTimeout(() => setSavedNotice(null), 2800);
+    setTimeout(() => setSavedNotice(null), 3200);
+  };
+
+  const persistAdminFile = async (file: File, folder: string): Promise<string> => {
+    if (serverConnected) {
+      const asset = await uploadMediaAsset(file, folder);
+      return asset.url;
+    }
+    return saveMediaFile(file);
   };
 
   const handlePublish = async () => {
-    await publishChanges('Published updates from Studio CMS');
-    setConfirmPublish(false);
-    flashNotice('Changes published to live public website');
+    try {
+      await publishChanges('Published updates from Studio CMS');
+      if (serverConnected) {
+        await syncProjectsToServer();
+      }
+      setConfirmPublish(false);
+      flashNotice('Changes published to live public website');
+    } catch (err) {
+      setConfirmPublish(false);
+      flashNotice(err instanceof Error ? err.message : 'Publish failed');
+    }
   };
 
   const handleCreateProject = () => {
@@ -171,6 +198,9 @@ export function AdminPage() {
       flashNotice('At least one project must remain.');
       return;
     }
+    if (!window.confirm(`Delete project ${id}? This removes it from the studio archive.`)) {
+      return;
+    }
     deleteProject(id);
     const remaining = projects.filter((p) => p.id !== id);
     if (remaining[0]) setSelectedId(remaining[0].id);
@@ -182,49 +212,62 @@ export function AdminPage() {
     tier: 'standard' | 'highQuality'
   ) => {
     if (!file || !selectedProject) return;
-    const idbUrl = await saveMediaFile(file);
-    const ext = file.name.toLowerCase().endsWith('.gltf') ? 'GLTF' : 'GLB';
-    const sizeMb = `${(file.size / (1024 * 1024)).toFixed(2)} MB`;
-    updateProject(selectedProject.id, (prev) => ({
-      ...prev,
-      model3d: {
-        ...prev.model3d,
-        format: ext,
-        ...(tier === 'standard'
-          ? { standardUrl: idbUrl, standardSize: sizeMb }
-          : { highQualityUrl: idbUrl, highQualitySize: sizeMb }),
-      },
-    }));
-    flashNotice(`Uploaded ${tier === 'standard' ? 'Standard' : 'High-Quality'} ${ext} model`);
+    try {
+      const url = await persistAdminFile(file, 'models');
+      const ext = file.name.toLowerCase().endsWith('.gltf') ? 'GLTF' : 'GLB';
+      const sizeMb = `${(file.size / (1024 * 1024)).toFixed(2)} MB`;
+      updateProject(selectedProject.id, (prev) => ({
+        ...prev,
+        model3d: {
+          ...prev.model3d,
+          format: ext,
+          ...(tier === 'standard'
+            ? { standardUrl: url, standardSize: sizeMb }
+            : { highQualityUrl: url, highQualitySize: sizeMb }),
+        },
+      }));
+      flashNotice(`Uploaded ${tier === 'standard' ? 'Standard' : 'High-Quality'} ${ext} model`);
+    } catch (err) {
+      flashNotice(err instanceof Error ? err.message : 'Model upload failed');
+    }
   };
 
   const handleBlueprintFileUpload = async (file: File | undefined) => {
     if (!file) return;
-    const idbUrl = await saveMediaFile(file);
-    const lower = file.name.toLowerCase();
-    const detectedFormat: BlueprintFormat = lower.endsWith('.pdf')
-      ? 'PDF'
-      : lower.endsWith('.png')
-      ? 'PNG'
-      : lower.endsWith('.svg')
-      ? 'SVG'
-      : 'JPG';
-    setBpFormat(detectedFormat);
-    setBpUrl(idbUrl);
-    if (!bpTitle) {
-      setBpTitle(file.name.replace(/\.[^.]+$/, ''));
+    try {
+      const url = await persistAdminFile(file, 'blueprints');
+      const lower = file.name.toLowerCase();
+      const detectedFormat: BlueprintFormat = lower.endsWith('.pdf')
+        ? 'PDF'
+        : lower.endsWith('.png')
+        ? 'PNG'
+        : lower.endsWith('.svg')
+        ? 'SVG'
+        : 'JPG';
+      setBpFormat(detectedFormat);
+      setBpUrl(url);
+      if (!bpTitle) {
+        setBpTitle(file.name.replace(/\.[^.]+$/, ''));
+      }
+      flashNotice(`Staged ${file.name} (${detectedFormat})`);
+    } catch (err) {
+      flashNotice(err instanceof Error ? err.message : 'Blueprint upload failed');
     }
-    flashNotice(`Staged ${file.name} (${detectedFormat})`);
   };
 
   const handleAddBlueprint = () => {
     if (!selectedProject || !bpTitle.trim() || !bpUrl.trim()) return;
+    const safeUrl = sanitizeUrl(bpUrl.trim(), { allowRelative: true, allowIdb: true });
+    if (!safeUrl) {
+      flashNotice('Invalid blueprint URL scheme.');
+      return;
+    }
     const newBp: BlueprintDocument = {
       id: `${selectedProject.id}-BP-${Date.now().toString(36).toUpperCase()}`,
       title: bpTitle.trim(),
       category: bpCategory,
       format: bpFormat,
-      url: bpUrl.trim(),
+      url: safeUrl,
       sheetCode: bpSheet.trim() || 'A-101',
       scale: bpScale.trim() || '1:100',
       revision: bpRev.trim() || 'Rev A',
@@ -240,26 +283,39 @@ export function AdminPage() {
 
   const handleHeroImageUpload = async (file: File | undefined) => {
     if (!file || !selectedProject) return;
-    const idbUrl = await saveMediaFile(file);
-    updateProject(selectedProject.id, (prev) => ({ ...prev, heroImage: idbUrl }));
-    flashNotice('Updated hero photograph');
+    try {
+      const url = await persistAdminFile(file, 'projects');
+      updateProject(selectedProject.id, (prev) => ({ ...prev, heroImage: url }));
+      flashNotice('Updated hero photograph');
+    } catch (err) {
+      flashNotice(err instanceof Error ? err.message : 'Hero image upload failed');
+    }
   };
 
   const handleGalleryUpload = async (file: File | undefined) => {
     if (!file) return;
-    const idbUrl = await saveMediaFile(file);
-    setPhotoUrl(idbUrl);
-    flashNotice(`Staged ${file.name}`);
+    try {
+      const url = await persistAdminFile(file, 'projects');
+      setPhotoUrl(url);
+      flashNotice(`Staged ${file.name}`);
+    } catch (err) {
+      flashNotice(err instanceof Error ? err.message : 'Image upload failed');
+    }
   };
 
   const handleAddGalleryPhoto = () => {
     if (!selectedProject || !photoUrl.trim()) return;
+    const safeUrl = sanitizeUrl(photoUrl.trim(), { allowRelative: true, allowIdb: true });
+    if (!safeUrl) {
+      flashNotice('Invalid image URL scheme.');
+      return;
+    }
     updateProject(selectedProject.id, (prev) => ({
       ...prev,
       galleryImages: [
         ...prev.galleryImages,
         {
-          src: photoUrl.trim(),
+          src: safeUrl,
           alt: photoCaption.trim() || selectedProject.title,
           caption: photoCaption.trim() || 'Studio project photograph',
         },
@@ -268,6 +324,21 @@ export function AdminPage() {
     setPhotoUrl('');
     setPhotoCaption('');
     flashNotice('Added gallery photograph');
+  };
+
+  const handleImportJson = async (file: File | undefined) => {
+    if (!file) return;
+    try {
+      const text = await file.text();
+      const parsed = JSON.parse(text) as AskProject[];
+      if (!Array.isArray(parsed) || parsed.length === 0 || !parsed.every((p) => p && typeof p.id === 'string' && typeof p.title === 'string')) {
+        throw new Error('Invalid project JSON format.');
+      }
+      importProjects(parsed);
+      flashNotice(`Imported ${parsed.length} project(s)`);
+    } catch (err) {
+      flashNotice(err instanceof Error ? err.message : 'JSON import failed');
+    }
   };
 
   const handleExportJson = () => {
@@ -360,6 +431,15 @@ export function AdminPage() {
                 </div>
               )}
 
+              {lastError && (
+                <div role="alert" className="mb-6 px-4 py-2.5 border border-red-500/40 bg-red-500/10 text-red-700 font-mono-arch text-xs flex items-center justify-between gap-2">
+                  <span>{lastError}</span>
+                  <button type="button" onClick={clearError} className="underline uppercase cursor-pointer">
+                    Dismiss
+                  </button>
+                </div>
+              )}
+
               {savedNotice && (
                 <div className="mb-6 px-4 py-2.5 bg-[#A78BFA] text-[#0D0A16] font-mono-arch text-xs uppercase tracking-[0.12em] flex items-center gap-2">
                   <Check className="w-4 h-4" />
@@ -377,8 +457,11 @@ export function AdminPage() {
                       ['media', 'Media Library'],
                       ['projects', 'Projects, Maps, 3D & Blueprints'],
                       ['local3d', 'Local 3D Processor (5GB+ ZIP)'],
+                      ['tours', 'Virtual Tours (360°)'],
+                      ['walkthroughs', 'Walkthroughs (Film + 3D)'],
                       ['animations', 'Animations'],
                       ['design', 'Design & Revisions'],
+                      ['security', 'Security & Audit'],
                     ] as [MainModule, string][]
                   ).map(([mod, label]) => (
                     <button
@@ -415,7 +498,13 @@ export function AdminPage() {
 
               {mainModule === 'local3d' && <AdminLocal3DProcessor />}
 
+              {mainModule === 'tours' && <AdminVirtualTours />}
+
+              {mainModule === 'walkthroughs' && <AdminWalkthroughs />}
+
               {mainModule === 'animations' && <AdminAnimationsPanel />}
+
+              {mainModule === 'security' && <AdminSecurityPanel />}
 
               {mainModule === 'design' && (
                 <div className="space-y-10">
@@ -481,11 +570,23 @@ export function AdminPage() {
                       <Download className="w-3.5 h-3.5" />
                       <span>Export JSON</span>
                     </button>
+                    <label className="flex items-center gap-2 px-3.5 py-2.5 border border-[#242421]/25 font-mono-arch text-[11px] uppercase tracking-[0.12em] hover:border-[#A78BFA] transition-colors cursor-pointer">
+                      <Upload className="w-3.5 h-3.5" />
+                      <span>Import JSON</span>
+                      <input
+                        type="file"
+                        accept="application/json,.json"
+                        className="hidden"
+                        onChange={(e) => void handleImportJson(e.target.files?.[0])}
+                      />
+                    </label>
                     <button
                       type="button"
                       onClick={() => {
-                        resetToDefaults();
-                        flashNotice('Restored default studio projects');
+                        if (window.confirm('Reset all projects back to default studio seed data?')) {
+                          resetToDefaults();
+                          flashNotice('Restored default studio projects');
+                        }
                       }}
                       className="flex items-center gap-2 px-3.5 py-2.5 border border-[#242421]/25 font-mono-arch text-[11px] uppercase tracking-[0.12em] hover:border-[#A78BFA] transition-colors cursor-pointer"
                     >
@@ -794,25 +895,35 @@ export function AdminPage() {
                               <input
                                 type="number"
                                 step="0.0001"
+                                min={-90}
+                                max={90}
                                 value={selectedProject.coordinates.lat}
-                                onChange={(e) =>
+                                onChange={(e) => {
+                                  const raw = parseFloat(e.target.value);
+                                  if (Number.isNaN(raw)) return;
+                                  const clamped = Math.max(-90, Math.min(90, raw));
                                   updateProject(selectedProject.id, (p) => ({
                                     ...p,
-                                    coordinates: { ...p.coordinates, lat: parseFloat(e.target.value) || 0 },
-                                  }))
-                                }
+                                    coordinates: { ...p.coordinates, lat: clamped },
+                                  }));
+                                }}
                                 className="border border-[#242421]/25 bg-transparent px-3 py-2 text-sm font-mono-arch"
                               />
                               <input
                                 type="number"
                                 step="0.0001"
+                                min={-180}
+                                max={180}
                                 value={selectedProject.coordinates.lng}
-                                onChange={(e) =>
+                                onChange={(e) => {
+                                  const raw = parseFloat(e.target.value);
+                                  if (Number.isNaN(raw)) return;
+                                  const clamped = Math.max(-180, Math.min(180, raw));
                                   updateProject(selectedProject.id, (p) => ({
                                     ...p,
-                                    coordinates: { ...p.coordinates, lng: parseFloat(e.target.value) || 0 },
-                                  }))
-                                }
+                                    coordinates: { ...p.coordinates, lng: clamped },
+                                  }));
+                                }}
                                 className="border border-[#242421]/25 bg-transparent px-3 py-2 text-sm font-mono-arch"
                               />
                             </div>

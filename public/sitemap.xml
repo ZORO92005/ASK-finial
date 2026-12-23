@@ -1,8 +1,30 @@
 <?xml version="1.0" encoding="UTF-8"?>
+<!-- Replace relative paths with the official https:// production origin before submitting to search engines. -->
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <url><loc>/</loc></url>
   <url><loc>/studio</loc></url>
   <url><loc>/projects</loc></url>
+  <url><loc>/projects/commercial-design-industrial-area-tifra</loc></url>
+  <url><loc>/projects/residential-complex-new-bus-stand-tifra</loc></url>
+  <url><loc>/projects/residential-design-chilhati</loc></url>
+  <url><loc>/projects/residential-design-mahaveer-city-bilaspur</loc></url>
+  <url><loc>/projects/residential-design-mahima-nagar-sirgitti</loc></url>
+  <url><loc>/projects/residential-bungalow-nehru-nagar-mangla</loc></url>
+  <url><loc>/projects/residential-design-swarnima-era-bahtrai</loc></url>
+  <url><loc>/projects/residential-design-vivekanand-colony-mopka</loc></url>
+  <url><loc>/locations</loc></url>
+  <url><loc>/models</loc></url>
+  <url><loc>/virtual-tour</loc></url>
+  <url><loc>/virtual-tour/ask-courtyard-residence-demo</loc></url>
+  <url><loc>/walkthrough</loc></url>
+  <url><loc>/walkthrough/ask-courtyard-walkthrough-demo</loc></url>
+  <url><loc>/sales-kit</loc></url>
+  <url><loc>/showcase</loc></url>
+  <url><loc>/blueprints</loc></url>
   <url><loc>/services</loc></url>
   <url><loc>/contact</loc></url>
+  <url><loc>/privacy</loc></url>
+  <url><loc>/terms</loc></url>
+  <url><loc>/cookies</loc></url>
+  <url><loc>/data-request</loc></url>
 </urlset>

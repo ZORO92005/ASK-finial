@@ -5,6 +5,7 @@ import {
   useContext,
   useEffect,
   useMemo,
+  useRef,
   useState,
 } from 'react';
 import {
@@ -13,7 +14,10 @@ import {
   ASK_SERVICES,
   ASK_STUDIO,
 } from './askStudioData';
-import { saveMediaFile } from '../lib/mediaStorage';
+import { saveMediaFile, deleteMediaFile } from '../lib/mediaStorage';
+import { secureFetch, safeParseJson } from '../lib/security';
+import { ensureGoogleFontsLoaded, getFontFamilyCss } from '../lib/fontCatalog';
+import { useTheme } from '../components/ThemeProvider';
 
 export type CmsPageId =
   | 'home'
@@ -438,7 +442,10 @@ interface CmsContextValue {
   renameMediaAsset: (id: string, name: string, folder?: string) => Promise<void>;
   replaceMediaEverywhere: (oldUrl: string, newUrl: string) => void;
   findMediaUsage: (url: string) => string[];
-  refreshFromServer: () => Promise<void>;
+  refreshFromServer: (opts?: { includeAdmin?: boolean }) => Promise<void>;
+  clearPrivateAdminState: () => void;
+  lastError: string | null;
+  clearError: () => void;
 }
 
 const CmsContext = createContext<CmsContextValue>({} as CmsContextValue);
@@ -469,8 +476,10 @@ export function CmsStoreProvider({ children }: { children: ReactNode }) {
     if (typeof window === 'undefined') return false;
     return window.sessionStorage.getItem('ask_cms_preview') === '1';
   });
+  const { isDark } = useTheme();
   const [serverConnected, setServerConnected] = useState(false);
   const [lastUpdatedAt, setLastUpdatedAt] = useState<string | null>(null);
+  const [lastError, setLastError] = useState<string | null>(null);
   const [revisions, setRevisions] = useState<CmsRevision[]>(() => loadLocal(REV_KEY, []));
   const [activityLog, setActivityLog] = useState<CmsActivity[]>([]);
   const [uploadedMedia, setUploadedMedia] = useState<MediaAsset[]>(() =>
@@ -481,35 +490,70 @@ export function CmsStoreProvider({ children }: { children: ReactNode }) {
     quotaBytes: 100 * 1024 * 1024 * 1024,
     maxUploadBytes: 500 * 1024 * 1024,
   });
+  const pendingDraftRef = useRef<{ draft: CmsSnapshot; summary?: string } | null>(null);
+  const draftTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const serverConnectedRef = useRef(false);
+  serverConnectedRef.current = serverConnected;
 
-  const refreshFromServer = useCallback(async () => {
+  const refreshFromServer = useCallback(async (opts?: { includeAdmin?: boolean }) => {
     try {
-      const pubRes = await fetch('/api/cms/public');
+      const pubRes = await fetch('/api/cms/public', { credentials: 'same-origin' });
       if (pubRes.ok) {
         setServerConnected(true);
-        const pubJson = await pubRes.json();
-        if (pubJson.published) {
+        const pubJson = await safeParseJson<{ published?: CmsSnapshot; updatedAt?: string }>(pubRes);
+        if (pubJson?.published) {
           setPublished(pubJson.published);
           setLastUpdatedAt(pubJson.updatedAt || null);
         }
       }
       const isAdminRoute =
-        typeof window !== 'undefined' && window.location.pathname.includes('/admin');
+        opts?.includeAdmin ||
+        (typeof window !== 'undefined' && window.location.pathname.includes('/admin'));
       if (isAdminRoute) {
-        const adminRes = await fetch('/api/cms/admin');
+        const adminRes = await fetch('/api/cms/admin', { credentials: 'same-origin' });
         if (adminRes.ok) {
-          const adminJson = await adminRes.json();
-          if (adminJson.draft) setDraft(adminJson.draft);
-          if (adminJson.published) setPublished(adminJson.published);
-          if (adminJson.revisions) setRevisions(adminJson.revisions);
-          if (adminJson.activityLog) setActivityLog(adminJson.activityLog);
-          if (adminJson.media) setUploadedMedia(adminJson.media);
-          if (adminJson.storage) setStorageStats(adminJson.storage);
-          setLastUpdatedAt(adminJson.updatedAt || null);
+          const adminJson = await safeParseJson<{
+            draft?: CmsSnapshot;
+            published?: CmsSnapshot;
+            revisions?: CmsRevision[];
+            activityLog?: CmsActivity[];
+            media?: MediaAsset[];
+            storage?: { usedBytes: number; quotaBytes: number; maxUploadBytes: number };
+            updatedAt?: string;
+          }>(adminRes);
+          if (adminJson?.draft) setDraft(adminJson.draft);
+          if (adminJson?.published) setPublished(adminJson.published);
+          if (adminJson?.revisions) setRevisions(adminJson.revisions);
+          if (adminJson?.activityLog) setActivityLog(adminJson.activityLog);
+          if (adminJson?.media) setUploadedMedia(adminJson.media);
+          if (adminJson?.storage) setStorageStats(adminJson.storage);
+          setLastUpdatedAt(adminJson?.updatedAt || null);
         }
       }
     } catch {
       setServerConnected(false);
+    }
+  }, []);
+
+  const clearPrivateAdminState = useCallback(() => {
+    if (draftTimerRef.current) {
+      clearTimeout(draftTimerRef.current);
+      draftTimerRef.current = null;
+    }
+    pendingDraftRef.current = null;
+    setActivityLog([]);
+    setRevisions([]);
+    setUploadedMedia([]);
+    setPreviewMode(false);
+    if (typeof window !== 'undefined') {
+      try {
+        window.localStorage.removeItem(DRAFT_KEY);
+        window.localStorage.removeItem(REV_KEY);
+        window.localStorage.removeItem(MEDIA_KEY);
+        window.sessionStorage.removeItem('ask_cms_preview');
+      } catch {
+        // ignore storage errors
+      }
     }
   }, []);
 
@@ -522,11 +566,19 @@ export function CmsStoreProvider({ children }: { children: ReactNode }) {
       window.localStorage.setItem(DRAFT_KEY, JSON.stringify(draft));
       window.localStorage.setItem(PUB_KEY, JSON.stringify(published));
       window.localStorage.setItem(MEDIA_KEY, JSON.stringify(uploadedMedia));
-      window.localStorage.setItem(REV_KEY, JSON.stringify(revisions));
+      if (!serverConnected) {
+        window.localStorage.setItem(REV_KEY, JSON.stringify(revisions.slice(0, 5)));
+      }
     } catch {
-      // ignore storage errors
+      setLastError('Browser local storage quota reached. Connect the Node CMS server for persistent storage.');
     }
-  }, [draft, published, uploadedMedia, revisions]);
+  }, [draft, published, uploadedMedia, revisions, serverConnected]);
+
+  useEffect(() => {
+    return () => {
+      if (draftTimerRef.current) clearTimeout(draftTimerRef.current);
+    };
+  }, []);
 
   const handleSetPreviewMode = useCallback((val: boolean) => {
     setPreviewMode(val);
@@ -537,85 +589,139 @@ export function CmsStoreProvider({ children }: { children: ReactNode }) {
 
   const activeSnapshot = previewMode ? draft : published;
 
-  // Apply global design CSS variables live
+  // Apply global design CSS variables live (remove inline light-mode vars in dark mode so dark theme wins)
   useEffect(() => {
     const root = document.documentElement;
     const d = activeSnapshot.design;
-    if (!root.classList.contains('dark')) {
+    if (isDark) {
+      root.style.removeProperty('--bg-warm');
+      root.style.removeProperty('--bg-stone');
+      root.style.removeProperty('--ink-charcoal');
+    } else {
       root.style.setProperty('--bg-warm', d.bgWarm);
       root.style.setProperty('--bg-stone', d.bgStone);
       root.style.setProperty('--ink-charcoal', d.inkCharcoal);
     }
     root.style.setProperty('--accent-purple', d.accentPurple);
-  }, [activeSnapshot.design]);
+    // Apply global text styles across every character on the entire site
+    const displayStack = getFontFamilyCss(d.displayFont, 'Instrument Serif');
+    const bodyStack = getFontFamilyCss(d.bodyFont, 'Plus Jakarta Sans');
+    const monoStack = getFontFamilyCss(d.monoFont, 'Space Mono');
+    root.style.setProperty('--font-display', displayStack);
+    root.style.setProperty('--font-body', bodyStack);
+    root.style.setProperty('--font-mono-arch', monoStack);
+    ensureGoogleFontsLoaded([d.displayFont, d.bodyFont, d.monoFont]);
+  }, [activeSnapshot.design, isDark]);
+
+  const flushDraftToServer = useCallback(async () => {
+    const payload = pendingDraftRef.current;
+    if (!payload || !serverConnectedRef.current) return;
+    pendingDraftRef.current = null;
+    try {
+      const res = await secureFetch('/api/cms/draft', {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ draft: payload.draft, summary: payload.summary }),
+      });
+      if (!res.ok) {
+        if (res.status !== 401) {
+          const errJson = await safeParseJson<{ error?: string }>(res);
+          setLastError(errJson?.error || `Draft sync failed (${res.status})`);
+        }
+        return;
+      }
+      const json = await safeParseJson<{ updatedAt?: string; activityLog?: CmsActivity[] }>(res);
+      if (json?.updatedAt) setLastUpdatedAt(json.updatedAt);
+      if (json?.activityLog) setActivityLog(json.activityLog);
+    } catch {
+      setLastError('Unable to reach CMS server while saving draft.');
+    }
+  }, []);
 
   const updateDraft = useCallback(
     (updater: (prev: CmsSnapshot) => CmsSnapshot, activityLabel?: string) => {
       setDraft((prev) => {
         const next = updater(prev);
-        if (serverConnected) {
-          fetch('/api/cms/draft', {
-            method: 'PUT',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ draft: next, summary: activityLabel }),
-          })
-            .then((r) => (r.ok ? r.json() : null))
-            .then((json) => {
-              if (json?.updatedAt) setLastUpdatedAt(json.updatedAt);
-              if (json?.activityLog) setActivityLog(json.activityLog);
-            })
-            .catch(() => {});
+        if (serverConnectedRef.current) {
+          pendingDraftRef.current = { draft: next, summary: activityLabel };
+          if (draftTimerRef.current) clearTimeout(draftTimerRef.current);
+          draftTimerRef.current = setTimeout(() => {
+            void flushDraftToServer();
+          }, 400);
         }
         return next;
       });
     },
-    [serverConnected]
+    [flushDraftToServer]
   );
 
   const publishChanges = useCallback(
     async (summary = 'Published studio updates') => {
-      setPublished(draft);
+      setLastError(null);
+      if (draftTimerRef.current) {
+        clearTimeout(draftTimerRef.current);
+        draftTimerRef.current = null;
+      }
+      pendingDraftRef.current = null;
       const now = new Date().toISOString();
-      setLastUpdatedAt(now);
       if (serverConnected) {
-        const res = await fetch('/api/cms/publish', {
+        const res = await secureFetch('/api/cms/publish', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({ snapshot: draft, summary }),
         });
-        if (res.ok) {
-          const json = await res.json();
-          if (json.revisions) setRevisions(json.revisions);
-          if (json.activityLog) setActivityLog(json.activityLog);
-          return;
+        const json = await safeParseJson<{
+          error?: string;
+          revisions?: CmsRevision[];
+          activityLog?: CmsActivity[];
+        }>(res);
+        if (!res.ok) {
+          const msg = json?.error || `Publish failed (${res.status}). Check your admin session.`;
+          setLastError(msg);
+          throw new Error(msg);
         }
+        setPublished(draft);
+        setLastUpdatedAt(now);
+        if (json?.revisions) setRevisions(json.revisions);
+        if (json?.activityLog) setActivityLog(json.activityLog);
+        return;
       }
+      setPublished(draft);
+      setLastUpdatedAt(now);
       const localRev: CmsRevision = {
         id: `rev-${Date.now()}`,
         timestamp: now,
-        actor: 'Studio Admin',
+        actor: 'Studio Admin (Local)',
         summary,
         snapshot: draft,
       };
-      setRevisions((prev) => [localRev, ...prev].slice(0, 20));
+      setRevisions((prev) => [localRev, ...prev].slice(0, 5));
     },
     [draft, serverConnected]
   );
 
   const revertToRevision = useCallback(
     async (revisionId: string) => {
+      setLastError(null);
       const target = revisions.find((r) => r.id === revisionId);
       if (!target) return;
-      setDraft(target.snapshot);
-      setPublished(target.snapshot);
       if (serverConnected) {
-        await fetch('/api/cms/revert', {
+        const res = await secureFetch('/api/cms/revert', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({ revisionId }),
         });
-        await refreshFromServer();
+        if (!res.ok) {
+          const errJson = await safeParseJson<{ error?: string }>(res);
+          const msg = errJson?.error || `Revert failed (${res.status}).`;
+          setLastError(msg);
+          throw new Error(msg);
+        }
+        await refreshFromServer({ includeAdmin: true });
+        return;
       }
+      setDraft(target.snapshot);
+      setPublished(target.snapshot);
     },
     [revisions, serverConnected, refreshFromServer]
   );
@@ -626,24 +732,31 @@ export function CmsStoreProvider({ children }: { children: ReactNode }) {
       folder = 'general',
       dims?: { width?: number; height?: number }
     ): Promise<MediaAsset> => {
+      setLastError(null);
       if (serverConnected) {
-        const res = await fetch('/api/media/upload', {
+        const res = await secureFetch('/api/media/upload', {
           method: 'PUT',
           headers: {
             'X-File-Name': encodeURIComponent(file.name),
             'X-Folder': folder,
-            'X-Mime-Type': file.type || 'application/octet-stream',
             'X-Width': String(dims?.width || ''),
             'X-Height': String(dims?.height || ''),
           },
           body: file,
         });
-        if (res.ok) {
-          const json = await res.json();
-          setUploadedMedia((prev) => [json.item, ...prev]);
-          if (json.storage) setStorageStats(json.storage);
-          return json.item as MediaAsset;
+        const json = await safeParseJson<{
+          error?: string;
+          item?: MediaAsset;
+          storage?: { usedBytes: number; quotaBytes: number; maxUploadBytes: number };
+        }>(res);
+        if (!res.ok || !json?.item) {
+          const msg = json?.error || `Upload failed (${res.status}).`;
+          setLastError(msg);
+          throw new Error(msg);
         }
+        setUploadedMedia((prev) => [json.item!, ...prev]);
+        if (json.storage) setStorageStats(json.storage);
+        return json.item;
       }
       const idbUrl = await saveMediaFile(file);
       const localAsset: MediaAsset = {
@@ -695,16 +808,20 @@ export function CmsStoreProvider({ children }: { children: ReactNode }) {
       if (used.length > 0 && !force) {
         return { ok: false, error: `In use at: ${used.join(', ')}` };
       }
-      if (serverConnected && !asset.isBuiltIn && !asset.url.startsWith('idb://')) {
-        const res = await fetch(`/api/media/${asset.id}?force=${force ? 'true' : 'false'}`, {
+      if (asset.url.startsWith('idb://')) {
+        await deleteMediaFile(asset.url).catch(() => {});
+      } else if (serverConnected && !asset.isBuiltIn) {
+        const res = await secureFetch(`/api/media/${encodeURIComponent(asset.id)}?force=${force ? 'true' : 'false'}`, {
           method: 'DELETE',
         });
+        const j = await safeParseJson<{
+          error?: string;
+          storage?: { usedBytes: number; quotaBytes: number; maxUploadBytes: number };
+        }>(res);
         if (!res.ok) {
-          const j = await res.json().catch(() => ({}));
-          return { ok: false, error: j.error || 'Delete failed' };
+          return { ok: false, error: j?.error || 'Delete failed' };
         }
-        const j = await res.json().catch(() => ({}));
-        if (j.storage) setStorageStats(j.storage);
+        if (j?.storage) setStorageStats(j.storage);
       }
       setUploadedMedia((prev) => prev.filter((m) => m.id !== asset.id));
       return { ok: true };
@@ -714,15 +831,22 @@ export function CmsStoreProvider({ children }: { children: ReactNode }) {
 
   const renameMediaAsset = useCallback(
     async (id: string, name: string, folder?: string) => {
+      const cleanName = name.trim();
+      if (!cleanName) return;
       if (serverConnected) {
-        await fetch(`/api/media/${id}`, {
+        const res = await secureFetch(`/api/media/${encodeURIComponent(id)}`, {
           method: 'PATCH',
           headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ name, folder }),
-        }).catch(() => {});
+          body: JSON.stringify({ name: cleanName, folder }),
+        });
+        if (!res.ok) {
+          const errJson = await safeParseJson<{ error?: string }>(res);
+          setLastError(errJson?.error || 'Failed to rename asset.');
+          return;
+        }
       }
       setUploadedMedia((prev) =>
-        prev.map((m) => (m.id === id ? { ...m, name, folder: folder || m.folder } : m))
+        prev.map((m) => (m.id === id ? { ...m, name: cleanName, folder: folder || m.folder } : m))
       );
     },
     [serverConnected]
@@ -787,6 +911,9 @@ export function CmsStoreProvider({ children }: { children: ReactNode }) {
         replaceMediaEverywhere,
         findMediaUsage,
         refreshFromServer,
+        clearPrivateAdminState,
+        lastError,
+        clearError: () => setLastError(null),
       }}
     >
       {children}

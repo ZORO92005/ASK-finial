@@ -1,6 +1,7 @@
 import { lazy, Suspense, useEffect, useRef, useState } from 'react';
 import { Navbar } from '../components/Navbar';
 import { Footer } from '../components/Footer';
+import { SectionSubNav } from '../components/SectionSubNav';
 import { SplitLines } from '../components/motion/SplitLines';
 import { SplitWords } from '../components/motion/SplitWords';
 import { HairlineRule } from '../components/motion/HairlineRule';
@@ -19,6 +20,7 @@ import {
 import { useCms } from '../data/cmsStore';
 import { CmsCustomSections } from '../components/CmsCustomSections';
 import { ResolvedVideo } from '../components/ResolvedVideo';
+import { ResolvedImage } from '../components/ResolvedImage';
 
 const Model3DExplorer = lazy(() =>
   import('../components/interactive/Model3DExplorer').then((m) => ({ default: m.Model3DExplorer }))
@@ -55,6 +57,13 @@ export function StudioPage() {
 
       <main className="border-x-[12px] md:border-x-[18px] border-[#242421] px-6 md:px-14 pt-32 pb-24">
         <div className="max-w-7xl mx-auto">
+          <SectionSubNav
+            sectionLabel="Services"
+            items={[
+              { label: 'Services & Capabilities', path: '/services', matchPrefixes: ['/architecture'] },
+              { label: 'Studio Profile & Process', path: '/studio', matchPrefixes: ['/about'] },
+            ]}
+          />
           <SplitLines
             lines={[`Est. ${ASK_STUDIO.established} · ${ASK_STUDIO.industry}`]}
             as="div"
@@ -65,7 +74,7 @@ export function StudioPage() {
             lines={['ASK Architectural Studio']}
             as="h1"
             triggerOnScroll={false}
-            className="font-display text-5xl sm:text-6xl md:text-8xl leading-[0.94] mb-6"
+            className="font-display text-[clamp(2.3rem,6.8vw,5.25rem)] leading-[0.98] mb-6 break-words"
           />
           <SplitWords
             text="An architecture and design practice established in 2020, associated with Dhar, Madhya Pradesh, and delivering residential and commercial projects across Bilaspur, Chhattisgarh."
@@ -159,10 +168,10 @@ export function StudioPage() {
                 <CornerTicks tone="dark" />
                 {currentStage.isSvg ? (
                   <div className="h-full w-full flex items-center justify-center p-8 bg-[#F4F2ED]">
-                    <img src={currentStage.media} alt={currentStage.stage} className="max-h-full max-w-full object-contain" />
+                    <ResolvedImage src={currentStage.media} alt={currentStage.stage} className="max-h-full max-w-full object-contain" />
                   </div>
                 ) : (
-                  <img src={currentStage.media} alt={currentStage.stage} className="h-full w-full object-cover" />
+                  <ResolvedImage src={currentStage.media} alt={currentStage.stage} className="h-full w-full object-cover" />
                 )}
               </div>
               <div className="mt-4">

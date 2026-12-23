@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import * as THREE from 'three';
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
@@ -14,9 +14,12 @@ import {
   RefreshCw,
   Rocket,
   Sliders,
+  Trash2,
   XCircle,
 } from 'lucide-react';
 import { useProjectStore } from '../../data/projectStore';
+import { safeParseJson, secureFetch } from '../../lib/security';
+import { BlueprintDocument } from '../../data/askStudioData';
 
 interface InspectedArchive {
   fileName: string;
@@ -61,6 +64,9 @@ interface JobStatus {
   logs: string[];
   error: string | null;
   manifest?: {
+    sourceModelName?: string;
+    createdAt?: string;
+    preset?: string;
     meshes: number;
     textures: number;
     sourceModelSize: number;
@@ -115,16 +121,85 @@ export function AdminLocal3DProcessor() {
   } | null>(null);
   const [publishing, setPublishing] = useState(false);
   const [publishedBanner, setPublishedBanner] = useState<string | null>(null);
+  const [pendingJobs, setPendingJobs] = useState<JobStatus[]>([]);
+  const [cleaningUp, setCleaningUp] = useState(false);
+  const [cleanupNotice, setCleanupNotice] = useState<string | null>(null);
+  const [backendStatus, setBackendStatus] = useState<{
+    checked: boolean;
+    online: boolean;
+    blenderAvailable?: boolean;
+    cpuCores?: number;
+    error?: string;
+  }>({ checked: false, online: false });
+  const [previewError, setPreviewError] = useState<string | null>(null);
 
   const previewRef = useRef<HTMLDivElement>(null);
+
+  const loadPendingJobs = useCallback(async () => {
+    try {
+      const res = await secureFetch('/api/local-3d/jobs');
+      if (!res.ok) return;
+      const json = await safeParseJson<{ jobs?: JobStatus[] }>(res);
+      if (Array.isArray(json?.jobs)) {
+        setPendingJobs(json.jobs);
+      }
+    } catch {
+      // backend offline
+    }
+  }, []);
+
+  useEffect(() => {
+    let cancelled = false;
+    secureFetch('/api/local-3d/telemetry')
+      .then(async (res) => {
+        if (!res.ok) {
+          const j = await safeParseJson<{ error?: string }>(res);
+          throw new Error(
+            res.status === 401
+              ? 'Session expired — sign in again to continue.'
+              : res.status === 404
+              ? 'Local CMS backend is not running. Start via run.bat or npm run dev.'
+              : j?.error || `Backend check failed (${res.status})`
+          );
+        }
+        const j = await safeParseJson<{ blenderAvailable?: boolean; cpuCores?: number }>(res);
+        if (!cancelled) {
+          setBackendStatus({
+            checked: true,
+            online: true,
+            blenderAvailable: Boolean(j?.blenderAvailable),
+            cpuCores: j?.cpuCores,
+          });
+          void loadPendingJobs();
+        }
+      })
+      .catch((err) => {
+        if (!cancelled) {
+          setBackendStatus({
+            checked: true,
+            online: false,
+            error: err instanceof Error ? err.message : 'Local 3D backend unavailable.',
+          });
+        }
+      });
+    const onRestored = () => {
+      setError(null);
+      void loadPendingJobs();
+    };
+    window.addEventListener('ask-auth-restored', onRestored);
+    return () => {
+      cancelled = true;
+      window.removeEventListener('ask-auth-restored', onRestored);
+    };
+  }, [loadPendingJobs]);
 
   const handlePickNative = async () => {
     setError(null);
     try {
-      const res = await fetch('/api/local-3d/pick-zip', { method: 'POST' });
-      const json = await res.json();
-      if (!res.ok) throw new Error(json.error || 'Could not open native picker');
-      if (json.filePath) {
+      const res = await secureFetch('/api/local-3d/pick-zip', { method: 'POST' });
+      const json = await safeParseJson<{ filePath?: string; error?: string }>(res);
+      if (!res.ok) throw new Error(json?.error || 'Could not open native picker');
+      if (json?.filePath) {
         setFilePath(json.filePath);
         await handleInspect(json.filePath);
       }
@@ -134,18 +209,23 @@ export function AdminLocal3DProcessor() {
   };
 
   const handleInspect = async (pathOverride?: string) => {
-    const target = (pathOverride ?? filePath).trim();
+    const raw = (pathOverride ?? filePath).trim();
+    const target =
+      (raw.startsWith('"') && raw.endsWith('"')) || (raw.startsWith("'") && raw.endsWith("'"))
+        ? raw.slice(1, -1).trim()
+        : raw;
     if (!target) return;
+    if (target !== filePath) setFilePath(target);
     setError(null);
     setInspecting(true);
     try {
-      const res = await fetch('/api/local-3d/inspect', {
+      const res = await secureFetch('/api/local-3d/inspect', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ filePath: target }),
       });
-      const json = await res.json();
-      if (!res.ok) throw new Error(json.error || 'Inspection failed');
+      const json = await safeParseJson<InspectedArchive & { error?: string }>(res);
+      if (!res.ok || !json) throw new Error(json?.error || 'Inspection failed');
       setArchiveInfo(json);
       setSelectedModelEntry(json.models?.[0]?.path || '');
     } catch (err) {
@@ -161,28 +241,48 @@ export function AdminLocal3DProcessor() {
     setImportingAssets(true);
     setError(null);
     try {
-      const res = await fetch('/api/local-3d/import-assets', {
+      const res = await secureFetch('/api/local-3d/import-assets', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ filePath: archiveInfo.filePath, projectId: targetProjectId }),
       });
-      const json = await res.json();
-      if (!res.ok) throw new Error(json.error || 'Asset import failed');
+      const json = await safeParseJson<{
+        error?: string;
+        projectId?: string;
+        version?: string;
+        imported?: { images: string[]; thumbnails: string[]; videos: string[]; blueprints: string[] };
+      }>(res);
+      if (!res.ok || !json?.imported) throw new Error(json?.error || 'Asset import failed');
       setImportedAssetsResult(json.imported);
-      if (json.imported.images.length > 0) {
-        updateProject(targetProjectId, (prev: any) => ({
-          ...prev,
-          heroImage: json.imported.images[0] || prev.heroImage,
-          secondaryImage: json.imported.images[1] || prev.secondaryImage,
-          interiorImage: json.imported.images[2] || prev.interiorImage,
-          gallery: [
-            ...(Array.isArray(prev.gallery) ? prev.gallery : []),
-            ...json.imported.images.slice(0, 60),
-          ],
-        }));
+      const imported = json.imported;
+      if (imported.images.length > 0 || imported.blueprints.length > 0) {
+        updateProject(targetProjectId, (prev) => {
+          const newGalleryEntries = imported.images.slice(0, 60).map((src, idx) => ({
+            src,
+            alt: `${prev.title} imported visual ${idx + 1}`,
+            caption: `Imported package image ${idx + 1}`,
+          }));
+          const newBlueprintEntries: BlueprintDocument[] = imported.blueprints.slice(0, 40).map((url, idx) => ({
+            id: `${prev.id}-IMP-BP-${Date.now().toString(36)}-${idx}`,
+            title: decodeURIComponent(url.split('/').pop() || `Imported Sheet ${idx + 1}`).replace(/\.pdf$/i, ''),
+            category: 'Floor Plans',
+            format: 'PDF',
+            url,
+            sheetCode: `IMP-${String(idx + 1).padStart(2, '0')}`,
+            scale: 'NTS',
+            revision: json.version || 'Rev A',
+            downloadAllowed: true,
+          }));
+          return {
+            ...prev,
+            heroImage: imported.images[0] || prev.heroImage,
+            galleryImages: [...prev.galleryImages, ...newGalleryEntries],
+            blueprints: [...prev.blueprints, ...newBlueprintEntries],
+          };
+        });
       }
       setPublishedBanner(
-        `Imported ${json.imported.images.length} images, ${json.imported.videos.length} videos, ${json.imported.blueprints.length} blueprints to ${json.projectId} (${json.version})`
+        `Imported ${imported.images.length} images, ${imported.videos.length} videos, ${imported.blueprints.length} blueprints to ${json.projectId} (${json.version})`
       );
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Failed to import package assets');
@@ -196,7 +296,7 @@ export function AdminLocal3DProcessor() {
     setError(null);
     setPublishedBanner(null);
     try {
-      const res = await fetch('/api/local-3d/jobs', {
+      const res = await secureFetch('/api/local-3d/jobs', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
@@ -208,42 +308,73 @@ export function AdminLocal3DProcessor() {
           rMed: Math.max(0.1, (100 - polyReduction) / 100),
         }),
       });
-      const json = await res.json();
-      if (!res.ok) throw new Error(json.error || 'Failed to start job');
+      const json = await safeParseJson<JobStatus & { error?: string }>(res);
+      if (!res.ok || !json) throw new Error(json?.error || 'Failed to start job');
       setJob(json);
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Could not start optimization');
     }
   };
 
-  // Poll active job status
+  // Poll active job status (only restart interval when job id or status changes)
+  const activeJobId = job?.id;
+  const activeJobStatus = job?.status;
   useEffect(() => {
-    if (!job || job.status === 'ready' || job.status === 'failed' || job.status === 'cancelled') {
+    if (activeJobStatus === 'ready') {
+      void loadPendingJobs();
+    }
+    if (
+      !activeJobId ||
+      activeJobStatus === 'ready' ||
+      activeJobStatus === 'failed' ||
+      activeJobStatus === 'cancelled'
+    ) {
       return;
     }
+    let consecutiveFailures = 0;
     const id = setInterval(async () => {
       try {
-        const res = await fetch(`/api/local-3d/jobs/${job.id}`);
-        if (res.ok) {
-          const next = (await res.json()) as JobStatus;
-          setJob(next);
+        const res = await secureFetch(`/api/local-3d/jobs/${encodeURIComponent(activeJobId)}`);
+        if (!res.ok) {
+          consecutiveFailures += 1;
+          if (res.status === 401 || res.status === 404 || consecutiveFailures >= 5) {
+            clearInterval(id);
+            const errJson = await safeParseJson<{ error?: string }>(res);
+            setError(errJson?.error || `Lost connection to optimization job (${res.status}).`);
+          }
+          return;
         }
+        consecutiveFailures = 0;
+        const next = (await safeParseJson<JobStatus>(res));
+        if (next) setJob(next);
       } catch {
-        // ignore transient poll error
+        consecutiveFailures += 1;
+        if (consecutiveFailures >= 5) {
+          clearInterval(id);
+          setError('Cannot reach local 3D processing server.');
+        }
       }
     }, 600);
     return () => clearInterval(id);
-  }, [job]);
+  }, [activeJobId, activeJobStatus, loadPendingJobs]);
 
   // Local 3D Preview Renderer when job is ready
   useEffect(() => {
     const container = previewRef.current;
-    if (!container || !job || job.status !== 'ready') return;
+    if (!container || !activeJobId || activeJobStatus !== 'ready') return;
 
-    const renderer = new THREE.WebGLRenderer({ antialias: true });
+    let renderer: THREE.WebGLRenderer;
+    try {
+      renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
+    } catch {
+      setPreviewError('WebGL is unavailable in this browser/device.');
+      return;
+    }
+    setPreviewError(null);
+
     const w = container.clientWidth || 640;
-    const h = container.clientHeight || 360;
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 1.75));
+    const h = container.clientHeight || 340;
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.75));
     renderer.setSize(w, h);
     container.innerHTML = '';
     container.appendChild(renderer.domElement);
@@ -260,20 +391,52 @@ export function AdminLocal3DProcessor() {
     const dir = new THREE.DirectionalLight(0xfff5e4, 2.0);
     dir.position.set(8, 12, 8);
     scene.add(dir);
-    scene.add(new THREE.GridHelper(16, 16, 0xa78bfa, 0x2e2e2b));
+    const grid = new THREE.GridHelper(16, 16, 0xa78bfa, 0x2e2e2b);
+    scene.add(grid);
 
+    const onResize = () => {
+      if (!container) return;
+      const nw = container.clientWidth;
+      const nh = container.clientHeight;
+      if (nw <= 0 || nh <= 0) return;
+      camera.aspect = nw / nh;
+      camera.updateProjectionMatrix();
+      renderer.setSize(nw, nh);
+    };
+    const resizeObs = typeof ResizeObserver !== 'undefined' ? new ResizeObserver(onResize) : null;
+    resizeObs?.observe(container);
+
+    let cancelled = false;
     const loader = new GLTFLoader();
-    loader.load(`/api/local-3d/preview/${job.id}/${previewLod}.glb`, (gltf) => {
-      const root = gltf.scene;
-      const box = new THREE.Box3().setFromObject(root);
-      const size = box.getSize(new THREE.Vector3());
-      const scale = 4.5 / Math.max(size.x, size.y, size.z, 0.001);
-      root.scale.setScalar(scale);
-      const sBox = new THREE.Box3().setFromObject(root);
-      const center = sBox.getCenter(new THREE.Vector3());
-      root.position.set(-center.x, -sBox.min.y, -center.z);
-      scene.add(root);
-    });
+    loader.setWithCredentials(true);
+    loader.load(
+      `/api/local-3d/preview/${encodeURIComponent(activeJobId)}/${previewLod}.glb`,
+      (gltf) => {
+        if (cancelled) {
+          gltf.scene.traverse((child) => {
+            if (child instanceof THREE.Mesh) {
+              child.geometry?.dispose();
+              const mats = Array.isArray(child.material) ? child.material : [child.material];
+              mats.forEach((m) => m?.dispose());
+            }
+          });
+          return;
+        }
+        const root = gltf.scene;
+        const box = new THREE.Box3().setFromObject(root);
+        const size = box.getSize(new THREE.Vector3());
+        const scale = 4.5 / Math.max(size.x, size.y, size.z, 0.001);
+        root.scale.setScalar(scale);
+        const sBox = new THREE.Box3().setFromObject(root);
+        const center = sBox.getCenter(new THREE.Vector3());
+        root.position.set(-center.x, -sBox.min.y, -center.z);
+        scene.add(root);
+      },
+      undefined,
+      () => {
+        if (!cancelled) setPreviewError('Preview could not load the optimized GLB file.');
+      }
+    );
 
     let raf = 0;
     const tick = () => {
@@ -284,50 +447,130 @@ export function AdminLocal3DProcessor() {
     tick();
 
     return () => {
+      cancelled = true;
       cancelAnimationFrame(raf);
+      resizeObs?.disconnect();
       controls.dispose();
+      grid.geometry.dispose();
+      const gMat = grid.material;
+      if (Array.isArray(gMat)) gMat.forEach((m) => m.dispose());
+      else gMat.dispose();
+      scene.traverse((child) => {
+        if (child instanceof THREE.Mesh) {
+          child.geometry?.dispose();
+          const mats = Array.isArray(child.material) ? child.material : [child.material];
+          mats.forEach((m) => {
+            if (!m) return;
+            Object.values(m).forEach((val) => {
+              if (val && typeof val === 'object' && 'isTexture' in val) {
+                (val as THREE.Texture).dispose();
+              }
+            });
+            m.dispose();
+          });
+        }
+      });
       renderer.dispose();
     };
-  }, [job, previewLod]);
+  }, [activeJobId, activeJobStatus, previewLod]);
 
-  const handlePublishOptimized = async () => {
-    if (!job || job.status !== 'ready') return;
-    setPublishing(true);
+  const handleDeletePendingJob = async (jobId: string) => {
     setError(null);
     try {
-      const res = await fetch('/api/local-3d/publish', {
+      const res = await secureFetch(`/api/local-3d/jobs/${encodeURIComponent(jobId)}`, {
+        method: 'DELETE',
+      });
+      if (!res.ok) {
+        const j = await safeParseJson<{ error?: string }>(res);
+        throw new Error(j?.error || 'Could not remove job');
+      }
+      if (job?.id === jobId) setJob(null);
+      await loadPendingJobs();
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Failed to remove pending job');
+    }
+  };
+
+  const handleRunCleanup = async () => {
+    setCleaningUp(true);
+    setCleanupNotice(null);
+    setError(null);
+    try {
+      const res = await secureFetch('/api/admin/cleanup', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ jobId: job.id, projectId: targetProjectId }),
+        body: JSON.stringify({ dryRun: false }),
       });
-      const json = await res.json();
-      if (!res.ok) throw new Error(json.error || 'Publish failed');
+      const j = await safeParseJson<{ error?: string; freedBytes?: number; removedCount?: number }>(res);
+      if (!res.ok) throw new Error(j?.error || 'Cleanup failed');
+      const count = j?.removedCount || 0;
+      const freed = fmtBytes(j?.freedBytes || 0);
+      setCleanupNotice(
+        count > 0
+          ? `Cleaned ${count} duplicate/cache item(s) — freed ${freed}.`
+          : 'Clean — no duplicate files or stale caches found.'
+      );
+      await loadPendingJobs();
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Cleanup failed');
+    } finally {
+      setCleaningUp(false);
+    }
+  };
 
-      updateProject(targetProjectId, (prev) => ({
+  const handlePublishOptimized = async (overrideJob?: JobStatus) => {
+    const targetJob = overrideJob || job;
+    if (!targetJob || targetJob.status !== 'ready') return;
+    setPublishing(true);
+    setError(null);
+    const publishProjId = targetJob.projectId || targetProjectId;
+    try {
+      const res = await secureFetch('/api/local-3d/publish', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ jobId: targetJob.id, projectId: publishProjId }),
+      });
+      const json = await safeParseJson<{
+        error?: string;
+        version?: string;
+        urls?: Record<string, string>;
+      }>(res);
+      if (!res.ok || !json?.urls) throw new Error(json?.error || 'Publish failed');
+
+      updateProject(publishProjId, (prev) => ({
         ...prev,
         model3d: {
           ...prev.model3d,
           format: 'GLB',
-          standardUrl: json.urls.low || json.urls.medium || json.urls.high,
-          highQualityUrl: json.urls.high,
-          standardSize: fmtBytes(job.manifest?.lods?.low?.size || job.optimizedSize),
-          highQualitySize: fmtBytes(job.manifest?.lods?.high?.size || job.optimizedSize),
+          standardUrl: json.urls!.low || json.urls!.medium || json.urls!.high,
+          highQualityUrl: json.urls!.high,
+          standardSize: fmtBytes(targetJob.manifest?.lods?.low?.size || targetJob.optimizedSize),
+          highQualitySize: fmtBytes(targetJob.manifest?.lods?.high?.size || targetJob.optimizedSize),
           lods: {
-            high: json.urls.high,
-            medium: json.urls.medium,
-            low: json.urls.low,
-            mobile: json.urls.mobile,
-            manifestUrl: json.urls.manifest,
+            high: json.urls!.high,
+            medium: json.urls!.medium,
+            low: json.urls!.low,
+            mobile: json.urls!.mobile,
+            manifestUrl: json.urls!.manifest,
             version: json.version,
           },
         },
       }));
 
+      if (job?.id === targetJob.id) setJob(null);
+      await loadPendingJobs();
       setPublishedBanner(
-        `Published ${json.version} to ${targetProjectId}. Only optimized LODs uploaded (Original ZIP stayed local).`
+        `Published ${json.version} (${targetJob.manifest?.sourceModelName || targetJob.id}) to ${publishProjId}. Only optimized LODs uploaded (Original stayed local).`
       );
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Publishing failed (local output retained)');
+      const msg = err instanceof Error ? err.message : '';
+      if (/failed to fetch|networkerror|load failed/i.test(msg)) {
+        setError(
+          'Could not reach the local backend (port 4175 / Vite proxy on 5173). Make sure run.bat or npm run dev is running, then retry.'
+        );
+      } else {
+        setError(msg || 'Publishing failed (local output retained)');
+      }
     } finally {
       setPublishing(false);
     }
@@ -346,6 +589,110 @@ export function AdminLocal3DProcessor() {
           Original ZIP never leaves this computer
         </div>
       </div>
+
+      {backendStatus.checked && !backendStatus.online && (
+        <div role="alert" className="p-3.5 border border-amber-500/50 bg-amber-500/10 text-amber-900 font-mono-arch text-xs">
+          <strong>Local Processor Offline:</strong> {backendStatus.error}
+        </div>
+      )}
+
+      {backendStatus.checked && backendStatus.online && (
+        <div className="p-2.5 border border-[#242421]/15 bg-[#D9D5CD]/30 font-mono-arch text-[10px] uppercase flex flex-wrap items-center justify-between gap-2">
+          <span className="text-emerald-700 font-bold">
+            ● Local Backend Ready ({backendStatus.cpuCores || '?'} CPU cores)
+          </span>
+          <div className="flex flex-wrap items-center gap-3">
+            <span className="text-[#242421]/80">
+              Engine: {backendStatus.blenderAvailable ? 'Native .SKP + Blender + glTF-Transform (Full Multi-LOD)' : 'Native .SKP + glTF-Transform (Install Blender for .FBX/.OBJ decimation)'}
+            </span>
+            <button
+              type="button"
+              disabled={cleaningUp}
+              onClick={handleRunCleanup}
+              className="flex items-center gap-1 px-2.5 py-1 border border-[#242421]/30 bg-[#F4F2ED] hover:bg-[#242421] hover:text-[#F4F2ED] cursor-pointer disabled:opacity-50"
+            >
+              <Trash2 className="w-3 h-3" />
+              <span>{cleaningUp ? 'Cleaning...' : 'Clean Duplicates & Cache'}</span>
+            </button>
+          </div>
+        </div>
+      )}
+
+      {cleanupNotice && (
+        <div className="p-2.5 border border-emerald-700/30 bg-emerald-700/10 text-emerald-700 font-mono-arch text-[11px] flex items-center gap-2">
+          <Check className="w-3.5 h-3.5 shrink-0" />
+          <span>{cleanupNotice}</span>
+        </div>
+      )}
+
+      {pendingJobs.length > 0 && (
+        <div className="border border-[#A78BFA]/45 bg-[#A78BFA]/10 p-4 space-y-2.5">
+          <div className="flex items-center justify-between gap-2">
+            <span className="font-mono-arch text-[11px] uppercase tracking-[0.14em] font-bold text-[#242421]">
+              Pending Ready Jobs ({pendingJobs.length}) — Saved Across Refresh &amp; Restart
+            </span>
+            <button
+              type="button"
+              onClick={() => void loadPendingJobs()}
+              className="flex items-center gap-1 text-[10px] font-mono-arch uppercase text-[#242421]/70 hover:text-[#242421] cursor-pointer"
+            >
+              <RefreshCw className="w-3 h-3" />
+              <span>Refresh</span>
+            </button>
+          </div>
+          <div className="space-y-2">
+            {pendingJobs.map((pj) => {
+              const totalLodBytes = pj.manifest?.lods
+                ? Object.values(pj.manifest.lods).reduce((s, l) => s + (l.size || 0), 0)
+                : pj.optimizedSize;
+              return (
+                <div
+                  key={pj.id}
+                  className="flex flex-wrap items-center justify-between gap-3 bg-[#F4F2ED] border border-[#242421]/15 p-3 font-mono-arch text-xs"
+                >
+                  <div className="space-y-0.5">
+                    <div className="font-bold text-[#242421]">
+                      {pj.manifest?.sourceModelName || pj.id}{' '}
+                      <span className="text-[#77746E] font-normal">→ {pj.projectId}</span>
+                    </div>
+                    <div className="text-[10px] text-[#77746E]">
+                      {pj.status.toUpperCase()} · {pj.manifest?.preset || 'Optimized'} · High {fmtBytes(pj.manifest?.lods?.high?.size || pj.optimizedSize)} · Total 4 LODs {fmtBytes(totalLodBytes)}
+                    </div>
+                  </div>
+                  <div className="flex flex-wrap items-center gap-2">
+                    <button
+                      type="button"
+                      onClick={() => setJob(pj)}
+                      className="px-2.5 py-1.5 border border-[#242421]/30 text-[10px] uppercase cursor-pointer hover:bg-[#242421] hover:text-[#F4F2ED]"
+                    >
+                      Preview
+                    </button>
+                    {pj.status === 'ready' && (
+                      <button
+                        type="button"
+                        disabled={publishing}
+                        onClick={() => void handlePublishOptimized(pj)}
+                        className="flex items-center gap-1 px-3 py-1.5 bg-[#A78BFA] text-[#0D0A16] text-[10px] uppercase font-bold cursor-pointer hover:opacity-90 disabled:opacity-50"
+                      >
+                        <Rocket className="w-3 h-3" />
+                        <span>{publishing ? 'Publishing...' : 'Publish'}</span>
+                      </button>
+                    )}
+                    <button
+                      type="button"
+                      onClick={() => void handleDeletePendingJob(pj.id)}
+                      className="px-2 py-1.5 border border-red-500/40 text-red-700 text-[10px] uppercase cursor-pointer hover:bg-red-500/10"
+                      title="Delete pending job files"
+                    >
+                      <Trash2 className="w-3.5 h-3.5" />
+                    </button>
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+        </div>
+      )}
 
       {error && (
         <div className="p-3.5 border border-red-500/40 bg-red-500/10 text-red-700 font-mono-arch text-xs flex items-center gap-2">
@@ -389,7 +736,7 @@ export function AdminLocal3DProcessor() {
               type="text"
               value={filePath}
               onChange={(e) => setFilePath(e.target.value)}
-              placeholder="D:\Projects\Villa-5GB.zip or .glb/.fbx/.obj"
+              placeholder="D:\Projects\Villa-5GB.zip or .skp/.glb/.fbx/.obj"
               className="flex-1 min-w-[200px] border border-[#242421]/25 bg-transparent px-3 py-2 text-xs font-mono-arch"
             />
             <button
@@ -498,10 +845,10 @@ export function AdminLocal3DProcessor() {
                     </div>
                   );
                 }
-                if (['skp', 'rvt', 'rfa', 'rte', 'pln', 'pla', 'gsm', 'max', 'c4d', 'dwg', 'dxf', '3dm', 'ifc', 'nwd', 'nwc', 'nwf'].includes(selectedExt)) {
+                if (['rvt', 'rfa', 'rte', 'pln', 'pla', 'gsm', 'max', 'c4d', 'dwg', 'dxf', '3dm', 'ifc', 'nwd', 'nwc', 'nwf'].includes(selectedExt)) {
                   return (
                     <div className="p-3 border border-amber-700/40 bg-amber-50 text-amber-900 text-xs font-mono-arch">
-                      .{selectedExt.toUpperCase()} is a proprietary CAD/BIM format. Export it as .GLB, .GLTF, .FBX, or .OBJ before optimizing.
+                      .{selectedExt.toUpperCase()} is a proprietary CAD/BIM format. Export it as .GLB, .GLTF, .FBX, .OBJ, or .SKP before optimizing.
                     </div>
                   );
                 }
@@ -549,7 +896,7 @@ export function AdminLocal3DProcessor() {
                       onClick={handlePickNative}
                       className="px-4 py-2 bg-[#A78BFA] text-[#0D0A16] text-xs font-mono-arch uppercase font-bold cursor-pointer hover:opacity-90"
                     >
-                      2. Pick Separate 3D Model (.GLB/.FBX/.OBJ/.BLEND)
+                      2. Pick Separate 3D Model (.GLB/.SKP/.FBX/.OBJ/.BLEND)
                     </button>
                   </div>
                 )}
@@ -650,7 +997,10 @@ export function AdminLocal3DProcessor() {
               {(job.status === 'extracting' || job.status === 'optimizing') && (
                 <button
                   type="button"
-                  onClick={() => fetch(`/api/local-3d/jobs/${job.id}/cancel`, { method: 'POST' })}
+                  onClick={async () => {
+                    const res = await secureFetch(`/api/local-3d/jobs/${job.id}/cancel`, { method: 'POST' }).catch(() => null);
+                    if (!res || !res.ok) setError('Failed to cancel optimization job.');
+                  }}
                   className="flex items-center gap-1 px-3 py-1.5 border border-red-400/50 text-red-300 font-mono-arch text-[10px] uppercase cursor-pointer"
                 >
                   <XCircle className="w-3.5 h-3.5" />
@@ -750,7 +1100,7 @@ export function AdminLocal3DProcessor() {
                 <button
                   type="button"
                   disabled={publishing}
-                  onClick={handlePublishOptimized}
+                  onClick={() => void handlePublishOptimized()}
                   className="flex items-center gap-2 px-5 py-2.5 bg-[#A78BFA] text-[#0D0A16] font-mono-arch text-xs uppercase font-bold cursor-pointer hover:bg-[#F4F2ED]"
                 >
                   <Rocket className="w-4 h-4" />
@@ -758,7 +1108,13 @@ export function AdminLocal3DProcessor() {
                 </button>
               </div>
 
-              <div ref={previewRef} className="w-full h-[340px] border border-[#F4F2ED]/15" />
+              {previewError ? (
+                <div className="w-full h-[340px] border border-[#F4F2ED]/15 flex items-center justify-center p-6 text-center font-mono-arch text-xs text-amber-300">
+                  {previewError}
+                </div>
+              ) : (
+                <div ref={previewRef} className="w-full h-[340px] border border-[#F4F2ED]/15" />
+              )}
             </div>
           )}
         </div>

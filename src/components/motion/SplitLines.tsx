@@ -42,7 +42,7 @@ export function SplitLines({
   return (
     <Tag ref={containerRef as React.RefObject<never>} className={className}>
       {lines.map((line, i) => (
-        <span key={i} className={`block overflow-hidden ${lineClassName}`}>
+        <span key={i} className={`block overflow-hidden pb-[0.1em] -mb-[0.1em] ${lineClassName}`}>
           <span className="split-line-inner block">{line}</span>
         </span>
       ))}
