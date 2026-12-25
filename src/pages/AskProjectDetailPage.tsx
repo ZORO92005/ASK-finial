@@ -12,7 +12,7 @@ import { usePageTransition } from '../components/PageTransition';
 import { useDocumentMeta } from '../hooks/useDocumentMeta';
 import { useLenis } from '../hooks/useLenis';
 import { prefersReducedMotion } from '../lib/gsap';
-import { safeParseJson } from '../lib/security';
+import { fetchJsonWithStaticFallback } from '../lib/mediaStorage';
 import { useProjectStore } from '../data/projectStore';
 
 export function AskProjectDetailPage() {
@@ -30,19 +30,23 @@ export function AskProjectDetailPage() {
   useEffect(() => {
     if (!project?.id) return;
     let cancelled = false;
-    fetch('/api/virtual-tours', { credentials: 'same-origin' })
-      .then((res) => (res.ok ? safeParseJson<{ tours?: { slug: string; projectId?: string; status: string }[] }>(res) : null))
-      .then((json) => {
-        if (cancelled || !Array.isArray(json?.tours)) return;
-        const match = json.tours.find((t) => t.status === 'published' && t.projectId === project.id);
+    fetchJsonWithStaticFallback<{ tours?: { slug: string; projectId?: string; status: string }[] }>(
+      '/api/virtual-tours',
+      'virtual-tours.json'
+    )
+      .then(({ data }) => {
+        if (cancelled || !Array.isArray(data?.tours)) return;
+        const match = data.tours.find((t) => t.status === 'published' && t.projectId === project.id);
         setLinkedTourSlug(match ? match.slug : null);
       })
       .catch(() => {});
-    fetch('/api/walkthroughs', { credentials: 'same-origin' })
-      .then((res) => (res.ok ? safeParseJson<{ walkthroughs?: { slug: string; projectId?: string; status: string }[] }>(res) : null))
-      .then((json) => {
-        if (cancelled || !Array.isArray(json?.walkthroughs)) return;
-        const match = json.walkthroughs.find((w) => w.status === 'published' && w.projectId === project.id);
+    fetchJsonWithStaticFallback<{ walkthroughs?: { slug: string; projectId?: string; status: string }[] }>(
+      '/api/walkthroughs',
+      'walkthroughs.json'
+    )
+      .then(({ data }) => {
+        if (cancelled || !Array.isArray(data?.walkthroughs)) return;
+        const match = data.walkthroughs.find((w) => w.status === 'published' && w.projectId === project.id);
         setLinkedWtSlug(match ? match.slug : null);
       })
       .catch(() => {});

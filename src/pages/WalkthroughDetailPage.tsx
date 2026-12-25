@@ -3,7 +3,7 @@ import { useParams, useSearchParams } from 'react-router-dom';
 import { WalkthroughViewer } from '../components/walkthrough/WalkthroughViewer';
 import { usePageTransition } from '../components/PageTransition';
 import { useDocumentMeta } from '../hooks/useDocumentMeta';
-import { safeParseJson } from '../lib/security';
+import { fetchJsonWithStaticFallback } from '../lib/mediaStorage';
 import { WalkthroughProject } from '../types/walkthrough';
 
 export function WalkthroughDetailPage() {
@@ -25,15 +25,19 @@ export function WalkthroughDetailPage() {
     let cancelled = false;
     setLoading(true);
     setNotFound(false);
-    fetch(`/api/walkthroughs/${encodeURIComponent(slug)}${preview ? '?preview=1' : ''}`, {
-      credentials: 'same-origin',
-    })
-      .then(async (res) => {
-        if (!res.ok) throw new Error('Not found');
-        const json = await safeParseJson<{ walkthrough?: WalkthroughProject }>(res);
-        if (!json?.walkthrough) throw new Error('Missing walkthrough');
+    fetchJsonWithStaticFallback<{ walkthrough?: WalkthroughProject; walkthroughs?: WalkthroughProject[] }>(
+      `/api/walkthroughs/${encodeURIComponent(slug)}${preview ? '?preview=1' : ''}`,
+      'walkthroughs.json'
+    )
+      .then(({ data }) => {
+        const found =
+          data?.walkthrough ||
+          (Array.isArray(data?.walkthroughs)
+            ? data.walkthroughs.find((w) => w.status === 'published' && (w.slug === slug || w.id === slug))
+            : undefined);
+        if (!found) throw new Error('Missing walkthrough');
         if (!cancelled) {
-          setWt(json.walkthrough);
+          setWt(found);
           setLoading(false);
         }
       })

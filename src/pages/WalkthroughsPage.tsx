@@ -7,7 +7,8 @@ import { SplitLines } from '../components/motion/SplitLines';
 import { HairlineRule } from '../components/motion/HairlineRule';
 import { usePageTransition } from '../components/PageTransition';
 import { useDocumentMeta } from '../hooks/useDocumentMeta';
-import { safeParseJson, sanitizeUrl } from '../lib/security';
+import { sanitizeUrl } from '../lib/security';
+import { fetchJsonWithStaticFallback } from '../lib/mediaStorage';
 import { WalkthroughProject } from '../types/walkthrough';
 
 export function WalkthroughsPage() {
@@ -24,13 +25,11 @@ export function WalkthroughsPage() {
 
   useEffect(() => {
     let cancelled = false;
-    fetch('/api/walkthroughs', { credentials: 'same-origin' })
-      .then(async (res) => {
-        if (!res.ok) return [];
-        const json = await safeParseJson<{ walkthroughs?: WalkthroughProject[] }>(res);
-        return Array.isArray(json?.walkthroughs) ? json.walkthroughs.filter((w) => w.status === 'published') : [];
-      })
-      .then((list) => {
+    fetchJsonWithStaticFallback<{ walkthroughs?: WalkthroughProject[] }>('/api/walkthroughs', 'walkthroughs.json')
+      .then(({ data }) => {
+        const list = Array.isArray(data?.walkthroughs)
+          ? data.walkthroughs.filter((w) => w.status === 'published')
+          : [];
         if (!cancelled) {
           setItems(list);
           setLoading(false);

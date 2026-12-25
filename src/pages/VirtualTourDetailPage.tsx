@@ -3,7 +3,7 @@ import { useParams, useSearchParams } from 'react-router-dom';
 import { VirtualTourViewer } from '../components/virtual-tour/VirtualTourViewer';
 import { usePageTransition } from '../components/PageTransition';
 import { useDocumentMeta } from '../hooks/useDocumentMeta';
-import { safeParseJson } from '../lib/security';
+import { fetchJsonWithStaticFallback } from '../lib/mediaStorage';
 import { VirtualTour } from '../types/virtualTour';
 
 export function VirtualTourDetailPage() {
@@ -25,15 +25,19 @@ export function VirtualTourDetailPage() {
     let cancelled = false;
     setLoading(true);
     setNotFound(false);
-    fetch(`/api/virtual-tours/${encodeURIComponent(slug)}${preview ? '?preview=1' : ''}`, {
-      credentials: 'same-origin',
-    })
-      .then(async (res) => {
-        if (!res.ok) throw new Error('Not found');
-        const json = await safeParseJson<{ tour?: VirtualTour }>(res);
-        if (!json?.tour) throw new Error('Missing tour');
+    fetchJsonWithStaticFallback<{ tour?: VirtualTour; tours?: VirtualTour[] }>(
+      `/api/virtual-tours/${encodeURIComponent(slug)}${preview ? '?preview=1' : ''}`,
+      'virtual-tours.json'
+    )
+      .then(({ data }) => {
+        const found =
+          data?.tour ||
+          (Array.isArray(data?.tours)
+            ? data.tours.find((t) => t.status === 'published' && (t.slug === slug || t.id === slug))
+            : undefined);
+        if (!found) throw new Error('Missing tour');
         if (!cancelled) {
-          setTour(json.tour);
+          setTour(found);
           setLoading(false);
         }
       })

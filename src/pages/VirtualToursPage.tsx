@@ -6,7 +6,8 @@ import { SplitLines } from '../components/motion/SplitLines';
 import { HairlineRule } from '../components/motion/HairlineRule';
 import { usePageTransition } from '../components/PageTransition';
 import { useDocumentMeta } from '../hooks/useDocumentMeta';
-import { safeParseJson, sanitizeUrl } from '../lib/security';
+import { sanitizeUrl } from '../lib/security';
+import { fetchJsonWithStaticFallback } from '../lib/mediaStorage';
 import { VirtualTour } from '../types/virtualTour';
 
 export function VirtualToursPage() {
@@ -23,13 +24,9 @@ export function VirtualToursPage() {
 
   useEffect(() => {
     let cancelled = false;
-    fetch('/api/virtual-tours', { credentials: 'same-origin' })
-      .then(async (res) => {
-        if (!res.ok) return [];
-        const json = await safeParseJson<{ tours?: VirtualTour[] }>(res);
-        return Array.isArray(json?.tours) ? json.tours.filter((t) => t.status === 'published') : [];
-      })
-      .then((list) => {
+    fetchJsonWithStaticFallback<{ tours?: VirtualTour[] }>('/api/virtual-tours', 'virtual-tours.json')
+      .then(({ data }) => {
+        const list = Array.isArray(data?.tours) ? data.tours.filter((t) => t.status === 'published') : [];
         if (!cancelled) {
           setTours(list);
           setLoading(false);

@@ -21,7 +21,8 @@
     "build": "tsc -b && vite build",
     "preview": "vite preview",
     "test:security": "node --test tests/security/security.test.mjs tests/security/virtual_tours.test.mjs tests/security/walkthroughs.test.mjs && python -m unittest tests/security/test_zip_helper.py -v",
-    "sbom": "node scripts/generate-sbom.mjs"
+    "sbom": "node scripts/generate-sbom.mjs",
+    "export:static": "node scripts/export-static-snapshot.mjs"
   },
   "dependencies": {
     "@gltf-transform/core": "^4.5.1",

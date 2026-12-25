@@ -89,7 +89,7 @@ function rewritePublicAssetsPlugin(basePath: string): Plugin {
     transformIndexHtml(html) {
       let out = html
       if (basePath !== '/') {
-        out = out.replace(/(href|src)=["']\/assets\//g, `$1="${basePath}assets/`)
+        out = out.replace(/(href|src)=["']\/(assets|static-media|static-data)\//g, `$1="${basePath}$2/`)
       }
       // Inject production Content-Security-Policy meta tag (build-only so Vite React Fast Refresh works in dev)
       const cspMeta = `    <meta http-equiv="Content-Security-Policy" content="${PROD_CSP}" />\n`
@@ -99,9 +99,9 @@ function rewritePublicAssetsPlugin(basePath: string): Plugin {
       if (basePath === '/') return
       for (const chunk of Object.values(bundle)) {
         if (chunk.type === 'chunk') {
-          chunk.code = chunk.code.replace(/(["'`])\/assets\//g, `$1${basePath}assets/`)
+          chunk.code = chunk.code.replace(/(["'`])\/(assets|static-media|static-data)\//g, `$1${basePath}$2/`)
         } else if (chunk.type === 'asset' && typeof chunk.source === 'string') {
-          chunk.source = chunk.source.replace(/(["'`])\/assets\//g, `$1${basePath}assets/`)
+          chunk.source = chunk.source.replace(/(["'`])\/(assets|static-media|static-data)\//g, `$1${basePath}$2/`)
         }
       }
     },

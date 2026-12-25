@@ -271,8 +271,14 @@ export function HeroSection({ introComplete, onDiscoverClick }: HeroSectionProps
             <ResolvedVideo
               className="h-full w-full object-cover object-center"
               src={heroSec?.videoUrl || '/assets/video/hero-d5-medium.mp4'}
-              mobileSrc={heroSec?.mobileVideoUrl || '/assets/video/hero-d5-low.mp4'}
-              poster={heroSec?.posterUrl || '/assets/cinema/proto-hero-pool.webp'}
+              mobileSrc={
+                heroSec?.videoUrl &&
+                heroSec.videoUrl !== '/assets/video/hero-d5-medium.mp4' &&
+                heroSec.mobileVideoUrl === '/assets/video/hero-d5-low.mp4'
+                  ? undefined
+                  : heroSec?.mobileVideoUrl || (heroSec?.videoUrl ? undefined : '/assets/video/hero-d5-low.mp4')
+              }
+              poster={heroSec?.posterUrl || heroSec?.imageUrl || '/assets/cinema/proto-hero-pool.webp'}
             />
           )}
           <div

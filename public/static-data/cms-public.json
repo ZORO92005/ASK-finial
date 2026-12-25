@@ -1,0 +1,384 @@
+{
+  "published": {
+    "pages": {
+      "home": [
+        {
+          "id": "home-hero",
+          "type": "hero",
+          "label": "Hero Showcase (Video & Headline)",
+          "visible": true,
+          "locked": true,
+          "eyebrow": "Dhar, Madhya Pradesh · Projects in Bilaspur, Chhattisgarh",
+          "heading": "Architecture Designed Around Life.",
+          "subheading": "Residential & commercial architecture, 3D visualisation, and structural planning — established 2020.",
+          "mediaType": "video",
+          "videoUrl": "/static-media/originals/1798137540896-f87d0fa3-2e82-43a9-b5c0-58b215658983.mp4",
+          "mobileVideoUrl": "",
+          "posterUrl": "/static-media/originals/1798137651344-efb7e805-98bd-41f7-993b-d0fcf13cd8e1.png",
+          "imageUrl": "/static-media/originals/1798137651344-efb7e805-98bd-41f7-993b-d0fcf13cd8e1.png",
+          "scrimOpacity": 0.16,
+          "spacing": "normal",
+          "buttons": [
+            {
+              "label": "Explore Projects →",
+              "link": "/projects"
+            },
+            {
+              "label": "Contact",
+              "link": "/contact"
+            }
+          ]
+        },
+        {
+          "id": "home-studio-intro",
+          "type": "intro",
+          "label": "01 — Studio Introduction",
+          "visible": true,
+          "locked": true,
+          "eyebrow": "01 — Studio Introduction",
+          "heading": "ASK Architectural Studio was established in 2020 around functional design.",
+          "body": "Working across residential architecture, commercial design, architectural planning, structural planning, and 3D architectural visualisation, ASK Architectural Studio pairs clear floor plans with articulated 3D elevations.",
+          "mediaType": "image",
+          "imageUrl": "/assets/projects/gautham-residence.webp",
+          "background": "#F4F2ED",
+          "spacing": "normal",
+          "buttons": [
+            {
+              "label": "About the Studio →",
+              "link": "/studio"
+            }
+          ]
+        },
+        {
+          "id": "home-vision-scene",
+          "type": "vision",
+          "label": "Pinned Vision & Oculus Scene",
+          "visible": true,
+          "locked": true,
+          "eyebrow": "ASK ARCHITECTURAL STUDIO",
+          "heading": "Thoughtful Planning · Structural Clarity · 3D Visualisation",
+          "body": "Choreographed daylight, structural honesty, and spatial calm.",
+          "mediaType": "image",
+          "imageUrl": "/assets/cinema/proto-oculus.webp",
+          "videoUrl": "/assets/video/chapter-courtyard.mp4",
+          "background": "#242421",
+          "spacing": "normal"
+        },
+        {
+          "id": "home-blueprint-stages",
+          "type": "blueprint-stages",
+          "label": "Blueprint-to-Reality Stages",
+          "visible": true,
+          "locked": true,
+          "eyebrow": "Design / Delivery Approach",
+          "heading": "Blueprint-to-Reality Transformation",
+          "body": "Short narrative supported by process imagery, sketches, models or material details.",
+          "background": "#141413",
+          "spacing": "normal",
+          "extraImages": [
+            {
+              "label": "Architectural Sketch",
+              "caption": "Early spatial massing and circulation diagram.",
+              "url": "/assets/floorplans/indore-ground-floor.svg"
+            },
+            {
+              "label": "Technical Blueprint",
+              "caption": "Coordinated level geometry and structural grid.",
+              "url": "/assets/floorplans/indore-first-floor.svg"
+            },
+            {
+              "label": "Structural Envelope",
+              "caption": "Cantilevered slab and daylight aperture study.",
+              "url": "/assets/cinema/proto-canopy.webp"
+            },
+            {
+              "label": "Realistic Visualization",
+              "caption": "Calibrated daylight, atmosphere, and material surface.",
+              "url": "/assets/d5/d5-golden-aerial.webp"
+            }
+          ]
+        }
+      ],
+      "studio": [
+        {
+          "id": "studio-header",
+          "type": "page-header",
+          "label": "Studio Header & Hero Panorama",
+          "visible": true,
+          "locked": true,
+          "eyebrow": "Est. 2020 · Architecture and Design",
+          "heading": "ASK Architectural Studio",
+          "subheading": "An architecture and design practice established in 2020, associated with Dhar, Madhya Pradesh, and delivering residential and commercial projects across Bilaspur, Chhattisgarh.",
+          "mediaType": "image",
+          "imageUrl": "/assets/d5/d5-oval-courtyard.webp",
+          "spacing": "normal"
+        }
+      ],
+      "services": [
+        {
+          "id": "services-header",
+          "type": "page-header",
+          "label": "Services Overview Header",
+          "visible": true,
+          "locked": true,
+          "eyebrow": "Practice Capabilities",
+          "heading": "Architectural Services",
+          "subheading": "ASK Architectural Studio offers architectural design, residential and commercial planning, 3D architectural visualisation, structural planning, floor plans, and Vastu-oriented residential planning where applicable.",
+          "spacing": "normal"
+        }
+      ],
+      "projects": [
+        {
+          "id": "projects-header",
+          "type": "page-header",
+          "label": "Projects Archive Header",
+          "visible": true,
+          "locked": true,
+          "eyebrow": "Portfolio Archive",
+          "heading": "Selected Projects",
+          "subheading": "Residential, commercial, residential complex, and bungalow commissions. Representative architectural visuals are displayed where project-specific photographs are pending.",
+          "spacing": "normal"
+        }
+      ],
+      "locations": [
+        {
+          "id": "locations-header",
+          "type": "page-header",
+          "label": "Locations Directory Header",
+          "visible": true,
+          "locked": true,
+          "eyebrow": "Geographic Directory · Spatial Index",
+          "heading": "Project Locations",
+          "subheading": "Explore ASK Architectural Studio commissions plotted across Bilaspur and central India. Select any architectural marker to inspect site context, launch Google Maps directions, or jump directly to the project's 3D model and blueprint set.",
+          "spacing": "normal"
+        }
+      ],
+      "models": [
+        {
+          "id": "models-header",
+          "type": "page-header",
+          "label": "3D Models Gallery Header",
+          "visible": true,
+          "locked": true,
+          "eyebrow": "Interactive Spatial Gallery · GLB / GLTF",
+          "heading": "Project 3D Models",
+          "subheading": "Orbit, zoom, and pan through ASK Architectural Studio's 3D massing studies. Models are lazy-loaded individually on demand; high-resolution geometry is fetched only when requested.",
+          "spacing": "normal"
+        }
+      ],
+      "blueprints": [
+        {
+          "id": "blueprints-header",
+          "type": "page-header",
+          "label": "Blueprints Library Header",
+          "visible": true,
+          "locked": true,
+          "eyebrow": "Technical Drawing Archive · PDF / PNG / JPG",
+          "heading": "Architectural Blueprints",
+          "subheading": "Browse coordinated floor plans, elevations, sections, site plans, structural drawings, and MEP layouts organized by project. Pan, zoom, and inspect sheets with controlled studio distribution.",
+          "spacing": "normal"
+        }
+      ],
+      "contact": [
+        {
+          "id": "contact-header",
+          "type": "page-header",
+          "label": "Contact Page Header",
+          "visible": true,
+          "locked": true,
+          "eyebrow": "Project Enquiries",
+          "heading": "Contact ASK Architectural Studio",
+          "subheading": "Share your plot location, project category, and planning requirements to start a conversation.",
+          "spacing": "normal"
+        }
+      ]
+    },
+    "services": [
+      {
+        "id": "architectural-design",
+        "index": "01",
+        "title": "Architectural Design",
+        "description": "Comprehensive spatial design shaped around site orientation, climate response, and everyday human circulation.",
+        "capabilities": [
+          "Concept massing",
+          "Spatial zoning",
+          "Envelope articulation"
+        ],
+        "image": "/assets/cinema/hero-sunlit-ridge.webp"
+      },
+      {
+        "id": "residential-planning",
+        "index": "02",
+        "title": "Residential Planning",
+        "description": "Thoughtful planning for independent homes, bungalows, and multi-storey residential complexes, including Vastu-oriented residential planning where applicable.",
+        "capabilities": [
+          "Vastu-oriented layouts",
+          "Daylight & ventilation",
+          "Multi-family planning"
+        ],
+        "image": "/assets/projects/gautham-residence.webp"
+      },
+      {
+        "id": "commercial-design",
+        "index": "03",
+        "title": "Commercial Design",
+        "description": "Functional, durable commercial environments balancing operational efficiency, structural clarity, and clear street presence.",
+        "capabilities": [
+          "Commercial zoning",
+          "Facade systems",
+          "Structural coordination"
+        ],
+        "image": "/assets/cinema/hero-cantilever-pool.webp"
+      },
+      {
+        "id": "3d-visualisation",
+        "index": "04",
+        "title": "3D Visualisation",
+        "description": "Photorealistic 3D architectural visualisation and lighting studies allowing clients to review spatial proportions and materials prior to construction.",
+        "capabilities": [
+          "Exterior & interior renders",
+          "Day & twilight studies",
+          "Material previews"
+        ],
+        "image": "/assets/d5/d5-golden-aerial.webp"
+      },
+      {
+        "id": "structural-planning",
+        "index": "05",
+        "title": "Structural Planning & Design",
+        "description": "Coordinated structural planning and technical drawings integrated directly with architectural intent for safe, efficient execution.",
+        "capabilities": [
+          "Structural framing layouts",
+          "Working drawings",
+          "Column & slab grids"
+        ],
+        "image": "/assets/d5/d5-night-pool.webp"
+      },
+      {
+        "id": "floor-plans-elevations",
+        "index": "06",
+        "title": "Floor Plans & 3D Elevations",
+        "description": "Clear, build-ready floor plans paired with articulated 3D elevations that express proportion, shadow lines, and material honesty.",
+        "capabilities": [
+          "Detailed floor plans",
+          "3D facade elevations",
+          "Dimensioned layouts"
+        ],
+        "image": "/assets/d5/d5-curvilinear-soffit.webp"
+      }
+    ],
+    "philosophy": [
+      {
+        "index": "01",
+        "title": "Thoughtful Planning",
+        "text": "Draft editorial note: Every residence and commercial space begins with site orientation, circulation efficiency, and Vastu-oriented planning where requested."
+      },
+      {
+        "index": "02",
+        "title": "Structural Clarity",
+        "text": "Draft editorial note: Architectural intent and structural planning are developed together so columns, spans, and elevations remain coherent."
+      },
+      {
+        "index": "03",
+        "title": "Visualisation Before Build",
+        "text": "Draft editorial note: Detailed floor plans and 3D visualisations help clients understand proportion, daylight, and materiality before execution."
+      }
+    ],
+    "processStages": [
+      {
+        "stage": "01 Discovery & Brief",
+        "description": "Review plot dimensions, site context, family or commercial requirements, and Vastu preferences where applicable.",
+        "deliverable": "Initial brief & site assessment",
+        "media": "/assets/floorplans/indore-ground-floor.svg",
+        "isSvg": true
+      },
+      {
+        "stage": "02 Floor Plans & Concept",
+        "description": "Develop functional floor plans, circulation zoning, and early spatial massing options.",
+        "deliverable": "Concept floor plans",
+        "media": "/assets/floorplans/indore-first-floor.svg",
+        "isSvg": true
+      },
+      {
+        "stage": "03 3D Elevations & Visualisation",
+        "description": "Articulate facade proportions, overhangs, and material palettes through 3D architectural visualisation.",
+        "deliverable": "3D elevations & exterior renders",
+        "media": "/assets/d5/d5-golden-aerial.webp",
+        "isSvg": false
+      },
+      {
+        "stage": "04 Structural Planning",
+        "description": "Coordinate structural framing, column layouts, and slab details alongside architectural drawings.",
+        "deliverable": "Structural planning & drawings",
+        "media": "/assets/d5/d5-night-pool.webp",
+        "isSvg": false
+      },
+      {
+        "stage": "05 Working Documentation",
+        "description": "Prepare detailed architectural and structural drawing sets required for site execution.",
+        "deliverable": "Working drawings & schedules",
+        "media": "/assets/floorplans/atelier-penthouse-plan.svg",
+        "isSvg": true
+      },
+      {
+        "stage": "06 Review & Handover",
+        "description": "Finalise drawing deliverables and support client review prior to construction.",
+        "deliverable": "Complete project drawing package",
+        "media": "/assets/panoramas/courtyard-terrace.webp",
+        "isSvg": false
+      }
+    ],
+    "studioInfo": {
+      "name": "ASK Architectural Studio",
+      "shortName": "ASK",
+      "tagline": "Thoughtful Architecture. Timeless Spaces.",
+      "heroHeadline": "Architecture Designed Around Life.",
+      "established": "2020",
+      "industry": "Architecture and Design",
+      "locations": "Dhar, Madhya Pradesh · Projects in Bilaspur, Chhattisgarh",
+      "addressPlaceholder": "Dhar, Madhya Pradesh (Official office address to be confirmed)",
+      "emailPlaceholder": "enquiry@askarchitecturalstudio.example (Official email to be confirmed)",
+      "phonePlaceholder": "+91 00000 00000 (Official phone number to be confirmed)"
+    },
+    "animations": {
+      "scrollTriggered": true,
+      "fadeAnimations": true,
+      "imageReveals": true,
+      "textReveals": true,
+      "parallax": true,
+      "parallaxIntensity": 1,
+      "scrollScrub": true,
+      "videoAutoplay": true,
+      "videoMuted": true,
+      "videoLoop": true,
+      "durationMultiplier": 1,
+      "delayMs": 0,
+      "transitionSpeedMs": 600,
+      "sectionTransitions": true
+    },
+    "design": {
+      "logoText": "ASK",
+      "logoItalic": "Architectural Studio",
+      "logoImageUrl": "",
+      "displayFont": "Montserrat",
+      "bodyFont": "Montserrat",
+      "monoFont": "Montserrat",
+      "bgWarm": "#F4F2ED",
+      "bgStone": "#D9D5CD",
+      "inkCharcoal": "#242421",
+      "accentPurple": "#A78BFA",
+      "sectionSpacing": "normal",
+      "buttonRadius": "0px",
+      "showLoadingScreen": true,
+      "showFooter": true
+    },
+    "modelDefaults": {
+      "enableRotate": true,
+      "enableZoom": true,
+      "enablePan": true,
+      "defaultCameraPreset": "aerial",
+      "autoLoadHighQuality": false
+    }
+  },
+  "updatedAt": "2026-12-25T07:10:34.567Z"
+}

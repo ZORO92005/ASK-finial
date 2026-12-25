@@ -10,7 +10,7 @@ import { usePageTransition } from '../components/PageTransition';
 import { useDocumentMeta } from '../hooks/useDocumentMeta';
 import { useLenis } from '../hooks/useLenis';
 import { prefersReducedMotion } from '../lib/gsap';
-import { resolveMediaUrl } from '../lib/mediaStorage';
+import { resolveMediaUrl, withBasePath } from '../lib/mediaStorage';
 import { sanitizeUrl } from '../lib/security';
 import { useProjectStore } from '../data/projectStore';
 import { BLUEPRINT_CATEGORIES } from '../data/askStudioData';
@@ -318,7 +318,7 @@ export function SalesKitPage() {
                 >
                   <div className="aspect-[16/10] bg-[#F4F2ED] p-4 flex items-center justify-center border-b border-[#242421]/12 overflow-hidden">
                     <img
-                      src={fp.fileUrl}
+                      src={withBasePath(fp.fileUrl)}
                       alt={fp.title}
                       loading="lazy"
                       className="w-full h-full object-contain"

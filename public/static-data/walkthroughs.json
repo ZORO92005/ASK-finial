@@ -1,0 +1,306 @@
+{
+  "walkthroughs": [
+    {
+      "id": "wt-demo-courtyard",
+      "projectId": "ASK-04",
+      "slug": "ask-courtyard-walkthrough-demo",
+      "title": "ASK Courtyard Pavilion — Cinematic Walkthrough Demo",
+      "subtitle": "Demonstration Walkthrough Film · 360° · Interactive 3D",
+      "description": "A clearly labelled demonstration walkthrough showcase combining ASK Studio’s representative architectural film, chapter navigation, floor-plan explorer, 360° panoramic scenes, and optional real-time Three.js 3D navigation.",
+      "location": "Representative Studio Showcase",
+      "category": "Residential",
+      "designConcept": "Demonstrates how a published ASK Studio commission pairs a full-screen walkthrough film with room-by-room interactive scenes, lighting moods, and optional first-person 3D exploration.",
+      "coverImage": "/assets/d5/d5-oval-courtyard.webp",
+      "thumbnail": "/assets/d5/d5-golden-aerial.webp",
+      "status": "published",
+      "featured": true,
+      "isDemo": true,
+      "verifiedArea": "",
+      "verifiedFloors": "",
+      "seoTitle": "ASK Courtyard Pavilion — Cinematic 3D Walkthrough Demo",
+      "seoDescription": "Experience ASK Architectural Studio’s cinematic walkthrough film with chapters, floor plans, 360° panoramas, and optional real-time 3D movement.",
+      "mainVideo": {
+        "desktopUrl": "/assets/video/hero-d5-medium.mp4",
+        "mobileUrl": "/assets/video/hero-d5-low.mp4",
+        "posterUrl": "/assets/d5/d5-oval-courtyard.webp",
+        "captionsUrl": "",
+        "durationSec": 0,
+        "autoplay": false,
+        "muted": true,
+        "loop": false,
+        "defaultSpeed": 1
+      },
+      "chapters": [
+        {
+          "id": "ch-exterior",
+          "title": "Exterior & Arrival",
+          "description": "Opening aerial approach and main architectural massing study (demo clip).",
+          "classification": "exterior",
+          "timestampSec": 0,
+          "thumbnail": "/assets/d5/d5-golden-aerial.webp",
+          "linkedSceneId": "sc-exterior-vid"
+        },
+        {
+          "id": "ch-courtyard",
+          "title": "Courtyard & Landscape",
+          "description": "Open-to-sky courtyard volume and water edge sequence (demo clip).",
+          "classification": "exterior",
+          "timestampSec": 3,
+          "thumbnail": "/assets/d5/d5-oval-courtyard.webp",
+          "linkedSceneId": "sc-courtyard-pano"
+        },
+        {
+          "id": "ch-living",
+          "title": "Interior Living Volume",
+          "description": "Representative interior framing and daylight transition (demo clip).",
+          "classification": "interior",
+          "timestampSec": 6,
+          "thumbnail": "/assets/panoramas/living-room.webp",
+          "linkedSceneId": "sc-living-pano"
+        },
+        {
+          "id": "ch-twilight",
+          "title": "Twilight Atmosphere",
+          "description": "Evening architectural lighting mood study (demo clip).",
+          "classification": "exterior",
+          "timestampSec": 9,
+          "thumbnail": "/assets/d5/d5-twilight-skylight.webp",
+          "linkedSceneId": "sc-twilight-vid"
+        }
+      ],
+      "floors": [
+        {
+          "id": "fl-ground",
+          "name": "Ground Floor",
+          "order": 0,
+          "floorPlan": {
+            "url": "/assets/floorplans/indore-ground-floor.svg",
+            "width": 1000,
+            "height": 700,
+            "markers": [
+              {
+                "id": "wmk-ext",
+                "sceneId": "sc-exterior-vid",
+                "label": "Arrival & Exterior",
+                "x": 24,
+                "y": 78
+              },
+              {
+                "id": "wmk-court",
+                "sceneId": "sc-courtyard-pano",
+                "label": "Courtyard 360°",
+                "x": 49,
+                "y": 27
+              },
+              {
+                "id": "wmk-liv",
+                "sceneId": "sc-living-pano",
+                "label": "Living Room 360°",
+                "x": 52,
+                "y": 58
+              },
+              {
+                "id": "wmk-3d",
+                "sceneId": "sc-3d-walk",
+                "label": "Real-Time 3D",
+                "x": 74,
+                "y": 42
+              }
+            ]
+          }
+        },
+        {
+          "id": "fl-first",
+          "name": "First Floor",
+          "order": 1,
+          "floorPlan": {
+            "url": "/assets/floorplans/indore-first-floor.svg",
+            "width": 1000,
+            "height": 700,
+            "markers": [
+              {
+                "id": "wmk-master",
+                "sceneId": "sc-master-still",
+                "label": "Master Suite Render",
+                "x": 24,
+                "y": 36
+              }
+            ]
+          }
+        }
+      ],
+      "scenes": [
+        {
+          "id": "sc-exterior-vid",
+          "floorId": "fl-ground",
+          "title": "Exterior Arrival Film",
+          "classification": "exterior",
+          "type": "video",
+          "order": 0,
+          "description": "Short architectural arrival sequence showcasing volumetric proportion.",
+          "thumbnail": "/assets/d5/d5-golden-aerial.webp",
+          "videoUrl": "/assets/video/chapter-courtyard.mp4",
+          "posterUrl": "/assets/d5/d5-golden-aerial.webp",
+          "hotspots": [
+            {
+              "id": "whs-ext-1",
+              "type": "navigation",
+              "label": "Enter Courtyard 360°",
+              "icon": "door",
+              "x": 50,
+              "y": 50,
+              "timestampSec": 0,
+              "targetSceneId": "sc-courtyard-pano",
+              "description": "Switch from video segment to interactive 360° courtyard view."
+            }
+          ]
+        },
+        {
+          "id": "sc-courtyard-pano",
+          "floorId": "fl-ground",
+          "title": "Courtyard Terrace (360°)",
+          "classification": "exterior",
+          "type": "panorama",
+          "order": 1,
+          "description": "Interactive 360° equirectangular view of the representative courtyard.",
+          "thumbnail": "/assets/panoramas/courtyard-terrace.webp",
+          "panoramaUrl": "/assets/panoramas/courtyard-terrace.webp",
+          "panoramaWidth": 1536,
+          "panoramaHeight": 768,
+          "hotspots": [
+            {
+              "id": "whs-court-liv",
+              "type": "navigation",
+              "label": "Living Room 360°",
+              "icon": "door",
+              "x": 50,
+              "y": 50,
+              "yaw": 2.35,
+              "pitch": -0.06,
+              "targetSceneId": "sc-living-pano"
+            },
+            {
+              "id": "whs-court-info",
+              "type": "info",
+              "label": "Courtyard Concept",
+              "icon": "info",
+              "x": 50,
+              "y": 50,
+              "yaw": 0,
+              "pitch": 0.1,
+              "infoTitle": "Courtyard Study (Demo Note)",
+              "infoBody": "Replace this demo annotation in the Admin Walkthrough editor with verified project notes."
+            }
+          ]
+        },
+        {
+          "id": "sc-living-pano",
+          "floorId": "fl-ground",
+          "title": "Living Room (360°)",
+          "classification": "interior",
+          "type": "panorama",
+          "order": 2,
+          "description": "Representative interior 360° panorama with drag-to-look controls.",
+          "thumbnail": "/assets/panoramas/living-room.webp",
+          "panoramaUrl": "/assets/panoramas/living-room.webp",
+          "panoramaWidth": 1536,
+          "panoramaHeight": 768,
+          "hotspots": [
+            {
+              "id": "whs-liv-court",
+              "type": "navigation",
+              "label": "Courtyard Terrace",
+              "icon": "arrow",
+              "x": 50,
+              "y": 50,
+              "yaw": -0.75,
+              "pitch": -0.05,
+              "targetSceneId": "sc-courtyard-pano"
+            },
+            {
+              "id": "whs-liv-3d",
+              "type": "navigation",
+              "label": "Open Interactive 3D",
+              "icon": "stairs",
+              "x": 50,
+              "y": 50,
+              "yaw": 1.5,
+              "pitch": 0.05,
+              "targetSceneId": "sc-3d-walk"
+            }
+          ]
+        },
+        {
+          "id": "sc-master-still",
+          "floorId": "fl-first",
+          "title": "Master Suite Study",
+          "classification": "interior",
+          "type": "image",
+          "order": 3,
+          "description": "Still architectural interior visual with interactive info hotspot overlays.",
+          "thumbnail": "/assets/d5/d5-radial-living.webp",
+          "imageUrl": "/assets/d5/d5-radial-living.webp",
+          "hotspots": [
+            {
+              "id": "whs-img-info",
+              "type": "info",
+              "label": "Lighting Concept",
+              "icon": "light",
+              "x": 48,
+              "y": 34,
+              "infoTitle": "Daylight & Cove Study (Demo Note)",
+              "infoBody": "Overlay hotspot placed directly on a still render via the Admin Visual Hotspot Editor."
+            },
+            {
+              "id": "whs-img-nav",
+              "type": "navigation",
+              "label": "Twilight Film",
+              "icon": "arrow",
+              "x": 72,
+              "y": 62,
+              "targetSceneId": "sc-twilight-vid"
+            }
+          ]
+        },
+        {
+          "id": "sc-twilight-vid",
+          "floorId": "fl-ground",
+          "title": "Twilight Lighting Film",
+          "classification": "exterior",
+          "type": "video",
+          "order": 4,
+          "description": "Evening exterior lighting mood video segment.",
+          "thumbnail": "/assets/d5/d5-twilight-skylight.webp",
+          "videoUrl": "/assets/video/chapter-twilight.mp4",
+          "posterUrl": "/assets/d5/d5-twilight-skylight.webp",
+          "hotspots": []
+        },
+        {
+          "id": "sc-3d-walk",
+          "floorId": "fl-ground",
+          "title": "Interactive 3D Pavilion",
+          "classification": "exterior",
+          "type": "model3d",
+          "order": 5,
+          "description": "Real-time WebGL Three.js model with WASD / touch movement, lighting presets, and quality controls.",
+          "thumbnail": "/assets/d5/d5-curvilinear-soffit.webp",
+          "modelUrl": "/assets/models/indore-courtyard-pavilion.glb",
+          "hotspots": []
+        }
+      ],
+      "models": [
+        {
+          "id": "wm-pavilion",
+          "label": "Courtyard Pavilion (Demo GLB)",
+          "url": "/assets/models/indore-courtyard-pavilion.glb",
+          "size": 54192,
+          "format": "GLB",
+          "status": "ready"
+        }
+      ],
+      "createdAt": "2026-12-23T18:04:05.613Z",
+      "updatedAt": "2026-12-23T18:04:05.613Z",
+      "publishedAt": "2026-12-23T18:04:05.613Z"
+    }
+  ]
+}

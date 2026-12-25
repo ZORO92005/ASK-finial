@@ -14,7 +14,7 @@ import {
   ASK_SERVICES,
   ASK_STUDIO,
 } from './askStudioData';
-import { saveMediaFile, deleteMediaFile } from '../lib/mediaStorage';
+import { saveMediaFile, deleteMediaFile, fetchJsonWithStaticFallback } from '../lib/mediaStorage';
 import { secureFetch, safeParseJson } from '../lib/security';
 import { ensureGoogleFontsLoaded, getFontFamilyCss } from '../lib/fontCatalog';
 import { useTheme } from '../components/ThemeProvider';
@@ -497,14 +497,14 @@ export function CmsStoreProvider({ children }: { children: ReactNode }) {
 
   const refreshFromServer = useCallback(async (opts?: { includeAdmin?: boolean }) => {
     try {
-      const pubRes = await fetch('/api/cms/public', { credentials: 'same-origin' });
-      if (pubRes.ok) {
-        setServerConnected(true);
-        const pubJson = await safeParseJson<{ published?: CmsSnapshot; updatedAt?: string }>(pubRes);
-        if (pubJson?.published) {
-          setPublished(pubJson.published);
-          setLastUpdatedAt(pubJson.updatedAt || null);
-        }
+      const { data: pubJson, fromServer } = await fetchJsonWithStaticFallback<{
+        published?: CmsSnapshot;
+        updatedAt?: string;
+      }>('/api/cms/public', 'cms-public.json');
+      if (fromServer) setServerConnected(true);
+      if (pubJson?.published) {
+        setPublished(pubJson.published);
+        setLastUpdatedAt(pubJson.updatedAt || null);
       }
       const isAdminRoute =
         opts?.includeAdmin ||

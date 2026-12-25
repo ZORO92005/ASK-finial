@@ -1,0 +1,494 @@
+{
+  "tours": [
+    {
+      "id": "tour-my2napn8-4cad3a",
+      "projectId": "ASK-01",
+      "slug": "virtual-tour-my2napmw",
+      "title": "New Architectural 360° Tour",
+      "subtitle": "",
+      "description": "Project virtual tour draft. Add floors, 2:1 equirectangular panoramas, and room hotspots.",
+      "location": "Bilaspur, Chhattisgarh",
+      "category": "Residential",
+      "coverImage": "/static-media/tours/tour-my2napn8-4cad3a/cover-5227739dbbdbc061.png",
+      "thumbnail": "/static-media/tours/tour-my2napn8-4cad3a/thumbnail-5227739dbbdbc061.png",
+      "status": "published",
+      "featured": false,
+      "isDemo": false,
+      "startSceneId": "scene-my2nbxhr-mt0u",
+      "seoTitle": "",
+      "seoDescription": "",
+      "floors": [
+        {
+          "id": "floor-my2napmw-ty2v",
+          "name": "Ground Floor",
+          "order": 0,
+          "floorPlan": null
+        }
+      ],
+      "scenes": [
+        {
+          "id": "scene-my2nbxhr-mt0u",
+          "floorId": "floor-my2napmw-ty2v",
+          "title": "Hall",
+          "order": 0,
+          "projection": "equirectangular",
+          "panorama": {
+            "url": "/static-media/tours/tour-my2napn8-4cad3a/panorama-df695f67f37ce437.webp",
+            "thumbUrl": "/static-media/tours/tour-my2napn8-4cad3a/thumbnail-c9a35f790abe65b8.webp",
+            "width": 4096,
+            "height": 2048,
+            "size": 816996,
+            "processingStatus": "ready"
+          },
+          "thumbnail": "/static-media/tours/tour-my2napn8-4cad3a/thumbnail-c9a35f790abe65b8.webp",
+          "initialView": {
+            "yaw": 0,
+            "pitch": 0,
+            "fov": 1.25
+          },
+          "transition": "fade",
+          "hotspots": []
+        },
+        {
+          "id": "scene-my2nbz2m-ykjj",
+          "floorId": "floor-my2napmw-ty2v",
+          "title": "kitchen",
+          "order": 1,
+          "projection": "equirectangular",
+          "panorama": {
+            "url": "/static-media/tours/tour-my2napn8-4cad3a/panorama-c4f2d4a40a5a7088.webp",
+            "thumbUrl": "/static-media/tours/tour-my2napn8-4cad3a/thumbnail-f33e3c77ed17c6c9.webp",
+            "width": 4096,
+            "height": 2048,
+            "size": 877852,
+            "processingStatus": "ready"
+          },
+          "thumbnail": "/static-media/tours/tour-my2napn8-4cad3a/thumbnail-f33e3c77ed17c6c9.webp",
+          "initialView": {
+            "yaw": 0,
+            "pitch": 0,
+            "fov": 1.25
+          },
+          "transition": "fade",
+          "hotspots": []
+        },
+        {
+          "id": "scene-my2nfxw3-bwjx",
+          "floorId": "floor-my2napmw-ty2v",
+          "title": "bedroom1",
+          "order": 2,
+          "projection": "equirectangular",
+          "panorama": {
+            "url": "/static-media/tours/tour-my2napn8-4cad3a/panorama-401fcfa62317dda4.webp",
+            "thumbUrl": "/static-media/tours/tour-my2napn8-4cad3a/thumbnail-c793564bf20e76b6.webp",
+            "width": 4096,
+            "height": 2048,
+            "size": 1217760,
+            "processingStatus": "ready"
+          },
+          "thumbnail": "/static-media/tours/tour-my2napn8-4cad3a/thumbnail-c793564bf20e76b6.webp",
+          "initialView": {
+            "yaw": 0,
+            "pitch": 0,
+            "fov": 1.25
+          },
+          "transition": "fade",
+          "hotspots": []
+        },
+        {
+          "id": "scene-my2nfynd-4lgh",
+          "floorId": "floor-my2napmw-ty2v",
+          "title": "bedroom2",
+          "order": 3,
+          "projection": "equirectangular",
+          "panorama": {
+            "url": "/static-media/tours/tour-my2napn8-4cad3a/panorama-cc44b74060bfcace.webp",
+            "thumbUrl": "/static-media/tours/tour-my2napn8-4cad3a/thumbnail-c362a6c7260a9254.webp",
+            "width": 4096,
+            "height": 2048,
+            "size": 1172032,
+            "processingStatus": "ready"
+          },
+          "thumbnail": "/static-media/tours/tour-my2napn8-4cad3a/thumbnail-c362a6c7260a9254.webp",
+          "initialView": {
+            "yaw": 0,
+            "pitch": 0,
+            "fov": 1.25
+          },
+          "transition": "fade",
+          "hotspots": []
+        },
+        {
+          "id": "scene-my2nfz2u-2set",
+          "floorId": "floor-my2napmw-ty2v",
+          "title": "bathroom",
+          "order": 4,
+          "projection": "equirectangular",
+          "panorama": {
+            "url": "/static-media/tours/tour-my2napn8-4cad3a/panorama-4ea2cc3a88c24f05.webp",
+            "thumbUrl": "/static-media/tours/tour-my2napn8-4cad3a/thumbnail-0a26869371f12056.webp",
+            "width": 4096,
+            "height": 2048,
+            "size": 744148,
+            "processingStatus": "ready"
+          },
+          "thumbnail": "/static-media/tours/tour-my2napn8-4cad3a/thumbnail-0a26869371f12056.webp",
+          "initialView": {
+            "yaw": 0,
+            "pitch": 0,
+            "fov": 1.25
+          },
+          "transition": "fade",
+          "hotspots": []
+        }
+      ],
+      "createdAt": "2026-12-25T07:04:32.852Z",
+      "updatedAt": "2026-12-25T07:10:28.072Z",
+      "publishedAt": "2026-12-25T07:10:28.072Z"
+    },
+    {
+      "id": "tour-demo-courtyard",
+      "projectId": "ASK-04",
+      "slug": "ask-courtyard-residence-demo",
+      "title": "ASK Courtyard Residence — 360° Demo Tour",
+      "subtitle": "Demonstration Virtual Tour",
+      "description": "A clearly labelled demonstration virtual tour built from ASK Studio representative 2:1 equirectangular interiors and architectural floor-plan drawings. Replace with project-specific photography in the Admin Portal.",
+      "location": "Representative Studio Showcase",
+      "category": "Residential",
+      "coverImage": "/assets/panoramas/courtyard-terrace.webp",
+      "thumbnail": "/assets/panoramas/living-room.webp",
+      "status": "published",
+      "featured": true,
+      "isDemo": true,
+      "startSceneId": "scene-foyer",
+      "seoTitle": "ASK Courtyard Residence — Interactive 360° Virtual Tour Demo",
+      "seoDescription": "Explore ASK Architectural Studio’s interactive 360° panoramic virtual tour demonstration with room hotspots and multi-floor plan navigation.",
+      "floors": [
+        {
+          "id": "floor-ground",
+          "name": "Ground Floor",
+          "order": 0,
+          "floorPlan": {
+            "url": "/assets/floorplans/indore-ground-floor.svg",
+            "width": 1000,
+            "height": 700,
+            "markers": [
+              {
+                "id": "mk-foyer",
+                "sceneId": "scene-foyer",
+                "label": "Entrance Foyer",
+                "x": 26,
+                "y": 74
+              },
+              {
+                "id": "mk-living",
+                "sceneId": "scene-living",
+                "label": "Living Room",
+                "x": 52,
+                "y": 58
+              },
+              {
+                "id": "mk-dining",
+                "sceneId": "scene-dining",
+                "label": "Dining & Kitchen",
+                "x": 74,
+                "y": 40
+              },
+              {
+                "id": "mk-courtyard",
+                "sceneId": "scene-courtyard",
+                "label": "Courtyard Terrace",
+                "x": 48,
+                "y": 26
+              }
+            ]
+          }
+        },
+        {
+          "id": "floor-first",
+          "name": "First Floor",
+          "order": 1,
+          "floorPlan": {
+            "url": "/assets/floorplans/indore-first-floor.svg",
+            "width": 1000,
+            "height": 700,
+            "markers": [
+              {
+                "id": "mk-master",
+                "sceneId": "scene-master",
+                "label": "Master Suite",
+                "x": 24,
+                "y": 36
+              }
+            ]
+          }
+        }
+      ],
+      "scenes": [
+        {
+          "id": "scene-foyer",
+          "floorId": "floor-ground",
+          "title": "Entrance Foyer",
+          "order": 0,
+          "projection": "equirectangular",
+          "panorama": {
+            "url": "/assets/panoramas/entrance-foyer.webp",
+            "thumbUrl": "/assets/panoramas/entrance-foyer.webp",
+            "width": 1536,
+            "height": 768,
+            "size": 20404,
+            "processingStatus": "ready"
+          },
+          "thumbnail": "/assets/panoramas/entrance-foyer.webp",
+          "initialView": {
+            "yaw": 0,
+            "pitch": 0,
+            "fov": 1.25
+          },
+          "transition": "fade",
+          "hotspots": [
+            {
+              "id": "hs-foyer-living",
+              "type": "navigation",
+              "yaw": 0.25,
+              "pitch": -0.05,
+              "label": "Living Room",
+              "icon": "arrow",
+              "targetSceneId": "scene-living"
+            },
+            {
+              "id": "hs-foyer-info",
+              "type": "info",
+              "yaw": -0.9,
+              "pitch": 0.08,
+              "label": "Threshold Note",
+              "icon": "info",
+              "infoTitle": "Arrival Sequence (Demo Note)",
+              "infoBody": "Demonstration hotspot: explain entry materiality, threshold lighting, or acoustic transitions here once project photography is uploaded."
+            }
+          ]
+        },
+        {
+          "id": "scene-living",
+          "floorId": "floor-ground",
+          "title": "Living Room",
+          "order": 1,
+          "projection": "equirectangular",
+          "panorama": {
+            "url": "/assets/panoramas/living-room.webp",
+            "thumbUrl": "/assets/panoramas/living-room.webp",
+            "width": 1536,
+            "height": 768,
+            "size": 22562,
+            "processingStatus": "ready"
+          },
+          "thumbnail": "/assets/panoramas/living-room.webp",
+          "initialView": {
+            "yaw": 0.1,
+            "pitch": 0,
+            "fov": 1.25
+          },
+          "transition": "fade",
+          "hotspots": [
+            {
+              "id": "hs-living-foyer",
+              "type": "navigation",
+              "yaw": -2.8,
+              "pitch": -0.06,
+              "label": "Entrance Foyer",
+              "icon": "arrow",
+              "targetSceneId": "scene-foyer"
+            },
+            {
+              "id": "hs-living-dining",
+              "type": "navigation",
+              "yaw": 0.65,
+              "pitch": -0.05,
+              "label": "Dining & Kitchen",
+              "icon": "arrow",
+              "targetSceneId": "scene-dining"
+            },
+            {
+              "id": "hs-living-courtyard",
+              "type": "navigation",
+              "yaw": -0.75,
+              "pitch": -0.05,
+              "label": "Courtyard Terrace",
+              "icon": "door",
+              "targetSceneId": "scene-courtyard"
+            },
+            {
+              "id": "hs-living-master",
+              "type": "navigation",
+              "yaw": 1.85,
+              "pitch": 0.12,
+              "label": "First Floor — Master Suite",
+              "icon": "stairs",
+              "targetSceneId": "scene-master"
+            },
+            {
+              "id": "hs-living-info",
+              "type": "info",
+              "yaw": 0,
+              "pitch": 0.18,
+              "label": "Daylight & Volume",
+              "icon": "info",
+              "infoTitle": "Living Volume (Demo Note)",
+              "infoBody": "Demonstration annotation: add verified ceiling heights, glazing specs, finishes, and furniture details from the ASK Admin Portal."
+            }
+          ]
+        },
+        {
+          "id": "scene-dining",
+          "floorId": "floor-ground",
+          "title": "Dining & Kitchen",
+          "order": 2,
+          "projection": "equirectangular",
+          "panorama": {
+            "url": "/assets/panoramas/dining-kitchen.webp",
+            "thumbUrl": "/assets/panoramas/dining-kitchen.webp",
+            "width": 1536,
+            "height": 768,
+            "size": 20832,
+            "processingStatus": "ready"
+          },
+          "thumbnail": "/assets/panoramas/dining-kitchen.webp",
+          "initialView": {
+            "yaw": 0,
+            "pitch": 0,
+            "fov": 1.25
+          },
+          "transition": "fade",
+          "hotspots": [
+            {
+              "id": "hs-dining-living",
+              "type": "navigation",
+              "yaw": -2.5,
+              "pitch": -0.06,
+              "label": "Living Room",
+              "icon": "arrow",
+              "targetSceneId": "scene-living"
+            },
+            {
+              "id": "hs-dining-courtyard",
+              "type": "navigation",
+              "yaw": 1.05,
+              "pitch": -0.05,
+              "label": "Courtyard Terrace",
+              "icon": "door",
+              "targetSceneId": "scene-courtyard"
+            },
+            {
+              "id": "hs-dining-info",
+              "type": "info",
+              "yaw": 0.15,
+              "pitch": -0.05,
+              "label": "Material Sample",
+              "icon": "material",
+              "infoTitle": "Surface Palette (Demo Note)",
+              "infoBody": "Demonstration hotspot supporting text and optional reference images for stone, timber, millwork, and lighting fixtures."
+            }
+          ]
+        },
+        {
+          "id": "scene-courtyard",
+          "floorId": "floor-ground",
+          "title": "Courtyard Terrace",
+          "order": 3,
+          "projection": "equirectangular",
+          "panorama": {
+            "url": "/assets/panoramas/courtyard-terrace.webp",
+            "thumbUrl": "/assets/panoramas/courtyard-terrace.webp",
+            "width": 1536,
+            "height": 768,
+            "size": 27558,
+            "processingStatus": "ready"
+          },
+          "thumbnail": "/assets/panoramas/courtyard-terrace.webp",
+          "initialView": {
+            "yaw": 0.2,
+            "pitch": -0.04,
+            "fov": 1.28
+          },
+          "transition": "fade",
+          "hotspots": [
+            {
+              "id": "hs-courtyard-living",
+              "type": "navigation",
+              "yaw": 2.35,
+              "pitch": -0.06,
+              "label": "Living Room",
+              "icon": "door",
+              "targetSceneId": "scene-living"
+            },
+            {
+              "id": "hs-courtyard-dining",
+              "type": "navigation",
+              "yaw": -1.35,
+              "pitch": -0.06,
+              "label": "Dining & Kitchen",
+              "icon": "arrow",
+              "targetSceneId": "scene-dining"
+            },
+            {
+              "id": "hs-courtyard-info",
+              "type": "info",
+              "yaw": 0,
+              "pitch": 0.1,
+              "label": "Courtyard Microclimate",
+              "icon": "info",
+              "infoTitle": "Outdoor Connection (Demo Note)",
+              "infoBody": "Demonstration annotation: document cross-ventilation strategies, planting palettes, and shading geometry once confirmed for the project."
+            }
+          ]
+        },
+        {
+          "id": "scene-master",
+          "floorId": "floor-first",
+          "title": "Master Suite",
+          "order": 4,
+          "projection": "equirectangular",
+          "panorama": {
+            "url": "/assets/panoramas/master-suite.webp",
+            "thumbUrl": "/assets/panoramas/master-suite.webp",
+            "width": 1536,
+            "height": 768,
+            "size": 18630,
+            "processingStatus": "ready"
+          },
+          "thumbnail": "/assets/panoramas/master-suite.webp",
+          "initialView": {
+            "yaw": 0,
+            "pitch": 0,
+            "fov": 1.25
+          },
+          "transition": "fade",
+          "hotspots": [
+            {
+              "id": "hs-master-down",
+              "type": "navigation",
+              "yaw": 2.9,
+              "pitch": -0.1,
+              "label": "Ground Floor — Living Room",
+              "icon": "stairs",
+              "targetSceneId": "scene-living"
+            },
+            {
+              "id": "hs-master-info",
+              "type": "info",
+              "yaw": -0.4,
+              "pitch": 0.06,
+              "label": "Suite Details",
+              "icon": "info",
+              "infoTitle": "Private Suite (Demo Note)",
+              "infoBody": "Demonstration annotation: use info hotspots to highlight acoustic detailing, custom joinery, or verified room specifications."
+            }
+          ]
+        }
+      ],
+      "createdAt": "2026-12-23T16:42:00.440Z",
+      "updatedAt": "2026-12-23T16:42:00.440Z",
+      "publishedAt": "2026-12-23T16:42:00.440Z"
+    }
+  ]
+}

@@ -116,9 +116,21 @@ export function AdminPagesEditor() {
 
   const applyMediaUrl = (target: MediaTarget, url: string) => {
     if (target.kind === 'section-image') {
-      updateSection(target.sectionId, (s) => ({ ...s, mediaType: 'image', imageUrl: url }));
+      // Preserve active video mode when editing hero/video sections so changing a poster or photo never disables playback.
+      updateSection(target.sectionId, (s) => ({
+        ...s,
+        mediaType: s.mediaType === 'video' ? 'video' : 'image',
+        imageUrl: url,
+        ...(s.mediaType === 'video' ? { posterUrl: url } : {}),
+      }));
     } else if (target.kind === 'section-video') {
-      updateSection(target.sectionId, (s) => ({ ...s, mediaType: 'video', videoUrl: url }));
+      updateSection(target.sectionId, (s) => ({
+        ...s,
+        mediaType: 'video',
+        videoUrl: url,
+        // Clear old bundled demo mobile video so mobile visitors also see the newly uploaded video.
+        ...(s.mobileVideoUrl === '/assets/video/hero-d5-low.mp4' ? { mobileVideoUrl: '' } : {}),
+      }));
     } else if (target.kind === 'section-mobile-video') {
       updateSection(target.sectionId, (s) => ({ ...s, mobileVideoUrl: url }));
     } else if (target.kind === 'section-poster') {
@@ -429,34 +441,55 @@ export function AdminPagesEditor() {
               )}
             </div>
 
+            {/* Active media indicator for Hero / Video sections */}
+            {sec.mediaType && (
+              <div className="px-3 py-2 border border-[#242421]/15 bg-[#EAE6DD]/45 font-mono-arch text-[10px] uppercase tracking-[0.08em] text-[#242421]">
+                {sec.mediaType === 'video'
+                  ? 'Public site displays: VIDEO (with poster thumbnail shown while loading). Switch Active Media Mode to Image to show a static photo instead.'
+                  : 'Public site displays: STATIC IMAGE. Switch Active Media Mode to Video (or upload a video below) to play the hero video.'}
+              </div>
+            )}
+
             {/* Image & Video Replacement Controls */}
             {(sec.imageUrl !== undefined || sec.videoUrl !== undefined || sec.mediaType) && (
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4 pt-2 border-t border-[#242421]/10">
                 <div className="space-y-2">
                   <div className="font-mono-arch text-[10px] uppercase text-[#77746E]">
-                    Section Image / Poster
+                    {sec.mediaType === 'video' ? 'Video Poster Image (Keeps Video Active)' : 'Section Image'}
                   </div>
-                  {sec.imageUrl && (
+                  {(sec.mediaType === 'video' ? sec.posterUrl || sec.imageUrl : sec.imageUrl) && (
                     <div className="aspect-[16/9] overflow-hidden border border-[#242421]/15 bg-[#141413]">
-                      <ResolvedImage src={sec.imageUrl} alt={sec.label} className="w-full h-full object-cover" />
+                      <ResolvedImage
+                        src={sec.mediaType === 'video' ? sec.posterUrl || sec.imageUrl || '' : sec.imageUrl || ''}
+                        alt={sec.label}
+                        className="w-full h-full object-cover"
+                      />
                     </div>
                   )}
                   <div className="flex flex-wrap gap-2">
                     <label className="inline-flex items-center gap-1.5 px-3 py-1.5 border border-[#242421]/30 font-mono-arch text-[10px] uppercase cursor-pointer hover:border-[#A78BFA]">
                       <Upload className="w-3 h-3" />
-                      <span>Upload Image</span>
+                      <span>{sec.mediaType === 'video' ? 'Upload Poster' : 'Upload Image'}</span>
                       <input
                         type="file"
                         accept="image/*"
                         className="hidden"
                         onChange={(e) =>
-                          handleDirectUpload({ kind: 'section-image', sectionId: sec.id }, e.target.files?.[0])
+                          handleDirectUpload(
+                            { kind: sec.mediaType === 'video' ? 'section-poster' : 'section-image', sectionId: sec.id },
+                            e.target.files?.[0]
+                          )
                         }
                       />
                     </label>
                     <button
                       type="button"
-                      onClick={() => setPickerTarget({ kind: 'section-image', sectionId: sec.id })}
+                      onClick={() =>
+                        setPickerTarget({
+                          kind: sec.mediaType === 'video' ? 'section-poster' : 'section-image',
+                          sectionId: sec.id,
+                        })
+                      }
                       className="inline-flex items-center gap-1.5 px-3 py-1.5 border border-[#242421]/30 font-mono-arch text-[10px] uppercase cursor-pointer hover:border-[#A78BFA]"
                     >
                       <FolderOpen className="w-3 h-3" />
@@ -471,7 +504,13 @@ export function AdminPagesEditor() {
                   </div>
                   {sec.videoUrl && (
                     <div className="aspect-[16/9] overflow-hidden border border-[#242421]/15 bg-[#141413]">
-                      <ResolvedVideo src={sec.videoUrl} autoPlay={false} controls className="w-full h-full object-cover" />
+                      <ResolvedVideo
+                        src={sec.videoUrl}
+                        poster={sec.posterUrl || sec.imageUrl}
+                        autoPlay={false}
+                        controls
+                        className="w-full h-full object-cover"
+                      />
                     </div>
                   )}
                   <div className="flex flex-wrap gap-2">

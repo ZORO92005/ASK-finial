@@ -1,6 +1,7 @@
 import { createContext, ReactNode, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
 import { ASK_PROJECTS, AskProject } from './askStudioData';
-import { secureFetch, safeParseJson } from '../lib/security';
+import { secureFetch } from '../lib/security';
+import { fetchJsonWithStaticFallback } from '../lib/mediaStorage';
 
 const STORAGE_KEY = 'ask_studio_projects_v1';
 
@@ -55,14 +56,12 @@ export function ProjectStoreProvider({ children }: { children: ReactNode }) {
 
   useEffect(() => {
     let cancelled = false;
-    fetch('/api/projects', { credentials: 'same-origin' })
-      .then(async (res) => {
-        if (!res.ok) return;
-        serverAvailableRef.current = true;
-        const json = await safeParseJson<{ projects?: AskProject[] | null }>(res);
-        if (!cancelled && Array.isArray(json?.projects) && json.projects.length > 0) {
-          setProjects(json.projects);
-          setServerSynced(true);
+    fetchJsonWithStaticFallback<{ projects?: AskProject[] | null }>('/api/projects', 'projects.json')
+      .then(({ data, fromServer }) => {
+        serverAvailableRef.current = fromServer;
+        if (!cancelled && Array.isArray(data?.projects) && data.projects.length > 0) {
+          setProjects(data.projects);
+          if (fromServer) setServerSynced(true);
         }
       })
       .catch(() => {
