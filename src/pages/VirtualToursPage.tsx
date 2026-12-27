@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
-import { ArrowRight, Compass } from 'lucide-react';
+import { ArrowRight } from 'lucide-react';
 import { Navbar } from '../components/Navbar';
 import { Footer } from '../components/Footer';
 import { SplitLines } from '../components/motion/SplitLines';
@@ -11,11 +11,7 @@ import { fetchJsonWithStaticFallback } from '../lib/mediaStorage';
 import { VirtualTour } from '../types/virtualTour';
 
 export function VirtualToursPage() {
-  useDocumentMeta(
-    '360° Virtual Tours — ASK Architectural Studio',
-    'Explore interactive 360° panoramic architectural virtual tours by ASK Architectural Studio.',
-    '/virtual-tour'
-  );
+  useDocumentMeta('Virtual Tours — ASK Studios', '360° virtual tours.', '/virtual-tour');
 
   const { transitionTo } = usePageTransition();
   const [tours, setTours] = useState<VirtualTour[]>([]);
@@ -51,23 +47,16 @@ export function VirtualToursPage() {
   );
 
   return (
-    <div className="min-h-screen bg-[#F4F2ED] text-[#242421]">
+    <div className="min-h-screen bg-[var(--bg-page)] text-[var(--ink-primary)]">
       <Navbar alwaysVisible />
-      <main className="border-x-[12px] md:border-x-[18px] border-[#242421] pt-28 md:pt-36 pb-24">
-        <section className="px-6 md:px-14 max-w-7xl mx-auto space-y-6">
-          <div className="font-mono-arch text-xs uppercase tracking-[0.2em] text-[#A78BFA] flex items-center gap-2">
-            <Compass className="w-4 h-4" />
-            <span>Interactive 360° Spatial Walkthroughs</span>
-          </div>
+      <main className="pt-28 md:pt-32 pb-24">
+        <section className="px-5 sm:px-8 md:px-14 max-w-7xl mx-auto space-y-6">
           <SplitLines
             lines={['Virtual Tours']}
             as="h1"
             triggerOnScroll={false}
-            className="font-display text-5xl sm:text-7xl leading-[0.94]"
+            className="ask-heading text-5xl sm:text-7xl leading-[0.94]"
           />
-          <p className="max-w-2xl text-sm md:text-base text-[#77746E] leading-relaxed">
-            Step inside ASK Studio interiors and exteriors in full 360° spherical panorama — navigate room-to-room, switch floors, and inspect architectural notes on desktop or mobile.
-          </p>
           <HairlineRule />
 
           {categories.length > 1 && (
@@ -77,10 +66,10 @@ export function VirtualToursPage() {
                   key={cat}
                   type="button"
                   onClick={() => setCategory(cat)}
-                  className={`px-4 py-2 font-mono-arch text-[11px] uppercase tracking-[0.12em] border cursor-pointer transition-colors ${
+                  className={`px-4 py-2 rounded-[var(--radius-md)] font-mono-arch text-[11px] uppercase tracking-[0.12em] border cursor-pointer transition-colors ${
                     category === cat
-                      ? 'bg-[#242421] text-[#F4F2ED] border-[#A78BFA]'
-                      : 'border-[#242421]/25 hover:border-[#242421]'
+                      ? 'bg-[var(--ink-primary)] text-[var(--bg-page)] border-[var(--ink-primary)]'
+                      : 'border-[var(--border-subtle)] hover:border-[var(--ink-primary)]'
                   }`}
                 >
                   {cat}
@@ -90,15 +79,12 @@ export function VirtualToursPage() {
           )}
 
           {loading ? (
-            <div className="py-20 font-mono-arch text-xs uppercase tracking-[0.2em] text-[#77746E]">
-              Loading Virtual Tours...
+            <div className="py-20 font-mono-arch text-xs uppercase tracking-[0.2em] text-[var(--ink-muted)]">
+              Loading...
             </div>
           ) : filtered.length === 0 ? (
-            <div className="py-20 border border-[#242421]/15 p-10 text-center space-y-3">
-              <div className="font-display text-3xl">No Published Tours Yet</div>
-              <p className="text-sm text-[#77746E]">
-                Publish a virtual tour from the ASK Admin Portal to display it here.
-              </p>
+            <div className="py-20 border border-[var(--border-subtle)] rounded-[var(--radius-xl)] p-10 text-center">
+              <div className="ask-heading text-3xl">No Published Tours</div>
             </div>
           ) : (
             <div className="grid grid-cols-1 md:grid-cols-2 gap-8 pt-4">
@@ -107,14 +93,14 @@ export function VirtualToursPage() {
                 return (
                   <article
                     key={tour.id}
-                    className="group border border-[#242421]/20 bg-[#EAE6DD]/40 rounded-[var(--radius-xl)] hover:border-[#A78BFA] transition-colors overflow-hidden flex flex-col"
+                    className="group border border-[var(--border-subtle)] bg-[var(--bg-surface)] rounded-[var(--radius-xl)] hover:border-[var(--ink-primary)] transition-colors overflow-hidden flex flex-col"
                   >
                     <button
                       type="button"
                       onClick={() => transitionTo(`/virtual-tour/${tour.slug}`)}
                       className="text-left flex-1 flex flex-col cursor-pointer"
                     >
-                      <div className="relative aspect-[16/9] w-full overflow-hidden bg-[#141022]">
+                      <div className="relative aspect-[16/9] w-full overflow-hidden bg-black">
                         {cover && (
                           <img
                             src={cover}
@@ -123,31 +109,17 @@ export function VirtualToursPage() {
                             className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
                           />
                         )}
-                        <div className="absolute top-3 left-3 flex gap-2">
-                          <span className="px-2.5 py-1 bg-[#0D0A16]/85 text-[#F4F2FB] border border-[#A78BFA]/60 font-mono-arch text-[10px] uppercase tracking-[0.14em]">
-                            360° Tour
-                          </span>
-                          {tour.isDemo && (
-                            <span className="px-2.5 py-1 bg-[#A78BFA] text-[#0D0A16] font-mono-arch text-[10px] uppercase font-bold">
-                              Demo Tour
-                            </span>
-                          )}
-                        </div>
                       </div>
-                      <div className="p-6 flex-1 flex flex-col justify-between gap-4">
-                        <div className="space-y-2">
-                          <div className="font-mono-arch text-[10px] uppercase tracking-[0.16em] text-[#77746E]">
-                            {tour.category} · {tour.location} · {tour.scenes.length} Rooms
+                      <div className="p-6 flex items-center justify-between gap-4">
+                        <div className="space-y-1">
+                          <div className="font-mono-arch text-[10px] uppercase tracking-[0.16em] text-[var(--ink-muted)]">
+                            {tour.category} · {tour.scenes.length} Rooms
                           </div>
-                          <h2 className="font-display text-3xl leading-tight group-hover:text-[#A78BFA] transition-colors">
+                          <h2 className="ask-heading text-2xl sm:text-3xl leading-tight">
                             {tour.title}
                           </h2>
-                          <p className="text-sm text-[#77746E] line-clamp-2">{tour.description}</p>
                         </div>
-                        <div className="inline-flex items-center gap-2 font-mono-arch text-xs uppercase tracking-[0.14em] text-[#242421]">
-                          <span>Enter Walkthrough</span>
-                          <ArrowRight className="w-4 h-4 group-hover:translate-x-1 transition-transform" />
-                        </div>
+                        <ArrowRight className="w-5 h-5 group-hover:translate-x-1 transition-transform shrink-0" />
                       </div>
                     </button>
                   </article>

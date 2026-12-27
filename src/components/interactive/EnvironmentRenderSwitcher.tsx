@@ -1,25 +1,9 @@
 import { useState } from 'react';
-import { CornerTicks } from '../motion/CornerTicks';
 
 const LIGHTING_STATES = [
-  {
-    id: 'day',
-    label: 'Day',
-    src: '/assets/cinema/hero-sunlit-ridge.webp',
-    alt: 'Daylight architectural elevation',
-  },
-  {
-    id: 'sunset',
-    label: 'Sunset',
-    src: '/assets/cinema/hero-crimson-terrace.webp',
-    alt: 'Sunset architectural terrace',
-  },
-  {
-    id: 'night',
-    label: 'Night',
-    src: '/assets/d5/d5-night-pool.webp',
-    alt: 'Night architectural reflecting pool',
-  },
+  { id: 'day', label: 'Day', src: '/assets/cinema/hero-sunlit-ridge.webp', alt: 'Daylight elevation' },
+  { id: 'sunset', label: 'Sunset', src: '/assets/cinema/hero-crimson-terrace.webp', alt: 'Sunset terrace' },
+  { id: 'night', label: 'Night', src: '/assets/d5/d5-night-pool.webp', alt: 'Night reflecting pool' },
 ];
 
 export function EnvironmentRenderSwitcher() {
@@ -29,8 +13,8 @@ export function EnvironmentRenderSwitcher() {
   return (
     <div className="space-y-4">
       <div className="flex items-center justify-between gap-4">
-        <span className="font-mono-arch text-xs uppercase tracking-[0.16em] text-[#77746E]">
-          Environment Lighting Study
+        <span className="font-mono-arch text-[11px] uppercase tracking-[0.16em] text-[var(--ink-muted)]">
+          Lighting
         </span>
         <div className="flex gap-2">
           {LIGHTING_STATES.map((item, idx) => (
@@ -38,10 +22,10 @@ export function EnvironmentRenderSwitcher() {
               key={item.id}
               type="button"
               onClick={() => setActive(idx)}
-              className={`px-3.5 py-1.5 font-mono-arch text-[11px] uppercase tracking-[0.14em] border transition-colors cursor-pointer ${
+              className={`px-3.5 py-1.5 rounded-[var(--radius-md)] font-mono-arch text-[11px] uppercase tracking-[0.14em] border transition-colors cursor-pointer ${
                 idx === active
-                  ? 'bg-[#242421] text-[#F4F2ED] border-[#242421]'
-                  : 'border-[#242421]/20 text-[#242421] hover:border-[#242421]'
+                  ? 'bg-[var(--ink-primary)] text-[var(--bg-page)] border-[var(--ink-primary)]'
+                  : 'border-[var(--border-subtle)] text-[var(--ink-primary)] hover:border-[var(--ink-primary)]'
               }`}
             >
               {item.label}
@@ -50,8 +34,7 @@ export function EnvironmentRenderSwitcher() {
         </div>
       </div>
 
-      <div className="relative aspect-[16/9] w-full overflow-hidden border border-[#242421]/18 bg-[#242421]">
-        <CornerTicks tone="light" />
+      <div className="relative aspect-[16/9] w-full overflow-hidden rounded-[var(--radius-xl)] border border-[var(--border-subtle)] bg-black">
         <img
           src={current.src}
           alt={current.alt}

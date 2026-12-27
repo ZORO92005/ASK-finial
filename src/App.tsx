@@ -20,9 +20,6 @@ import './lib/gsapEffects';
 const LocationsPage = lazy(() =>
   import('./pages/LocationsPage').then((m) => ({ default: m.LocationsPage }))
 );
-const ModelsPage = lazy(() =>
-  import('./pages/ModelsPage').then((m) => ({ default: m.ModelsPage }))
-);
 const BlueprintsPage = lazy(() =>
   import('./pages/BlueprintsPage').then((m) => ({ default: m.BlueprintsPage }))
 );
@@ -65,8 +62,8 @@ const ShowcasePage = lazy(() =>
 
 function RouteFallback() {
   return (
-    <div className="min-h-screen bg-[#F4F2ED] text-[#242421] flex items-center justify-center font-mono-arch text-xs uppercase tracking-[0.2em]">
-      Loading Architectural View...
+    <div className="min-h-screen bg-[var(--bg-page)] text-[var(--ink-primary)] flex items-center justify-center font-mono-arch text-xs uppercase tracking-[0.2em]">
+      Loading...
     </div>
   );
 }
@@ -104,14 +101,14 @@ function PreviewModeBanner() {
   const { pathname } = useLocation();
   if (!previewMode || pathname.startsWith('/admin')) return null;
   return (
-    <div className="fixed bottom-4 right-4 z-[80] bg-[#A78BFA] text-[#0D0A16] px-4 py-2.5 shadow-2xl border border-[#0D0A16]/30 flex items-center gap-3 font-mono-arch text-[11px] uppercase tracking-[0.12em]">
-      <span>Draft Preview Active</span>
+    <div className="fixed bottom-4 right-4 z-[80] bg-[var(--ink-primary)] text-[var(--bg-page)] px-4 py-2.5 shadow-2xl border border-[var(--border-strong)] rounded-[var(--radius-md)] flex items-center gap-3 font-mono-arch text-[11px] uppercase tracking-[0.12em]">
+      <span>Draft Preview</span>
       <button
         type="button"
         onClick={() => setPreviewMode(false)}
-        className="px-2 py-1 bg-[#0D0A16] text-[#F4F2ED] cursor-pointer"
+        className="px-2 py-1 bg-[var(--bg-page)] text-[var(--ink-primary)] cursor-pointer rounded-[var(--radius-xs)]"
       >
-        Exit Preview
+        Exit
       </button>
     </div>
   );
@@ -156,7 +153,6 @@ export function App() {
                     <Route path="/projects/:slug" element={<AskProjectDetailPage />} />
                     <Route path="/work/:slug" element={<AskProjectDetailPage />} />
                     <Route path="/locations" element={<LocationsPage />} />
-                    <Route path="/models" element={<ModelsPage />} />
                     <Route path="/blueprints" element={<BlueprintsPage />} />
                     <Route path="/virtual-tour" element={<VirtualToursPage />} />
                     <Route path="/virtual-tour/:slug" element={<VirtualTourDetailPage />} />

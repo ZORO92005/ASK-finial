@@ -117,7 +117,7 @@ export function ImageMaskReveal({
           <div className="h-full w-full bg-[#D9D5CD]/40 animate-pulse" aria-label={alt} />
         )}
       </div>
-      <div className="pointer-events-none absolute inset-0 bg-gradient-to-tr from-[#A78BFA]/0 via-transparent to-[#A78BFA]/15 opacity-0 group-hover:opacity-100 transition-opacity duration-500" />
+      <div className="pointer-events-none absolute inset-0 bg-black/0 group-hover:bg-black/10 transition-colors duration-500" />
     </div>
   );
 }

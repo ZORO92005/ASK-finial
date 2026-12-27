@@ -661,13 +661,6 @@ export function AdminPage() {
                             </button>
                             <button
                               type="button"
-                              onClick={() => transitionTo(`/models?project=${selectedProject.id}`)}
-                              className="px-2.5 py-1.5 border border-[#242421]/20 font-mono-arch text-[10px] uppercase hover:border-[#A78BFA] cursor-pointer"
-                            >
-                              View 3D
-                            </button>
-                            <button
-                              type="button"
                               onClick={() => transitionTo(`/blueprints?project=${selectedProject.id}`)}
                               className="px-2.5 py-1.5 border border-[#242421]/20 font-mono-arch text-[10px] uppercase hover:border-[#A78BFA] cursor-pointer"
                             >

@@ -373,15 +373,15 @@ export const DEFAULT_CMS_SNAPSHOT: CmsSnapshot = {
   },
   design: {
     logoText: 'ASK',
-    logoItalic: 'Architectural Studio',
+    logoItalic: 'Studios',
     logoImageUrl: '',
-    displayFont: 'Instrument Serif',
+    displayFont: 'Neue Helvetica',
     bodyFont: 'Plus Jakarta Sans',
     monoFont: 'Space Mono',
-    bgWarm: '#F4F2ED',
-    bgStone: '#D9D5CD',
-    inkCharcoal: '#242421',
-    accentPurple: '#A78BFA',
+    bgWarm: '#FFFFFF',
+    bgStone: '#F5F5F5',
+    inkCharcoal: '#000000',
+    accentPurple: '#000000',
     sectionSpacing: 'normal',
     buttonRadius: '0px',
     showLoadingScreen: true,
@@ -589,28 +589,16 @@ export function CmsStoreProvider({ children }: { children: ReactNode }) {
 
   const activeSnapshot = previewMode ? draft : published;
 
-  // Apply global design CSS variables live (remove inline light-mode vars in dark mode so dark theme wins)
+  // Preserve pure B&W theme tokens & bold Neue Helvetica headings.
+  // Only apply body/mono typography preferences so existing body typography stays intact.
   useEffect(() => {
     const root = document.documentElement;
     const d = activeSnapshot.design;
-    if (isDark) {
-      root.style.removeProperty('--bg-warm');
-      root.style.removeProperty('--bg-stone');
-      root.style.removeProperty('--ink-charcoal');
-    } else {
-      root.style.setProperty('--bg-warm', d.bgWarm);
-      root.style.setProperty('--bg-stone', d.bgStone);
-      root.style.setProperty('--ink-charcoal', d.inkCharcoal);
-    }
-    root.style.setProperty('--accent-purple', d.accentPurple);
-    // Apply global text styles across every character on the entire site
-    const displayStack = getFontFamilyCss(d.displayFont, 'Instrument Serif');
     const bodyStack = getFontFamilyCss(d.bodyFont, 'Plus Jakarta Sans');
     const monoStack = getFontFamilyCss(d.monoFont, 'Space Mono');
-    root.style.setProperty('--font-display', displayStack);
     root.style.setProperty('--font-body', bodyStack);
     root.style.setProperty('--font-mono-arch', monoStack);
-    ensureGoogleFontsLoaded([d.displayFont, d.bodyFont, d.monoFont]);
+    ensureGoogleFontsLoaded([d.bodyFont, d.monoFont]);
   }, [activeSnapshot.design, isDark]);
 
   const flushDraftToServer = useCallback(async () => {

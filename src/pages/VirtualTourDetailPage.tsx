@@ -61,29 +61,24 @@ export function VirtualTourDetailPage() {
 
   if (loading) {
     return (
-      <div className="min-h-screen bg-[#07070B] text-[#F4F2FB] flex items-center justify-center font-mono-arch text-xs uppercase tracking-[0.2em]">
-        Loading 360° Experience...
+      <div className="min-h-screen bg-black text-white flex items-center justify-center font-mono-arch text-xs uppercase tracking-[0.2em]">
+        Loading...
       </div>
     );
   }
 
   if (notFound || !tour) {
     return (
-      <div className="min-h-screen bg-[#07070B] text-[#F4F2FB] flex items-center justify-center px-6">
-        <div className="max-w-md text-center space-y-5 border border-[#A78BFA]/30 bg-[#141022] p-10">
-          <div className="font-mono-arch text-xs uppercase tracking-[0.2em] text-[#A78BFA]">
-            404 — Virtual Tour Not Found
-          </div>
-          <h1 className="font-display text-4xl">Walkthrough Unavailable</h1>
-          <p className="text-sm text-[#A69EC2]">
-            This virtual tour may be unpublished, removed, or moved to a new address.
-          </p>
+      <div className="min-h-screen bg-black text-white flex items-center justify-center px-6">
+        <div className="max-w-md text-center space-y-5 border border-white/25 rounded-[var(--radius-xl)] bg-black p-10">
+          <div className="font-mono-arch text-xs uppercase tracking-[0.2em] text-white/65">404</div>
+          <h1 className="ask-heading text-4xl">Tour Not Found</h1>
           <button
             type="button"
             onClick={() => transitionTo('/virtual-tour')}
-            className="px-6 py-3 bg-[#A78BFA] text-[#0D0A16] font-mono-arch text-xs uppercase tracking-[0.16em] font-bold cursor-pointer"
+            className="px-6 py-3 bg-white text-black rounded-[var(--radius-md)] font-mono-arch text-xs uppercase tracking-[0.16em] font-bold cursor-pointer"
           >
-            Browse Virtual Tours
+            Virtual Tours
           </button>
         </div>
       </div>

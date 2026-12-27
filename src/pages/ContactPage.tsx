@@ -3,7 +3,6 @@ import { Navbar } from '../components/Navbar';
 import { Footer } from '../components/Footer';
 import { SectionSubNav } from '../components/SectionSubNav';
 import { SplitLines } from '../components/motion/SplitLines';
-import { SplitWords } from '../components/motion/SplitWords';
 import { HairlineRule } from '../components/motion/HairlineRule';
 import { useDocumentMeta } from '../hooks/useDocumentMeta';
 import { useLenis } from '../hooks/useLenis';
@@ -104,65 +103,42 @@ export function ContactPage() {
             ]}
           />
           <SplitLines
-            lines={['Project Enquiries']}
-            as="div"
-            triggerOnScroll={false}
-            className="font-mono-arch text-xs tracking-[0.2em] uppercase text-[#77746E] mb-3"
-          />
-          <SplitLines
-            lines={['Contact ASK Architectural Studio']}
+            lines={['Contact']}
             as="h1"
             triggerOnScroll={false}
-            className="font-display text-5xl sm:text-6xl md:text-7xl leading-[0.95] mb-6"
-          />
-          <SplitWords
-            text="Share your plot location, project category, and planning requirements to start a conversation."
-            triggerOnScroll={false}
-            className="max-w-2xl text-base text-[#77746E] leading-relaxed mb-12"
+            className="ask-heading text-5xl sm:text-6xl md:text-7xl leading-[0.94] mb-10"
           />
 
           <HairlineRule className="mb-14" />
 
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-16 mb-12">
-            <div className="lg:col-span-5 space-y-8">
+            <div className="lg:col-span-4 space-y-6">
               <div>
-                <div className="font-mono-arch text-[11px] uppercase tracking-[0.16em] text-[#77746E] mb-2">
-                  Studio Information
+                <h2 className="ask-heading text-2xl">{ASK_STUDIO.name}</h2>
+                <div className="font-mono-arch text-[11px] uppercase tracking-[0.14em] text-[var(--ink-muted)] mt-1">
+                  Est. {ASK_STUDIO.established}
                 </div>
-                <p className="font-display text-2xl">{ASK_STUDIO.name}</p>
-                <p className="text-sm text-[#77746E] mt-1">
-                  Established {ASK_STUDIO.established} · {ASK_STUDIO.industry}
-                </p>
               </div>
 
               <HairlineRule />
 
               <div className="space-y-4 text-sm">
                 <div>
-                  <div className="font-mono-arch text-[11px] uppercase text-[#77746E] mb-1">
-                    Email (Placeholder — To Be Confirmed)
-                  </div>
-                  <div className="text-[#242421]">{ASK_STUDIO.emailPlaceholder}</div>
+                  <div className="font-mono-arch text-[10px] uppercase text-[var(--ink-muted)] mb-1">Email</div>
+                  <div>{ASK_STUDIO.emailPlaceholder}</div>
                 </div>
                 <div>
-                  <div className="font-mono-arch text-[11px] uppercase text-[#77746E] mb-1">
-                    Phone (Placeholder — To Be Confirmed)
-                  </div>
-                  <div className="text-[#242421]">{ASK_STUDIO.phonePlaceholder}</div>
+                  <div className="font-mono-arch text-[10px] uppercase text-[var(--ink-muted)] mb-1">Phone</div>
+                  <div>{ASK_STUDIO.phonePlaceholder}</div>
                 </div>
                 <div>
-                  <div className="font-mono-arch text-[11px] uppercase text-[#77746E] mb-1">
-                    Office Location (To Be Verified)
-                  </div>
-                  <div className="text-[#242421]">{ASK_STUDIO.addressPlaceholder}</div>
-                  <div className="text-xs text-[#77746E] mt-1">
-                    Projects across Bilaspur, Chhattisgarh
-                  </div>
+                  <div className="font-mono-arch text-[10px] uppercase text-[var(--ink-muted)] mb-1">Studio</div>
+                  <div>{ASK_STUDIO.locations}</div>
                 </div>
               </div>
             </div>
 
-            <div className="lg:col-span-7">
+            <div className="lg:col-span-8">
               {submitResult ? (
                 <div className="bg-[#D9D5CD] border border-[#242421]/20 p-8 md:p-10">
                   <div className="font-mono-arch text-xs uppercase tracking-[0.16em] text-[#242421] mb-3">

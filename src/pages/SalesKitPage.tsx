@@ -18,27 +18,24 @@ import { BLUEPRINT_CATEGORIES } from '../data/askStudioData';
 const FLOOR_PLAN_SVGS = [
   {
     id: 'fp-ground',
-    title: 'Ground Floor Reference Plan (SVG)',
+    title: 'Ground Floor Plan',
     category: 'Floor Plan',
     fileUrl: '/assets/floorplans/indore-ground-floor.svg',
     format: 'SVG',
-    note: 'Vector floor plan used in studio presentation & virtual tour demos.',
   },
   {
     id: 'fp-first',
-    title: 'First Floor Reference Plan (SVG)',
+    title: 'First Floor Plan',
     category: 'Floor Plan',
     fileUrl: '/assets/floorplans/indore-first-floor.svg',
     format: 'SVG',
-    note: 'Upper-level vector floor plan for interactive spatial navigation.',
   },
   {
     id: 'fp-atelier',
-    title: 'Atelier Penthouse Reference Plan (SVG)',
+    title: 'Atelier Penthouse Plan',
     category: 'Floor Plan',
     fileUrl: '/assets/floorplans/atelier-penthouse-plan.svg',
     format: 'SVG',
-    note: 'Compact architectural suite layout reference drawing.',
   },
 ];
 
@@ -139,30 +136,19 @@ export function SalesKitPage() {
           />
 
           <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6 pb-8">
-            <div className="space-y-3">
-              <SplitLines
-                lines={['Presentations · Drawings · Specifications']}
-                as="div"
-                triggerOnScroll={false}
-                className="font-mono-arch text-xs tracking-[0.2em] uppercase text-[#A78BFA]"
-              />
-              <SplitLines
-                lines={['Sales Kit']}
-                as="h1"
-                triggerOnScroll={false}
-                className="font-display text-[clamp(2.6rem,6vw,4.75rem)] leading-[0.96]"
-              />
-              <p className="max-w-2xl text-sm md:text-base text-[#77746E] leading-relaxed">
-                Centralized access to existing ASK Studio downloadable PDF blueprints, vector floor plans, verified project specifications, and architectural presentation imagery.
-              </p>
-            </div>
+            <SplitLines
+              lines={['Sales Kit']}
+              as="h1"
+              triggerOnScroll={false}
+              className="ask-heading text-[clamp(2.6rem,6vw,4.75rem)] leading-[0.95]"
+            />
             <button
               type="button"
               onClick={() => transitionTo('/blueprints')}
-              className="self-start lg:self-auto inline-flex items-center gap-2 px-5 py-3 bg-[#242421] text-[#F4F2ED] rounded-[var(--radius-md)] font-mono-arch text-xs uppercase tracking-[0.14em] hover:bg-[#A78BFA] hover:text-[#0D0A16] transition-colors cursor-pointer"
+              className="self-start lg:self-auto inline-flex items-center gap-2 px-5 py-3 bg-[var(--ink-primary)] text-[var(--bg-page)] rounded-[var(--radius-md)] font-mono-arch text-xs uppercase tracking-[0.14em] hover:opacity-85 transition-opacity cursor-pointer"
             >
               <Eye className="w-4 h-4" />
-              <span>Open Full PDF Viewer</span>
+              <span>PDF Viewer</span>
             </button>
           </div>
 
@@ -330,8 +316,7 @@ export function SalesKitPage() {
                         <Layers className="w-3.5 h-3.5" />
                         <span>{fp.category} · {fp.format}</span>
                       </div>
-                      <h3 className="font-display text-2xl leading-tight">{fp.title}</h3>
-                      <p className="text-xs text-[#77746E]">{fp.note}</p>
+                      <h3 className="ask-heading text-2xl leading-tight">{fp.title}</h3>
                     </div>
                     <button
                       type="button"
@@ -368,9 +353,8 @@ export function SalesKitPage() {
                       <div className="font-mono-arch text-[10px] uppercase tracking-[0.14em] text-[#77746E]">
                         {project.index} · {project.category} · {project.status}
                       </div>
-                      <h3 className="font-display text-2xl leading-tight">{project.title}</h3>
-                      <p className="text-xs text-[#77746E] line-clamp-2">{project.summary}</p>
-                      <div className="font-mono-arch text-[10px] text-[#77746E] pt-1">
+                      <h3 className="ask-heading text-2xl leading-tight">{project.title}</h3>
+                      <div className="font-mono-arch text-[10px] text-[var(--ink-muted)] pt-1">
                         {project.blueprints.length} Blueprint{project.blueprints.length === 1 ? '' : 's'} · {project.galleryImages.length} Photo{project.galleryImages.length === 1 ? '' : 's'}
                       </div>
                     </div>

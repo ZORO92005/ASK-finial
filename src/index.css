@@ -2,55 +2,120 @@
 
 @layer base {
   :root {
-    --bg-warm: #F4F2ED;
-    --bg-stone: #D9D5CD;
-    --ink-muted: #77746E;
-    --ink-charcoal: #242421;
-    --accent-purple: #A78BFA;
-    --hairline: rgba(36, 36, 33, 0.16);
-    --hairline-light: rgba(244, 242, 237, 0.18);
-    --font-display: 'Instrument Serif', Georgia, serif;
+    color-scheme: light dark;
+    /* Theme A — Pure White / Pure Black (Light Mode default) */
+    --bg-page: #FFFFFF;
+    --bg-surface: #F6F6F6;
+    --bg-warm: #FFFFFF;
+    --bg-stone: #F5F5F5;
+    --ink-primary: #000000;
+    --ink-charcoal: #000000;
+    --ink-muted: #525252;
+    --accent-bw: #000000;
+    --accent-bw-fg: #FFFFFF;
+    --accent-purple: #000000;
+    --border-subtle: rgba(0, 0, 0, 0.14);
+    --border-strong: rgba(0, 0, 0, 0.30);
+    --hairline: rgba(0, 0, 0, 0.14);
+    --hairline-light: rgba(255, 255, 255, 0.22);
+
+    /* Typography: ONLY headings use Neue Helvetica; body & mono preserve existing typography */
+    --font-heading: 'Neue Helvetica', 'Helvetica Neue', Helvetica, Arial, sans-serif;
+    --font-display: var(--font-heading);
     --font-body: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
     --font-mono-arch: 'Space Mono', monospace;
-    /* Centralized Soft-Corner Architectural Radius Tokens (Light & Dark Themes) */
-    --radius-xs: 0.375rem;   /* 6px  — tags, badges, small chips */
-    --radius-sm: 0.5rem;     /* 8px  — inputs, selects, textareas */
-    --radius-md: 0.625rem;   /* 10px — buttons, nav buttons, dropdowns */
-    --radius-lg: 0.875rem;   /* 14px — cards, panels, asides */
-    --radius-xl: 1rem;       /* 16px — modals, dialogs, media frames */
-    --radius-2xl: 1.25rem;   /* 20px — large feature panels, hero frame */
+
+    /* Soft-Corner Architectural Radius Tokens */
+    --radius-xs: 0.375rem;   /* 6px  */
+    --radius-sm: 0.5rem;     /* 8px  */
+    --radius-md: 0.625rem;   /* 10px */
+    --radius-lg: 0.875rem;   /* 14px */
+    --radius-xl: 1rem;       /* 16px */
+    --radius-2xl: 1.25rem;   /* 20px */
+
+    --scrollbar-track: #F5F5F5;
+    --scrollbar-thumb: #666666;
+  }
+
+  :root:has(> head > meta[name="color-scheme"][content="light"]) {
+    color-scheme: light;
+  }
+
+  :root:has(> head > meta[name="color-scheme"][content="dark"]) {
+    color-scheme: dark;
   }
 
   html.dark {
     color-scheme: dark;
-    --bg-warm: #07070B;
-    --bg-stone: #110D1B;
-    --ink-muted: #A69EC2;
-    --ink-charcoal: #F4F2FB;
-    --accent-purple: #A78BFA;
-    --hairline: rgba(167, 139, 250, 0.22);
-    --hairline-light: rgba(167, 139, 250, 0.24);
+    /* Theme B — Pure Black / Pure White (Dark Mode) */
+    --bg-page: #000000;
+    --bg-surface: #0D0D0D;
+    --bg-warm: #000000;
+    --bg-stone: #0C0C0C;
+    --ink-primary: #FFFFFF;
+    --ink-charcoal: #FFFFFF;
+    --ink-muted: #B3B3B3;
+    --accent-bw: #FFFFFF;
+    --accent-bw-fg: #000000;
+    --accent-purple: #FFFFFF;
+    --border-subtle: rgba(255, 255, 255, 0.16);
+    --border-strong: rgba(255, 255, 255, 0.36);
+    --hairline: rgba(255, 255, 255, 0.16);
+    --hairline-light: rgba(255, 255, 255, 0.22);
+    --scrollbar-track: #0A0A0A;
+    --scrollbar-thumb: #8A8A8A;
   }
 
   html {
     font-family: var(--font-body);
-    background-color: var(--bg-warm);
-    color: var(--ink-charcoal);
+    background-color: var(--bg-page);
+    color: var(--ink-primary);
     overflow-x: clip;
     -webkit-text-size-adjust: 100%;
     text-size-adjust: 100%;
     text-rendering: optimizeLegibility;
     font-size: clamp(14px, 0.9vw + 10px, 17px);
+    scrollbar-color: var(--scrollbar-thumb) var(--scrollbar-track);
   }
 
   body {
     overflow-x: clip;
-    background-color: var(--bg-warm);
-    color: var(--ink-charcoal);
+    background-color: var(--bg-page);
+    color: var(--ink-primary);
     padding-left: env(safe-area-inset-left);
     padding-right: env(safe-area-inset-right);
-    -webkit-tap-highlight-color: rgba(167, 139, 250, 0.22);
-    transition: background-color 0.45s cubic-bezier(0.22, 1, 0.36, 1), color 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+    -webkit-tap-highlight-color: rgba(128, 128, 128, 0.2);
+    transition: background-color 0.35s cubic-bezier(0.22, 1, 0.36, 1), color 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  /* Strict Heading Typography: Bold Neue Helvetica ONLY on headings */
+  h1,
+  h2,
+  h3,
+  h4,
+  h5,
+  h6,
+  .ask-heading,
+  .font-display {
+    font-family: var(--font-heading) !important;
+    font-weight: 700;
+    letter-spacing: -0.025em;
+  }
+
+  @supports not (scrollbar-color: auto) {
+    html {
+      scrollbar-width: auto;
+    }
+    ::-webkit-scrollbar {
+      width: 10px;
+      height: 10px;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: var(--scrollbar-thumb);
+    }
+    ::-webkit-scrollbar-track {
+      background: var(--scrollbar-track);
+    }
   }
 
   @supports not (overflow-x: clip) {
@@ -60,60 +125,22 @@
     }
   }
 
-  /* Hex fallbacks for browsers without oklch() (Safari < 15.4, Chrome < 111, Firefox < 113, older WebViews) */
-  @supports not (color: oklch(0 0 0)) {
-    :root {
-      --color-red-200: #fecaca;
-      --color-red-300: #fca5a5;
-      --color-red-400: #f87171;
-      --color-red-500: #ef4444;
-      --color-red-600: #dc2626;
-      --color-red-700: #b91c1c;
-      --color-amber-50: #fffbeb;
-      --color-amber-200: #fde68a;
-      --color-amber-300: #fcd34d;
-      --color-amber-400: #fbbf24;
-      --color-amber-500: #f59e0b;
-      --color-amber-700: #b45309;
-      --color-amber-800: #92400e;
-      --color-amber-900: #78350f;
-      --color-amber-950: #451a03;
-      --color-emerald-300: #6ee7b7;
-      --color-emerald-700: #047857;
-    }
-  }
-
-  /* Ensure vh fallbacks on older Safari/Firefox/Chrome without dvh support */
+  /* Ensure vh fallbacks on older browsers without dvh support */
   @supports not (height: 100dvh) {
     .h-\[100dvh\] {
       height: 100vh !important;
     }
-    .h-\[52dvh\] {
-      height: 52vh !important;
+    .h-\[82dvh\] {
+      height: 82vh !important;
     }
-    .h-\[28dvh\] {
-      height: 28vh !important;
-    }
-    .h-\[clamp\(30dvh\,42dvh\,48dvh\)\] {
-      height: clamp(30vh, 42vh, 48vh) !important;
-    }
-    .w-\[min\(86vw\,70dvh\)\] {
-      width: min(86vw, 70vh) !important;
+    .h-\[78dvh\] {
+      height: 78vh !important;
     }
     .min-h-screen {
       min-height: 100vh !important;
     }
-    @media (min-width: 768px) {
-      .md\:h-\[34dvh\] {
-        height: 34vh !important;
-      }
-      .md\:h-\[58dvh\] {
-        height: 58vh !important;
-      }
-    }
   }
 
-  /* WebKit backdrop-filter fallback for Safari & older WebKit browsers */
   .backdrop-blur-sm {
     -webkit-backdrop-filter: blur(4px);
     backdrop-filter: blur(4px);
@@ -130,7 +157,6 @@
     font-family: inherit;
   }
 
-  /* Soft-corner interactive controls & containers (respects explicit rounded-full / rounded-none) */
   input:not([type='checkbox']):not([type='radio']):not([type='range']):not([class*='rounded-']),
   select:not([class*='rounded-']),
   textarea:not([class*='rounded-']) {
@@ -143,7 +169,6 @@
 
   dialog {
     border-radius: var(--radius-xl);
-    overflow: hidden;
   }
 
   div.border:not(.rounded-full):not(.rounded-none):not([class*='rounded-']),
@@ -156,123 +181,286 @@
   }
 
   :is(a, button, input, select, textarea, [tabindex]):focus-visible {
-    outline: 2px solid var(--accent-purple);
+    outline: 2px solid var(--ink-primary);
     outline-offset: 2px;
   }
 }
 
-/* Black & Purple Dark Mode Palette Overrides */
-html.dark .bg-\[\#F4F2ED\] {
-  background-color: #07070B !important;
+/* ============================================================================
+   UNIFIED HIGH-CONTRAST MONOCHROME THEME ENGINE (LIGHT #FFFFFF / DARK #000000)
+   Maps all legacy warm-stone, charcoal, and purple utilities cleanly to B&W
+   so every page, card, modal, banner, and interactive viewer stays coherent.
+   ============================================================================ */
+
+/* Light Mode — Pure White (#FFFFFF) & Pure Black (#000000) */
+.bg-\[\#F4F2ED\],
+.bg-\[\#F4F2ED\]\/95,
+.bg-\[\#F4F2ED\]\/90,
+.bg-\[\#F4F2ED\]\/60 {
+  background-color: var(--bg-page) !important;
 }
 
-html.dark .bg-\[\#F4F2ED\]\/95 {
-  background-color: rgba(7, 7, 11, 0.94) !important;
+.bg-\[\#D9D5CD\],
+.bg-\[\#EAE6DD\],
+.bg-\[\#EAE6DD\]\/35,
+.bg-\[\#EAE6DD\]\/40,
+.bg-\[\#EAE6DD\]\/45,
+.bg-\[\#EAE6DD\]\/55,
+.bg-\[\#D9D5CD\]\/35,
+.bg-\[\#D9D5CD\]\/40,
+.bg-\[\#D9D5CD\]\/55 {
+  background-color: var(--bg-surface) !important;
 }
 
-html.dark .bg-\[\#F4F2ED\]\/90 {
-  background-color: rgba(17, 13, 27, 0.92) !important;
+.text-\[\#242421\],
+.text-\[\#242421\]\/90,
+.text-\[\#242421\]\/85,
+.text-\[\#242421\]\/80,
+.text-\[\#0D0A16\] {
+  color: var(--ink-primary) !important;
 }
 
-html.dark .bg-\[\#D9D5CD\] {
-  background-color: #110D1B !important;
+.text-\[\#77746E\] {
+  color: var(--ink-muted) !important;
 }
 
-html.dark .bg-\[\#EAE6DD\] {
-  background-color: #110D1B !important;
+.bg-\[\#242421\],
+.bg-\[\#242421\]\/92,
+.bg-\[\#242421\]\/85,
+.bg-\[\#141413\],
+.bg-\[\#141413\]\/85,
+.bg-\[\#1B1B19\] {
+  background-color: var(--ink-primary) !important;
+  color: var(--bg-page) !important;
 }
 
-html.dark .bg-\[\#EAE6DD\]\/35,
-html.dark .bg-\[\#EAE6DD\]\/40,
-html.dark .bg-\[\#EAE6DD\]\/45,
-html.dark .bg-\[\#EAE6DD\]\/55 {
-  background-color: rgba(20, 16, 34, 0.86) !important;
+/* Remove harsh side borders used by old stone framing; keep crisp minimal layout */
+main.border-x-\[8px\],
+main.border-x-\[12px\],
+section.border-x-\[8px\],
+section.border-x-\[12px\],
+header.border-x-\[12px\] {
+  border-left-width: 0 !important;
+  border-right-width: 0 !important;
 }
 
-html.dark .bg-\[\#F4F2ED\]\/60 {
-  background-color: rgba(17, 13, 27, 0.82) !important;
+/* Ensure page-wrapper div shells follow pure page background */
+div.min-h-screen.bg-\[\#242421\] {
+  background-color: var(--bg-page) !important;
+  color: var(--ink-primary) !important;
 }
 
-html.dark .border-\[\#242421\]\/12,
-html.dark .border-\[\#242421\]\/18 {
-  border-color: rgba(167, 139, 250, 0.24) !important;
+/* Monochrome surfaces for legacy dark-violet UI elements (consent banner, viewers, floating pills) */
+.bg-\[\#0D0A16\],
+.bg-\[\#0D0A16\]\/92,
+.bg-\[\#0D0A16\]\/90,
+.bg-\[\#0D0A16\]\/88,
+.bg-\[\#0D0A16\]\/85,
+.bg-\[\#0D0A16\]\/82,
+.bg-\[\#090710\],
+.bg-\[\#090710\]\/92,
+.bg-\[\#07070B\],
+.bg-\[\#07070B\]\/95,
+.bg-\[\#141022\],
+.bg-\[\#110D1B\],
+.bg-\[\#12131A\] {
+  background-color: #000000 !important;
 }
 
-html.dark .bg-\[\#0E0E0D\]\/16 {
-  background-color: rgba(167, 139, 250, 0.22) !important;
+.text-\[\#F4F2FB\],
+.text-\[\#F4F2ED\],
+.text-\[\#F4F2ED\]\/90,
+.text-\[\#F4F2ED\]\/85,
+.text-\[\#F4F2ED\]\/80,
+.text-\[\#F4F2ED\]\/75,
+.text-\[\#F4F2ED\]\/70,
+.text-\[\#F4F2ED\]\/65,
+.text-\[\#F4F2ED\]\/60,
+.text-\[\#F4F2ED\]\/50,
+.text-\[\#F4F2ED\]\/40,
+.text-\[\#D9D5CD\],
+.text-\[\#D8D3E8\] {
+  color: var(--bg-page) !important;
 }
 
-html.dark .bg-\[\#F5F3EE\]\/18 {
-  background-color: rgba(244, 242, 251, 0.16) !important;
+/* Viewer / consent dark-surface children must stay white on black regardless of page theme */
+footer.bg-\[\#242421\],
+footer.bg-\[\#242421\] :is(a, button, span, p, div, li, h1, h2, h3),
+[role="dialog"].bg-\[\#0D0A16\],
+[role="dialog"].bg-\[\#0D0A16\] :is(span, p, div, button, label),
+.ask-dark-surface,
+.ask-dark-surface :is(span, p, div, button, h1, h2, h3, a, label) {
+  color: #FFFFFF;
 }
 
-html.dark .bg-\[\#242421\] {
-  background-color: #0D0A16 !important;
+html.dark footer.bg-\[\#242421\] {
+  background-color: #000000 !important;
+  color: #FFFFFF !important;
+  border-top: 1px solid rgba(255, 255, 255, 0.16);
 }
 
-html.dark .bg-\[\#242421\]\/92 {
-  background-color: rgba(13, 10, 22, 0.92) !important;
+html.dark footer.bg-\[\#242421\] :is(a, button, span, p, div, li, h1, h2, h3) {
+  color: #FFFFFF !important;
 }
 
-html.dark .bg-\[\#242421\]\/85 {
-  background-color: rgba(13, 10, 22, 0.88) !important;
+/* Dark-surface monochrome cards & sections on Home / Showcase */
+html.dark .bg-\[\#242421\],
+html.dark .bg-\[\#242421\]\/92,
+html.dark .bg-\[\#242421\]\/85,
+html.dark .bg-\[\#141413\],
+html.dark .bg-\[\#141413\]\/85,
+html.dark .bg-\[\#1B1B19\] {
+  background-color: #0D0D0D !important;
+  color: #FFFFFF !important;
 }
 
-html.dark .text-\[\#242421\] {
-  color: #F4F2FB !important;
+/* Invert primary action buttons cleanly on Dark Mode (#FFFFFF fill, #000000 text) */
+html.dark button.bg-\[\#242421\],
+html.dark a.bg-\[\#242421\] {
+  background-color: #FFFFFF !important;
+  color: #000000 !important;
 }
 
-html.dark .text-\[\#242421\]\/80,
-html.dark .text-\[\#242421\]\/90 {
-  color: rgba(244, 242, 251, 0.88) !important;
+button.bg-\[\#242421\],
+a.bg-\[\#242421\] {
+  background-color: var(--ink-primary) !important;
+  color: var(--bg-page) !important;
 }
 
-html.dark .text-\[\#77746E\] {
-  color: #A69EC2 !important;
+button.bg-\[\#A78BFA\],
+a.bg-\[\#A78BFA\],
+span.bg-\[\#A78BFA\],
+div.bg-\[\#A78BFA\] {
+  background-color: var(--ink-primary) !important;
+  color: var(--bg-page) !important;
 }
 
-html.dark .border-\[\#242421\] {
-  border-color: #1B152C !important;
+/* Keep solid black/white contrast on accent elements & nested text/icons inside forced-dark surfaces */
+.ask-dark-surface button.bg-\[\#A78BFA\],
+.ask-dark-surface button.bg-\[\#A78BFA\] :is(span, svg),
+.ask-dark-surface button.bg-white,
+.ask-dark-surface button.bg-white :is(span, svg),
+.ask-dark-surface span.bg-\[\#A78BFA\],
+[role="dialog"].bg-\[\#0D0A16\] button.bg-\[\#A78BFA\],
+[role="dialog"].bg-\[\#0D0A16\] button.bg-\[\#A78BFA\] :is(span, svg),
+[role="dialog"].bg-\[\#0D0A16\] button.bg-\[\#F4F2FB\],
+[role="dialog"].bg-\[\#0D0A16\] button.bg-\[\#F4F2FB\] :is(span, svg) {
+  background-color: #FFFFFF !important;
+  color: #000000 !important;
 }
 
-html.dark .border-\[\#242421\]\/14,
-html.dark .border-\[\#242421\]\/15,
-html.dark .border-\[\#242421\]\/20,
-html.dark .border-\[\#242421\]\/25,
-html.dark .border-\[\#242421\]\/30 {
-  border-color: rgba(167, 139, 250, 0.28) !important;
+.ask-dark-surface button.bg-\[\#A78BFA\] :is(span, svg),
+.ask-dark-surface button.bg-white :is(span, svg) {
+  background-color: transparent !important;
+  color: #000000 !important;
 }
 
-html.dark .border-b-\[\#242421\]\/14 {
-  border-bottom-color: rgba(167, 139, 250, 0.22) !important;
+/* Eliminate all stray purple text & borders */
+.text-\[\#A78BFA\],
+.text-\[\#E9D5FF\],
+.text-\[\#C4B5FD\] {
+  color: var(--ink-muted) !important;
 }
 
-html.dark .hover\:bg-\[\#242421\]:hover {
-  background-color: #A78BFA !important;
+.ask-dark-surface .text-\[\#A78BFA\],
+.ask-dark-surface .text-\[\#E9D5FF\],
+.ask-dark-surface .text-\[\#A69EC2\],
+footer .text-\[\#A78BFA\],
+[role="dialog"].bg-\[\#0D0A16\] .text-\[\#A78BFA\],
+[role="dialog"].bg-\[\#0D0A16\] .text-\[\#A69EC2\] {
+  color: #D4D4D4 !important;
 }
 
-html.dark .hover\:text-\[\#F4F2ED\]:hover {
-  color: #07070B !important;
+.text-\[\#A69EC2\] {
+  color: var(--ink-muted) !important;
 }
 
-html.dark .hover\:text-\[\#242421\]:hover {
-  color: #C4B5FD !important;
+.bg-\[\#A78BFA\],
+.bg-\[\#A78BFA\]\/10,
+.bg-\[\#A78BFA\]\/15,
+.bg-\[\#A78BFA\]\/25,
+.bg-\[\#A78BFA\]\/5 {
+  background-color: var(--bg-surface) !important;
 }
 
-html.dark .hover\:text-\[\#77746E\]:hover {
-  color: #A78BFA !important;
+/* Neutral monochrome borders */
+.border-\[\#242421\],
+.border-\[\#242421\]\/12,
+.border-\[\#242421\]\/14,
+.border-\[\#242421\]\/15,
+.border-\[\#242421\]\/18,
+.border-\[\#242421\]\/20,
+.border-\[\#242421\]\/25,
+.border-\[\#242421\]\/30,
+.border-\[\#242421\]\/40,
+.border-\[\#A78BFA\],
+.border-\[\#A78BFA\]\/30,
+.border-\[\#A78BFA\]\/35,
+.border-\[\#A78BFA\]\/40,
+.border-\[\#A78BFA\]\/45,
+.border-\[\#A78BFA\]\/60,
+.border-\[\#A78BFA\]\/70,
+.border-\[\#A78BFA\]\/75 {
+  border-color: var(--border-subtle) !important;
 }
 
-html.dark .after\:bg-\[\#242421\]::after {
-  background-color: #A78BFA !important;
+.border-b-\[\#242421\]\/14 {
+  border-bottom-color: var(--border-subtle) !important;
 }
 
-html.dark .bg-\[\#242421\]\/16 {
-  background-color: rgba(167, 139, 250, 0.18) !important;
+.ask-dark-surface :is(.border-\[\#A78BFA\], .border-\[\#A78BFA\]\/30, .border-\[\#A78BFA\]\/40, .border-\[\#A78BFA\]\/45, .border-\[\#A78BFA\]\/60, .border-\[\#A78BFA\]\/70, .border-\[\#A78BFA\]\/75),
+[role="dialog"].bg-\[\#0D0A16\] {
+  border-color: rgba(255, 255, 255, 0.35) !important;
 }
 
-.font-display {
-  font-family: var(--font-display);
+/* Pure monochrome hover transitions */
+.hover\:bg-\[\#A78BFA\]:hover,
+.hover\:bg-\[\#242421\]:hover {
+  background-color: var(--ink-primary) !important;
+  color: var(--bg-page) !important;
+}
+
+.hover\:text-\[\#A78BFA\]:hover,
+.hover\:text-\[\#242421\]:hover,
+.hover\:text-\[\#77746E\]:hover {
+  color: var(--ink-primary) !important;
+}
+
+.hover\:border-\[\#A78BFA\]:hover,
+.hover\:border-\[\#242421\]:hover {
+  border-color: var(--ink-primary) !important;
+}
+
+.hover\:text-\[\#F4F2ED\]:hover,
+.hover\:text-\[\#0D0A16\]:hover {
+  color: var(--bg-page) !important;
+}
+
+.group:hover .group-hover\:text-\[\#A78BFA\] {
+  color: var(--ink-primary) !important;
+}
+
+.after\:bg-\[\#242421\]::after {
+  background-color: var(--ink-primary) !important;
+}
+
+.bg-\[\#0E0E0D\]\/16,
+.bg-\[\#242421\]\/16 {
+  background-color: var(--border-subtle) !important;
+}
+
+.bg-\[\#F5F3EE\]\/18 {
+  background-color: var(--hairline-light) !important;
+}
+
+.accent-\[\#A78BFA\] {
+  accent-color: var(--ink-primary) !important;
+}
+
+/* Footer border separation in Light Mode */
+footer.bg-\[\#242421\] {
+  background-color: #000000 !important;
+  color: #FFFFFF !important;
 }
 
 .font-mono-arch {
@@ -284,11 +472,13 @@ html.dark .bg-\[\#242421\]\/16 {
   font-family: var(--font-body);
 }
 
-/* Architectural dark-slate tint for keyless OpenStreetMap tiles in Dark Mode.
-   Applied to each 256×256 .leaflet-tile (NOT .leaflet-tile-pane, which has a 0×0 box
-   that causes Chromium to cull children when filter/will-change toggles live). */
+/* Architectural pure black-and-white map tile filters */
+.ask-map-light .leaflet-tile {
+  filter: grayscale(100%) contrast(1.06) brightness(1.02);
+}
+
 .ask-map-dark .leaflet-tile {
-  filter: invert(100%) hue-rotate(195deg) brightness(0.88) contrast(0.92) saturate(0.45);
+  filter: grayscale(100%) invert(100%) contrast(1.12) brightness(0.92);
 }
 
 /* Accessible skip-to-content link */
@@ -299,8 +489,8 @@ html.dark .bg-\[\#242421\]\/16 {
   z-index: 120;
   transform: translateY(-200%);
   padding: 0.65rem 1rem;
-  background: #A78BFA;
-  color: #0D0A16;
+  background: var(--ink-primary);
+  color: var(--bg-page);
   font-family: var(--font-mono-arch);
   font-size: 0.75rem;
   text-transform: uppercase;
@@ -311,7 +501,7 @@ html.dark .bg-\[\#242421\]\/16 {
 
 .ask-skip-link:focus {
   transform: translateY(0);
-  outline: 2px solid #F4F2FB;
+  outline: 2px solid var(--bg-page);
   outline-offset: 2px;
 }
 
@@ -326,7 +516,52 @@ html.dark .bg-\[\#242421\]\/16 {
   scroll-behavior: auto !important;
 }
 
-/* Native modal scroll containment (Modern Web Guidance) */
+/* Native Navigation Drawer Dialog (Right-Edge Slide-In) */
+.ask-nav-dialog {
+  inset: 0;
+  width: 100vw;
+  height: 100dvh;
+  max-width: none;
+  max-height: none;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 0 !important;
+  background: transparent;
+  overflow: hidden;
+}
+
+.ask-nav-dialog::backdrop {
+  background: rgba(0, 0, 0, 0.52);
+  backdrop-filter: blur(4px);
+  -webkit-backdrop-filter: blur(4px);
+  transition: opacity 0.3s ease;
+}
+
+.ask-nav-panel {
+  background-color: var(--bg-page);
+  color: var(--ink-primary);
+  border-left: 1px solid var(--border-subtle);
+  transform: translateX(0);
+  opacity: 1;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .ask-nav-dialog[open] .ask-nav-panel {
+    transition: transform 0.36s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.28s ease;
+  }
+
+  @starting-style {
+    .ask-nav-dialog[open] .ask-nav-panel {
+      transform: translateX(100%);
+      opacity: 0.6;
+    }
+    .ask-nav-dialog[open]::backdrop {
+      opacity: 0;
+    }
+  }
+}
+
 dialog:modal {
   overscroll-behavior: contain;
 }
@@ -335,22 +570,18 @@ dialog::backdrop {
   overscroll-behavior: contain;
 }
 
-/* Subtle interactive 360° hotspot pulse */
+/* Subtle interactive 360° hotspot pulse (pure monochrome) */
 @keyframes ask-hotspot-pulse {
   0%, 100% {
-    box-shadow: 0 0 0 0 rgba(167, 139, 250, 0.42);
+    box-shadow: 0 0 0 0 rgba(255, 255, 255, 0.45);
   }
   50% {
-    box-shadow: 0 0 0 10px rgba(167, 139, 250, 0);
+    box-shadow: 0 0 0 10px rgba(255, 255, 255, 0);
   }
 }
 
 .ask-vt-hotspot {
-  animation: ask-hotspot-pulse 2.8s ease-in-out infinite;
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .ask-vt-hotspot {
-    animation: none;
+  @media (prefers-reduced-motion: no-preference) {
+    animation: ask-hotspot-pulse 2.8s ease-in-out infinite;
   }
 }

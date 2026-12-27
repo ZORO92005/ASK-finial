@@ -29,6 +29,7 @@ import {
   requestFullscreenCompat,
 } from '../../lib/browserCompat';
 import { sanitizeUrl } from '../../lib/security';
+import { AskLogo } from '../AskLogo';
 import { VirtualTour } from '../../types/virtualTour';
 import { WalkthroughHotspot, WalkthroughProject, WalkthroughScene } from '../../types/walkthrough';
 
@@ -256,35 +257,23 @@ export function WalkthroughViewer({
   return (
     <div
       ref={rootRef}
-      className="relative w-full h-[100dvh] min-h-[560px] bg-[#07070B] text-[#F4F2FB] overflow-hidden flex flex-col"
+      className="ask-dark-surface relative w-full h-[100dvh] min-h-[560px] bg-black text-white overflow-hidden flex flex-col"
     >
       {/* Cinematic Intro Overlay */}
       {!entered && (
-        <div className="absolute inset-0 z-40 flex flex-col justify-between p-6 md:p-12 bg-[#07070B]">
+        <div className="absolute inset-0 z-40 flex flex-col justify-between p-6 md:p-12 bg-black">
           {safeCover && (
             <img src={safeCover} alt={walkthrough.title} className="absolute inset-0 w-full h-full object-cover opacity-55" />
           )}
           <div className="absolute inset-0 bg-gradient-to-t from-[#07070B] via-[#07070B]/50 to-[#07070B]/70" />
 
           <div className="relative z-10 flex items-center justify-between gap-4">
-            <div className="flex items-center gap-3 font-display text-2xl tracking-[-0.03em]">
-              <svg width="22" height="22" viewBox="0 0 64 64" fill="none" aria-hidden="true">
-                <path d="M22 14H14V50H22" stroke="#F4F2FB" strokeWidth="4.5" />
-                <path d="M42 14H50V50H42" stroke="#F4F2FB" strokeWidth="4.5" />
-                <rect x="27" y="27" width="10" height="10" fill="#A78BFA" />
-              </svg>
-              <span>ASK Studio</span>
-              {walkthrough.isDemo && (
-                <span className="px-2.5 py-0.5 border border-[#A78BFA]/70 bg-[#A78BFA]/20 rounded-full font-mono-arch text-[10px] uppercase text-[#E9D5FF]">
-                  Demo Showcase
-                </span>
-              )}
-            </div>
+            <AskLogo forceTone="dark" heightClass="h-10 sm:h-11" />
             {onClose && (
               <button
                 type="button"
                 onClick={onClose}
-                className="flex items-center gap-1.5 px-3.5 py-2 border border-white/25 bg-black/45 font-mono-arch text-[10px] uppercase cursor-pointer hover:border-[#A78BFA]"
+                className="flex items-center gap-1.5 px-3.5 py-2 border border-white/25 bg-black/45 font-mono-arch text-[10px] uppercase cursor-pointer hover:border-white"
               >
                 <X className="w-3.5 h-3.5" />
                 <span>Back</span>
@@ -293,17 +282,14 @@ export function WalkthroughViewer({
           </div>
 
           <div className="relative z-10 max-w-3xl space-y-5 pb-4">
-            <div className="font-mono-arch text-[11px] uppercase tracking-[0.2em] text-[#A78BFA]">
+            <div className="font-mono-arch text-[11px] uppercase tracking-[0.2em] text-white/80">
               {walkthrough.category} · {walkthrough.location}
               {orderedChapters.length > 0 ? ` · ${orderedChapters.length} Chapters` : ''}
               {orderedScenes.length > 0 ? ` · ${orderedScenes.length} Scenes` : ''}
             </div>
-            <h1 className="font-display text-4xl sm:text-6xl md:text-7xl leading-[0.95]">
+            <h1 className="ask-heading text-4xl sm:text-6xl md:text-7xl leading-[0.95]">
               {walkthrough.title}
             </h1>
-            <p className="text-sm md:text-base text-[#D8D3E8] max-w-xl leading-relaxed">
-              {walkthrough.description}
-            </p>
             <div className="pt-2 flex flex-wrap items-center gap-3">
               <button
                 type="button"
@@ -313,7 +299,7 @@ export function WalkthroughViewer({
                     setTimeout(() => videoRef.current?.play().catch(() => {}), 80);
                   }
                 }}
-                className="inline-flex items-center gap-3 px-7 py-4 bg-[#A78BFA] text-[#0D0A16] font-mono-arch text-xs uppercase tracking-[0.18em] font-bold hover:bg-[#F4F2FB] transition-colors cursor-pointer"
+                className="inline-flex items-center gap-3 px-7 py-4 bg-white text-black font-mono-arch text-xs uppercase tracking-[0.18em] font-bold hover:bg-[#F4F2FB] transition-colors cursor-pointer"
               >
                 <Film className="w-4 h-4" />
                 <span>Explore Walkthrough</span>
@@ -326,9 +312,9 @@ export function WalkthroughViewer({
                     setEntered(true);
                     openScene(first3dScene.id);
                   }}
-                  className="inline-flex items-center gap-2 px-5 py-4 border border-white/30 bg-black/45 font-mono-arch text-xs uppercase tracking-[0.16em] hover:border-[#A78BFA] cursor-pointer"
+                  className="inline-flex items-center gap-2 px-5 py-4 border border-white/30 bg-black/45 font-mono-arch text-xs uppercase tracking-[0.16em] hover:border-white cursor-pointer"
                 >
-                  <Box className="w-4 h-4 text-[#A78BFA]" />
+                  <Box className="w-4 h-4 text-white/80" />
                   <span>Interactive 3D</span>
                 </button>
               )}
@@ -338,18 +324,13 @@ export function WalkthroughViewer({
       )}
 
       {/* Top Navigation */}
-      <header className="relative z-20 px-3 md:px-5 py-2.5 bg-[#0D0A16]/90 border-b border-white/12 flex items-center justify-between gap-2 shrink-0">
-        <div className="flex items-center gap-2.5 min-w-0">
-          <svg width="18" height="18" viewBox="0 0 64 64" fill="none" aria-hidden="true" className="shrink-0">
-            <path d="M22 14H14V50H22" stroke="#F4F2FB" strokeWidth="5" />
-            <path d="M42 14H50V50H42" stroke="#F4F2FB" strokeWidth="5" />
-            <rect x="27" y="27" width="10" height="10" fill="#A78BFA" />
-          </svg>
+      <header className="relative z-20 px-3 md:px-5 py-2.5 bg-black/95 border-b border-white/15 flex items-center justify-between gap-2 shrink-0">
+        <div className="flex items-center gap-3 min-w-0">
+          <AskLogo forceTone="dark" heightClass="h-6 sm:h-7" />
           <div className="min-w-0">
-            <div className="font-display text-base md:text-lg leading-none truncate">{walkthrough.title}</div>
-            <div className="font-mono-arch text-[9px] uppercase tracking-[0.14em] text-[#A69EC2] mt-0.5 truncate">
-              {walkthrough.location} · {mode === 'film' ? 'Walkthrough Film' : activeScene?.title || 'Scene Explorer'}
-              {walkthrough.isDemo ? ' · Demo' : ''}
+            <div className="ask-heading text-base md:text-lg leading-none truncate">{walkthrough.title}</div>
+            <div className="font-mono-arch text-[9px] uppercase tracking-[0.14em] text-white/65 mt-0.5 truncate">
+              {walkthrough.location} · {mode === 'film' ? 'Film' : activeScene?.title || 'Scenes'}
             </div>
           </div>
         </div>
@@ -360,7 +341,7 @@ export function WalkthroughViewer({
               type="button"
               onClick={() => setMode('film')}
               className={`inline-flex items-center gap-1 px-2.5 py-1.5 font-mono-arch text-[10px] uppercase border cursor-pointer ${
-                mode === 'film' ? 'bg-[#A78BFA] text-[#0D0A16] border-[#A78BFA] font-bold' : 'border-white/20 hover:border-[#A78BFA]'
+                mode === 'film' ? 'bg-white text-black border-white font-bold' : 'border-white/20 hover:border-white'
               }`}
             >
               <Film className="w-3.5 h-3.5" />
@@ -375,7 +356,7 @@ export function WalkthroughViewer({
                 setMode('scene');
               }}
               className={`inline-flex items-center gap-1 px-2.5 py-1.5 font-mono-arch text-[10px] uppercase border cursor-pointer ${
-                mode === 'scene' ? 'bg-[#A78BFA] text-[#0D0A16] border-[#A78BFA] font-bold' : 'border-white/20 hover:border-[#A78BFA]'
+                mode === 'scene' ? 'bg-white text-black border-white font-bold' : 'border-white/20 hover:border-white'
               }`}
             >
               <Compass className="w-3.5 h-3.5" />
@@ -386,7 +367,7 @@ export function WalkthroughViewer({
             type="button"
             onClick={() => setSideOpen((v) => !v)}
             aria-label={sideOpen ? 'Collapse side panel' : 'Open side panel'}
-            className="p-2 border border-white/20 hover:border-[#A78BFA] cursor-pointer"
+            className="p-2 border border-white/20 hover:border-white cursor-pointer"
           >
             {sideOpen ? <PanelRightClose className="w-4 h-4" /> : <PanelRightOpen className="w-4 h-4" />}
           </button>
@@ -394,7 +375,7 @@ export function WalkthroughViewer({
             type="button"
             onClick={() => void toggleFullscreen()}
             aria-label={isFullscreen ? 'Exit fullscreen' : 'Fullscreen'}
-            className="p-2 border border-white/20 hover:border-[#A78BFA] cursor-pointer"
+            className="p-2 border border-white/20 hover:border-white cursor-pointer"
           >
             {isFullscreen ? <Minimize2 className="w-4 h-4" /> : <Maximize2 className="w-4 h-4" />}
           </button>
@@ -403,7 +384,7 @@ export function WalkthroughViewer({
               type="button"
               onClick={onClose}
               aria-label="Exit walkthrough"
-              className="p-2 border border-white/20 hover:border-[#A78BFA] cursor-pointer"
+              className="p-2 border border-white/20 hover:border-white cursor-pointer"
             >
               <X className="w-4 h-4" />
             </button>
@@ -413,7 +394,7 @@ export function WalkthroughViewer({
 
       {/* Main Content + Collapsible Side Panel */}
       <div className="relative flex-1 min-h-0 flex overflow-hidden">
-        <div className="relative flex-1 min-w-0 bg-[#07070B] overflow-hidden">
+        <div className="relative flex-1 min-w-0 bg-black overflow-hidden">
           {/* Mode 1: Cinematic Film Player */}
           {mode === 'film' && hasMainVideo && (
             <div className="relative w-full h-full flex flex-col">
@@ -449,7 +430,7 @@ export function WalkthroughViewer({
 
                 {videoError && (
                   <div className="absolute inset-0 flex items-center justify-center bg-black/80 p-6">
-                    <div className="border border-red-400/50 bg-[#141022] p-5 text-center space-y-3 max-w-sm">
+                    <div className="border border-red-400/50 bg-black p-5 text-center space-y-3 max-w-sm">
                       <p className="text-xs text-red-200">{videoError}</p>
                       <button
                         type="button"
@@ -457,7 +438,7 @@ export function WalkthroughViewer({
                           setVideoError(null);
                           videoRef.current?.load();
                         }}
-                        className="px-4 py-1.5 bg-[#A78BFA] text-[#0D0A16] font-mono-arch text-[10px] uppercase font-bold cursor-pointer"
+                        className="px-4 py-1.5 bg-white text-black font-mono-arch text-[10px] uppercase font-bold cursor-pointer"
                       >
                         Retry Video
                       </button>
@@ -469,15 +450,15 @@ export function WalkthroughViewer({
                 {(Boolean(activeChapterIndex >= 0 && orderedChapters[activeChapterIndex]) || orderedScenes.length > 0) && (
                   <div className="absolute top-3 inset-x-3 md:top-4 md:inset-x-4 z-10 flex items-start justify-between gap-2 pointer-events-none">
                     {activeChapterIndex >= 0 && orderedChapters[activeChapterIndex] ? (
-                      <div className="min-w-0 max-w-sm bg-[#0D0A16]/78 border border-white/15 backdrop-blur-md p-2.5 md:p-3">
-                        <div className="font-mono-arch text-[9px] uppercase tracking-[0.16em] text-[#A78BFA] truncate">
+                      <div className="min-w-0 max-w-sm bg-black/78 border border-white/15 backdrop-blur-md p-2.5 md:p-3">
+                        <div className="font-mono-arch text-[9px] uppercase tracking-[0.16em] text-white/80 truncate">
                           Chapter {activeChapterIndex + 1}/{orderedChapters.length} · {orderedChapters[activeChapterIndex].classification}
                         </div>
                         <div className="font-display text-base md:text-xl leading-tight truncate">
                           {orderedChapters[activeChapterIndex].title}
                         </div>
                         {orderedChapters[activeChapterIndex].description && (
-                          <div className="hidden sm:block text-[11px] text-[#D8D3E8] mt-0.5 line-clamp-2">
+                          <div className="hidden sm:block text-[11px] text-white/85 mt-0.5 line-clamp-2">
                             {orderedChapters[activeChapterIndex].description}
                           </div>
                         )}
@@ -493,7 +474,7 @@ export function WalkthroughViewer({
                           videoRef.current?.pause();
                           setMode('scene');
                         }}
-                        className="pointer-events-auto shrink-0 px-2.5 md:px-3 py-1.5 bg-[#0D0A16]/85 border border-white/25 font-mono-arch text-[9px] md:text-[10px] uppercase whitespace-nowrap hover:border-[#A78BFA] cursor-pointer"
+                        className="pointer-events-auto shrink-0 px-2.5 md:px-3 py-1.5 bg-black/85 border border-white/25 font-mono-arch text-[9px] md:text-[10px] uppercase whitespace-nowrap hover:border-white cursor-pointer"
                       >
                         <span className="sm:hidden">Scenes →</span>
                         <span className="hidden sm:inline">Skip Film → Scenes</span>
@@ -504,7 +485,7 @@ export function WalkthroughViewer({
               </div>
 
               {/* Bottom Playback Controls & Timeline */}
-              <div className="bg-[#0D0A16]/95 border-t border-white/15 px-3 md:px-5 py-2.5 space-y-2 shrink-0">
+              <div className="bg-black/95 border-t border-white/15 px-3 md:px-5 py-2.5 space-y-2 shrink-0">
                 <div className="relative flex items-center gap-3">
                   <input
                     type="range"
@@ -514,9 +495,9 @@ export function WalkthroughViewer({
                     step={0.1}
                     value={Math.min(currentTime, Math.max(1, duration))}
                     onChange={(e) => seekTo(Number(e.target.value))}
-                    className="flex-1 accent-[#A78BFA] cursor-pointer"
+                    className="flex-1 accent-white cursor-pointer"
                   />
-                  <span className="font-mono-arch text-[10px] tabular-nums text-[#A69EC2] shrink-0">
+                  <span className="font-mono-arch text-[10px] tabular-nums text-white/65 shrink-0">
                     {fmtTime(currentTime)} / {fmtTime(duration)}
                   </span>
                 </div>
@@ -527,7 +508,7 @@ export function WalkthroughViewer({
                       type="button"
                       onClick={togglePlay}
                       aria-label={playing ? 'Pause' : 'Play'}
-                      className="p-2 bg-[#A78BFA] text-[#0D0A16] cursor-pointer hover:opacity-90"
+                      className="p-2 bg-white text-black cursor-pointer hover:opacity-90"
                     >
                       {playing ? <Pause className="w-4 h-4" /> : <Play className="w-4 h-4" />}
                     </button>
@@ -537,7 +518,7 @@ export function WalkthroughViewer({
                           type="button"
                           onClick={() => jumpToChapter(Math.max(0, activeChapterIndex - 1))}
                           aria-label="Previous chapter"
-                          className="p-2 border border-white/20 cursor-pointer hover:border-[#A78BFA]"
+                          className="p-2 border border-white/20 cursor-pointer hover:border-white"
                         >
                           <ChevronLeft className="w-4 h-4" />
                         </button>
@@ -545,7 +526,7 @@ export function WalkthroughViewer({
                           type="button"
                           onClick={() => jumpToChapter(Math.min(orderedChapters.length - 1, activeChapterIndex + 1))}
                           aria-label="Next chapter"
-                          className="p-2 border border-white/20 cursor-pointer hover:border-[#A78BFA]"
+                          className="p-2 border border-white/20 cursor-pointer hover:border-white"
                         >
                           <ChevronRight className="w-4 h-4" />
                         </button>
@@ -555,7 +536,7 @@ export function WalkthroughViewer({
                       type="button"
                       onClick={() => setMuted((m) => !m)}
                       aria-label={muted ? 'Unmute' : 'Mute'}
-                      className="p-2 border border-white/20 cursor-pointer hover:border-[#A78BFA]"
+                      className="p-2 border border-white/20 cursor-pointer hover:border-white"
                     >
                       {muted ? <VolumeX className="w-4 h-4" /> : <Volume2 className="w-4 h-4" />}
                     </button>
@@ -571,13 +552,13 @@ export function WalkthroughViewer({
                         setVolume(v);
                         if (v > 0 && muted) setMuted(false);
                       }}
-                      className="hidden sm:block w-16 accent-[#A78BFA]"
+                      className="hidden sm:block w-16 accent-white"
                     />
                     <select
                       aria-label="Playback speed"
                       value={speed}
                       onChange={(e) => setSpeed(Number(e.target.value))}
-                      className="px-2 py-1.5 bg-[#0D0A16] border border-white/20 font-mono-arch text-[10px]"
+                      className="px-2 py-1.5 bg-black border border-white/20 font-mono-arch text-[10px]"
                     >
                       {[0.5, 0.75, 1, 1.25, 1.5, 2].map((r) => (
                         <option key={r} value={r}>
@@ -596,8 +577,8 @@ export function WalkthroughViewer({
                           onClick={() => jumpToChapter(idx)}
                           className={`shrink-0 px-2.5 py-1 border font-mono-arch text-[10px] uppercase cursor-pointer ${
                             idx === activeChapterIndex
-                              ? 'bg-[#A78BFA]/25 border-[#A78BFA] text-[#F4F2FB]'
-                              : 'border-white/15 text-[#A69EC2] hover:border-[#A78BFA]'
+                              ? 'bg-white/20 border-white text-white'
+                              : 'border-white/15 text-white/65 hover:border-white'
                           }`}
                         >
                           {fmtTime(ch.timestampSec)} {ch.title}
@@ -643,7 +624,7 @@ export function WalkthroughViewer({
                             if (h.type === 'navigation' && h.targetSceneId) openScene(h.targetSceneId);
                             else setActiveInfoHotspot(h);
                           }}
-                          className="px-3 py-1.5 rounded-full bg-[#0D0A16]/85 border border-[#A78BFA] font-mono-arch text-[10px] uppercase cursor-pointer hover:bg-[#A78BFA] hover:text-[#0D0A16]"
+                          className="px-3 py-1.5 rounded-full bg-black/85 border border-white font-mono-arch text-[10px] uppercase cursor-pointer hover:bg-white hover:text-black"
                         >
                           {h.label}
                         </button>
@@ -652,7 +633,7 @@ export function WalkthroughViewer({
                   )}
                 </div>
               ) : (
-                <div className="relative w-full h-full bg-[#07070B] flex items-center justify-center overflow-hidden">
+                <div className="relative w-full h-full bg-black flex items-center justify-center overflow-hidden">
                   {sanitizeUrl(activeScene.imageUrl || activeScene.thumbnail, { allowRelative: true }) ? (
                     <div className="relative max-w-full max-h-full">
                       <img
@@ -669,14 +650,14 @@ export function WalkthroughViewer({
                             else setActiveInfoHotspot(h);
                           }}
                           style={{ left: `${h.x}%`, top: `${h.y}%` }}
-                          className="ask-vt-hotspot absolute -translate-x-1/2 -translate-y-1/2 px-3 py-1.5 rounded-full bg-[#0D0A16]/88 text-[#F4F2FB] border border-[#A78BFA] font-mono-arch text-[10px] uppercase whitespace-nowrap cursor-pointer hover:bg-[#A78BFA] hover:text-[#0D0A16]"
+                          className="ask-vt-hotspot absolute -translate-x-1/2 -translate-y-1/2 px-3 py-1.5 rounded-full bg-black/88 text-white border border-white font-mono-arch text-[10px] uppercase whitespace-nowrap cursor-pointer hover:bg-white hover:text-black"
                         >
                           {h.label}
                         </button>
                       ))}
                     </div>
                   ) : (
-                    <div className="font-mono-arch text-xs uppercase text-[#A69EC2]">Scene media unavailable.</div>
+                    <div className="font-mono-arch text-xs uppercase text-white/65">Scene media unavailable.</div>
                   )}
                 </div>
               )}
@@ -686,7 +667,7 @@ export function WalkthroughViewer({
 
         {/* Collapsible Right Side Panel */}
         {sideOpen && (
-          <aside className="w-72 md:w-80 bg-[#0D0A16]/96 border-l border-white/15 flex flex-col shrink-0 z-20 max-md:absolute max-md:right-0 max-md:inset-y-0">
+          <aside className="w-72 md:w-80 bg-black/96 border-l border-white/15 flex flex-col shrink-0 z-20 max-md:absolute max-md:right-0 max-md:inset-y-0">
             <div className="grid grid-cols-3 border-b border-white/12 font-mono-arch text-[10px] uppercase">
               {(
                 [
@@ -700,7 +681,7 @@ export function WalkthroughViewer({
                   type="button"
                   onClick={() => setSideTab(tab)}
                   className={`py-2.5 border-b-2 cursor-pointer ${
-                    sideTab === tab ? 'border-[#A78BFA] text-[#A78BFA] font-bold' : 'border-transparent text-[#A69EC2]'
+                    sideTab === tab ? 'border-white text-white/80 font-bold' : 'border-transparent text-white/65'
                   }`}
                 >
                   {label}
@@ -718,7 +699,7 @@ export function WalkthroughViewer({
                         type="button"
                         onClick={() => setClassFilter(f)}
                         className={`flex-1 py-1 font-mono-arch text-[9px] uppercase border cursor-pointer ${
-                          classFilter === f ? 'bg-[#A78BFA] text-[#0D0A16] border-[#A78BFA] font-bold' : 'border-white/15 text-[#A69EC2]'
+                          classFilter === f ? 'bg-white text-black border-white font-bold' : 'border-white/15 text-white/65'
                         }`}
                       >
                         {f}
@@ -735,7 +716,7 @@ export function WalkthroughViewer({
                           type="button"
                           onClick={() => openScene(sc.id)}
                           className={`w-full text-left border overflow-hidden cursor-pointer transition-colors ${
-                            active ? 'border-[#A78BFA] bg-[#A78BFA]/15' : 'border-white/15 hover:border-[#A78BFA]/60'
+                            active ? 'border-white bg-white/15' : 'border-white/15 hover:border-white/60'
                           }`}
                         >
                           <div className="flex items-center gap-2.5 p-2">
@@ -743,10 +724,10 @@ export function WalkthroughViewer({
                               {thumb && <img src={thumb} alt={sc.title} loading="lazy" className="w-full h-full object-cover" />}
                             </div>
                             <div className="min-w-0 flex-1">
-                              <div className="flex items-center gap-1 text-[9px] font-mono-arch uppercase text-[#A78BFA]">
+                              <div className="flex items-center gap-1 text-[9px] font-mono-arch uppercase text-white/80">
                                 {sc.type === 'panorama' ? <Compass className="w-3 h-3" /> : sc.type === 'model3d' ? <Box className="w-3 h-3" /> : sc.type === 'video' ? <Film className="w-3 h-3" /> : <ImageIcon className="w-3 h-3" />}
                                 <span>{sc.type}</span>
-                                <span className="text-[#A69EC2]">· {sc.classification}</span>
+                                <span className="text-white/65">· {sc.classification}</span>
                               </div>
                               <div className="text-xs font-semibold truncate">{sc.title}</div>
                             </div>
@@ -768,7 +749,7 @@ export function WalkthroughViewer({
                           type="button"
                           onClick={() => setSelectedFloorId(f.id)}
                           className={`inline-flex items-center gap-1 px-2.5 py-1 font-mono-arch text-[9px] uppercase border cursor-pointer ${
-                            f.id === activeFloor?.id ? 'bg-[#A78BFA] text-[#0D0A16] border-[#A78BFA] font-bold' : 'border-white/20 text-[#D8D3E8]'
+                            f.id === activeFloor?.id ? 'bg-white text-black border-white font-bold' : 'border-white/20 text-white/85'
                           }`}
                         >
                           <Layers className="w-3 h-3" />
@@ -790,7 +771,7 @@ export function WalkthroughViewer({
                             title={mk.label}
                             style={{ left: `${mk.x}%`, top: `${mk.y}%` }}
                             className={`absolute -translate-x-1/2 -translate-y-1/2 w-5 h-5 rounded-full border-2 flex items-center justify-center cursor-pointer ${
-                              isCur ? 'bg-[#A78BFA] border-[#0D0A16] scale-125' : 'bg-[#0D0A16]/85 border-[#A78BFA]'
+                              isCur ? 'bg-white border-black scale-125' : 'bg-black/85 border-white'
                             }`}
                           >
                             <span className="w-1.5 h-1.5 rounded-full bg-white" />
@@ -799,7 +780,7 @@ export function WalkthroughViewer({
                       })}
                     </div>
                   ) : (
-                    <div className="flex items-center gap-2 text-xs text-[#A69EC2]">
+                    <div className="flex items-center gap-2 text-xs text-white/65">
                       <MapIcon className="w-4 h-4" />
                       <span>No floor plan uploaded for this level.</span>
                     </div>
@@ -810,21 +791,21 @@ export function WalkthroughViewer({
               {sideTab === 'details' && (
                 <div className="space-y-3 text-xs leading-relaxed">
                   {walkthrough.isDemo && (
-                    <div className="p-2.5 border border-[#A78BFA]/45 bg-[#A78BFA]/10 font-mono-arch text-[10px] text-[#E9D5FF]">
+                    <div className="p-2.5 border border-white/45 bg-white/10 font-mono-arch text-[10px] text-white">
                       Demo Showcase using representative ASK Studio visuals.
                     </div>
                   )}
                   <div>
-                    <div className="font-mono-arch text-[9px] uppercase text-[#A78BFA]">Overview</div>
-                    <p className="text-[#D8D3E8] mt-1">{walkthrough.description}</p>
+                    <div className="font-mono-arch text-[9px] uppercase text-white/80">Overview</div>
+                    <p className="text-white/85 mt-1">{walkthrough.description}</p>
                   </div>
                   {walkthrough.designConcept && (
                     <div>
-                      <div className="font-mono-arch text-[9px] uppercase text-[#A78BFA]">Design Concept</div>
-                      <p className="text-[#D8D3E8] mt-1">{walkthrough.designConcept}</p>
+                      <div className="font-mono-arch text-[9px] uppercase text-white/80">Design Concept</div>
+                      <p className="text-white/85 mt-1">{walkthrough.designConcept}</p>
                     </div>
                   )}
-                  <div className="border-t border-white/10 pt-2 space-y-1 font-mono-arch text-[10px] text-[#A69EC2]">
+                  <div className="border-t border-white/10 pt-2 space-y-1 font-mono-arch text-[10px] text-white/65">
                     <div>Studio: ASK Architectural Studio</div>
                     <div>Location: {walkthrough.location}</div>
                     <div>Category: {walkthrough.category}</div>
@@ -836,14 +817,14 @@ export function WalkthroughViewer({
                       <button
                         type="button"
                         onClick={() => onOpenProjectLink(`/blueprints?project=${walkthrough.projectId}`)}
-                        className="w-full py-2 border border-white/20 font-mono-arch text-[10px] uppercase cursor-pointer hover:border-[#A78BFA]"
+                        className="w-full py-2 border border-white/20 font-mono-arch text-[10px] uppercase cursor-pointer hover:border-white"
                       >
                         View Drawings ({walkthrough.projectId})
                       </button>
                       <button
                         type="button"
                         onClick={() => onOpenProjectLink(`/models?project=${walkthrough.projectId}`)}
-                        className="w-full py-2 border border-white/20 font-mono-arch text-[10px] uppercase cursor-pointer hover:border-[#A78BFA]"
+                        className="w-full py-2 border border-white/20 font-mono-arch text-[10px] uppercase cursor-pointer hover:border-white"
                       >
                         Open Full 3D Models
                       </button>
@@ -861,16 +842,16 @@ export function WalkthroughViewer({
         ref={infoDialogRef}
         aria-labelledby="wt-info-title"
         onClose={() => setActiveInfoHotspot(null)}
-        className="m-auto w-[min(460px,calc(100vw-2rem))] bg-[#141022] text-[#F4F2FB] border border-[#A78BFA]/45 p-6 shadow-2xl backdrop:bg-black/70"
+        className="m-auto w-[min(460px,calc(100vw-2rem))] bg-black text-white border border-white/45 p-6 shadow-2xl backdrop:bg-black/70"
       >
         {activeInfoHotspot && (
           <div className="space-y-3">
             <div className="flex items-start justify-between gap-2">
-              <span className="inline-flex items-center gap-1.5 font-mono-arch text-[10px] uppercase text-[#A78BFA]">
+              <span className="inline-flex items-center gap-1.5 font-mono-arch text-[10px] uppercase text-white/80">
                 <Info className="w-3.5 h-3.5" />
                 <span>Architectural Note</span>
               </span>
-              <button type="button" onClick={() => infoDialogRef.current?.close()} aria-label="Close" className="text-[#A69EC2] hover:text-white cursor-pointer">
+              <button type="button" onClick={() => infoDialogRef.current?.close()} aria-label="Close" className="text-white/65 hover:text-white cursor-pointer">
                 <X className="w-4 h-4" />
               </button>
             </div>
@@ -878,7 +859,7 @@ export function WalkthroughViewer({
               {activeInfoHotspot.infoTitle || activeInfoHotspot.label}
             </h2>
             {safeInfoImg && <img src={safeInfoImg} alt={activeInfoHotspot.label} className="w-full h-44 object-cover border border-white/15" />}
-            <p className="text-sm text-[#D8D3E8] leading-relaxed">{activeInfoHotspot.infoBody || activeInfoHotspot.description || 'Details pending verification.'}</p>
+            <p className="text-sm text-white/85 leading-relaxed">{activeInfoHotspot.infoBody || activeInfoHotspot.description || 'Details pending verification.'}</p>
           </div>
         )}
       </dialog>

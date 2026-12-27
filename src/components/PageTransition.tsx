@@ -1,6 +1,7 @@
 import { createContext, ReactNode, useCallback, useContext, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { gsap, EASE_SMOOTH, ScrollTrigger, prefersReducedMotion } from '../lib/gsap';
+import { AskLogo } from './AskLogo';
 
 interface PageTransitionContextValue {
   transitionTo: (path: string) => void;
@@ -17,7 +18,7 @@ export function usePageTransition() {
 export function PageTransitionProvider({ children }: { children: ReactNode }) {
   const navigate = useNavigate();
   const curtainRef = useRef<HTMLDivElement>(null);
-  const wordmarkRef = useRef<HTMLDivElement>(null);
+  const logoWrapRef = useRef<HTMLDivElement>(null);
   const activeTlRef = useRef<gsap.core.Timeline | null>(null);
   const [active, setActive] = useState(false);
 
@@ -33,8 +34,8 @@ export function PageTransitionProvider({ children }: { children: ReactNode }) {
       }
 
       const curtain = curtainRef.current;
-      const wordmark = wordmarkRef.current;
-      if (!curtain || !wordmark) {
+      const logoWrap = logoWrapRef.current;
+      if (!curtain || !logoWrap) {
         navigate(path);
         return;
       }
@@ -49,27 +50,26 @@ export function PageTransitionProvider({ children }: { children: ReactNode }) {
       });
       activeTlRef.current = tl;
 
-      // Curtain sweeps up from bottom (Taxi-style SPA transition)
       tl.fromTo(
         curtain,
         { clipPath: 'inset(100% 0% 0% 0%)' },
-        { clipPath: 'inset(0% 0% 0% 0%)', duration: 0.6, ease: EASE_SMOOTH }
+        { clipPath: 'inset(0% 0% 0% 0%)', duration: 0.48, ease: EASE_SMOOTH }
       )
         .fromTo(
-          wordmark,
-          { yPercent: 40, opacity: 0 },
-          { yPercent: 0, opacity: 1, duration: 0.42, ease: 'power3.out' },
-          '<0.18'
+          logoWrap,
+          { yPercent: 24, opacity: 0 },
+          { yPercent: 0, opacity: 1, duration: 0.34, ease: 'power3.out' },
+          '<0.14'
         )
         .add(() => {
           navigate(path);
           window.scrollTo(0, 0);
         })
-        .to(wordmark, { yPercent: -35, opacity: 0, duration: 0.35, ease: 'power2.in' }, '+=0.12')
+        .to(logoWrap, { yPercent: -24, opacity: 0, duration: 0.28, ease: 'power2.in' }, '+=0.08')
         .to(
           curtain,
-          { clipPath: 'inset(0% 0% 100% 0%)', duration: 0.65, ease: EASE_SMOOTH },
-          '<0.08'
+          { clipPath: 'inset(0% 0% 100% 0%)', duration: 0.5, ease: EASE_SMOOTH },
+          '<0.06'
         );
     },
     [navigate]
@@ -80,21 +80,14 @@ export function PageTransitionProvider({ children }: { children: ReactNode }) {
       {children}
       <div
         ref={curtainRef}
-        className={`fixed inset-0 z-[60] flex items-center justify-center bg-[#090710] text-[#F4F2FB] pointer-events-none ${
+        className={`fixed inset-0 z-[60] flex items-center justify-center bg-[var(--bg-page)] text-[var(--ink-primary)] pointer-events-none ${
           active ? 'visible' : 'invisible'
         }`}
         style={{ clipPath: 'inset(100% 0% 0% 0%)' }}
         aria-hidden="true"
       >
-        <div ref={wordmarkRef} className="flex items-center gap-4 font-display text-4xl md:text-6xl">
-          <svg width="34" height="34" viewBox="0 0 64 64" fill="none">
-            <path d="M22 14H14V50H22" stroke="#F4F2ED" strokeWidth="4" />
-            <path d="M42 14H50V50H42" stroke="#F4F2ED" strokeWidth="4" />
-            <rect x="27" y="27" width="10" height="10" fill="#A78BFA" />
-          </svg>
-          <span>
-            ASK <span className="text-[#D9D5CD] italic">Studio</span>
-          </span>
+        <div ref={logoWrapRef}>
+          <AskLogo heightClass="h-16 md:h-20" />
         </div>
       </div>
     </PageTransitionContext.Provider>

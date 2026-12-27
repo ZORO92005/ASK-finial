@@ -45,76 +45,61 @@ export function PrivacyConsentBanner() {
     <div
       role="dialog"
       aria-modal="false"
-      aria-label="Privacy and storage preferences"
-      className="fixed bottom-4 left-4 right-4 sm:left-auto sm:right-5 sm:max-w-lg z-[75] border border-[#A78BFA]/40 bg-[#0D0A16] text-[#F4F2FB] p-5 shadow-2xl"
+      aria-label="Privacy preferences"
+      className="fixed bottom-4 left-4 right-4 sm:top-20 sm:bottom-auto sm:left-auto sm:right-5 sm:max-w-sm z-[75] border border-[var(--border-strong)] bg-[var(--bg-page)] text-[var(--ink-primary)] rounded-[var(--radius-lg)] p-4 shadow-2xl"
     >
-      <div className="flex items-start justify-between gap-3 mb-2">
-        <div className="flex items-center gap-2 font-mono-arch text-[10px] uppercase tracking-[0.16em] text-[#A78BFA]">
-          <ShieldCheck className="w-4 h-4 shrink-0" />
-          <span>Privacy &amp; Storage Preferences</span>
+      <div className="flex items-center justify-between gap-3 mb-2">
+        <div className="flex items-center gap-2 font-mono-arch text-[10px] uppercase tracking-[0.16em]">
+          <ShieldCheck className="w-3.5 h-3.5 shrink-0" />
+          <span>Privacy</span>
         </div>
         <button
           type="button"
           onClick={() => void save(false, false)}
-          aria-label="Reject optional storage and close"
-          className="text-[#A69EC2] hover:text-[#F4F2FB] cursor-pointer"
+          aria-label="Close"
+          className="text-[var(--ink-muted)] hover:text-[var(--ink-primary)] cursor-pointer"
         >
           <X className="w-4 h-4" />
         </button>
       </div>
 
-      <p className="text-xs text-[#F4F2FB]/85 leading-relaxed mb-4">
-        ASK Architectural Studio uses only strictly necessary browser storage (theme, motion, and admin session cookies when signed in).
-        No advertising or tracking cookies are set. Optional external map/font preferences are opt-in. Review our{' '}
-        <button
-          type="button"
-          onClick={() => transitionTo('/cookies')}
-          className="underline text-[#A78BFA] cursor-pointer"
-        >
-          Cookie Policy
-        </button>{' '}
-        and{' '}
+      <p className="text-xs text-[var(--ink-muted)] leading-relaxed mb-3">
+        Essential browser storage only.{' '}
         <button
           type="button"
           onClick={() => transitionTo('/privacy')}
-          className="underline text-[#A78BFA] cursor-pointer"
+          className="underline text-[var(--ink-primary)] cursor-pointer"
         >
-          Privacy Policy
+          Privacy
+        </button>{' '}
+        ·{' '}
+        <button
+          type="button"
+          onClick={() => transitionTo('/cookies')}
+          className="underline text-[var(--ink-primary)] cursor-pointer"
+        >
+          Cookies
         </button>
-        .
       </p>
 
       {customize && (
-        <div className="mb-4 space-y-2.5 border-t border-[#A78BFA]/20 pt-3 text-xs">
-          <div className="flex items-center justify-between gap-3">
-            <div>
-              <div className="font-medium">Strictly Necessary</div>
-              <div className="text-[11px] text-[#A69EC2]">Theme, reduced motion, consent choice, admin CSRF/session.</div>
-            </div>
-            <span className="font-mono-arch text-[10px] uppercase text-emerald-300">Always On</span>
-          </div>
-          <label className="flex items-start justify-between gap-3 cursor-pointer">
-            <div>
-              <div className="font-medium">External Map &amp; Font Services</div>
-              <div className="text-[11px] text-[#A69EC2]">CartoDB basemap tiles &amp; Google Fonts external requests.</div>
-            </div>
+        <div className="mb-3 space-y-2 border-t border-[var(--border-subtle)] pt-3 text-xs">
+          <label className="flex items-center justify-between gap-3 cursor-pointer">
+            <span>External maps &amp; fonts</span>
             <input
               type="checkbox"
               checked={externalMedia}
               onChange={(e) => setExternalMedia(e.target.checked)}
-              className="mt-1 accent-[#A78BFA]"
+              className="accent-[var(--ink-primary)]"
             />
           </label>
-          <label className="flex items-start justify-between gap-3 cursor-pointer">
-            <div>
-              <div className="font-medium">Optional Analytics (Currently Inactive)</div>
-              <div className="text-[11px] text-[#A69EC2]">No analytics SDK is currently installed.</div>
-            </div>
+          <label className="flex items-center justify-between gap-3 cursor-pointer">
+            <span>Optional analytics</span>
             <input
               type="checkbox"
               checked={analytics}
               onChange={(e) => setAnalytics(e.target.checked)}
-              className="mt-1 accent-[#A78BFA]"
+              className="accent-[var(--ink-primary)]"
             />
           </label>
         </div>
@@ -124,34 +109,34 @@ export function PrivacyConsentBanner() {
         <button
           type="button"
           onClick={() => void save(false, false)}
-          className="flex-1 min-w-[110px] px-3 py-2 border border-[#F4F2FB]/35 text-[#F4F2FB] font-mono-arch text-[10px] uppercase tracking-[0.12em] hover:border-[#A78BFA] cursor-pointer"
+          className="flex-1 min-w-[90px] px-3 py-1.5 border border-[var(--border-strong)] rounded-[var(--radius-sm)] font-mono-arch text-[10px] uppercase tracking-[0.12em] hover:bg-[var(--bg-surface)] cursor-pointer"
         >
-          Reject Optional
+          Reject
         </button>
         {customize ? (
           <button
             type="button"
             onClick={() => void save(externalMedia, analytics)}
-            className="flex-1 min-w-[110px] px-3 py-2 bg-[#A78BFA] text-[#0D0A16] font-mono-arch text-[10px] uppercase tracking-[0.12em] font-bold cursor-pointer"
+            className="flex-1 min-w-[90px] px-3 py-1.5 bg-[var(--ink-primary)] text-[var(--bg-page)] rounded-[var(--radius-sm)] font-mono-arch text-[10px] uppercase tracking-[0.12em] font-bold cursor-pointer"
           >
-            Save Choices
+            Save
           </button>
         ) : (
           <button
             type="button"
             onClick={() => setCustomize(true)}
-            className="flex items-center justify-center gap-1.5 px-3 py-2 border border-[#A78BFA]/40 text-[#A78BFA] font-mono-arch text-[10px] uppercase tracking-[0.12em] cursor-pointer"
+            className="inline-flex items-center justify-center gap-1 px-3 py-1.5 border border-[var(--border-subtle)] rounded-[var(--radius-sm)] font-mono-arch text-[10px] uppercase tracking-[0.12em] cursor-pointer"
           >
             <SlidersHorizontal className="w-3 h-3" />
-            <span>Customize</span>
+            <span>Options</span>
           </button>
         )}
         <button
           type="button"
           onClick={() => void save(true, false)}
-          className="flex-1 min-w-[110px] px-3 py-2 bg-[#F4F2FB] text-[#0D0A16] font-mono-arch text-[10px] uppercase tracking-[0.12em] font-bold cursor-pointer"
+          className="flex-1 min-w-[90px] px-3 py-1.5 bg-[var(--ink-primary)] text-[var(--bg-page)] rounded-[var(--radius-sm)] font-mono-arch text-[10px] uppercase tracking-[0.12em] font-bold cursor-pointer"
         >
-          Accept Optional
+          Accept
         </button>
       </div>
     </div>

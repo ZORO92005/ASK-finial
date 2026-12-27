@@ -28,6 +28,7 @@ import {
 } from '../../lib/browserCompat';
 import { prefersReducedMotion } from '../../lib/gsap';
 import { sanitizeUrl } from '../../lib/security';
+import { AskLogo } from '../AskLogo';
 
 interface VirtualTourViewerProps {
   tour: VirtualTour;
@@ -230,13 +231,13 @@ export function VirtualTourViewer({
       btn.className = [
         'ask-vt-hotspot group absolute left-0 top-0 -translate-x-1/2 -translate-y-1/2 inline-flex flex-row flex-nowrap items-center gap-2 w-max whitespace-nowrap rounded-full px-3 py-1.5 text-[11px] font-mono-arch uppercase tracking-[0.08em] transition-transform duration-200 cursor-pointer border backdrop-blur-md shadow-xl',
         hs.type === 'navigation'
-          ? 'bg-[#0D0A16]/88 text-[#F4F2FB] border-[#A78BFA]/75 hover:bg-[#A78BFA] hover:text-[#0D0A16]'
-          : 'bg-[#F4F2ED]/95 text-[#242421] border-[#242421]/30 hover:bg-[#A78BFA] hover:text-[#0D0A16]',
-        isSelected ? 'ring-2 ring-[#A78BFA] scale-110' : 'hover:scale-105',
+          ? 'bg-black/85 text-white border-white/70 hover:bg-white hover:text-black'
+          : 'bg-white/95 text-black border-black/35 hover:bg-black hover:text-white',
+        isSelected ? 'ring-2 ring-white scale-110' : 'hover:scale-105',
       ].join(' ');
 
       const iconWrap = document.createElement('span');
-      iconWrap.className = 'inline-flex items-center justify-center w-5 h-5 rounded-full bg-[#A78BFA]/25 shrink-0 text-[11px] leading-none';
+      iconWrap.className = 'inline-flex items-center justify-center w-5 h-5 rounded-full bg-current/15 shrink-0 text-[11px] leading-none';
       iconWrap.textContent =
         hs.icon === 'door'
           ? '⇥'
@@ -501,7 +502,7 @@ export function VirtualTourViewer({
   return (
     <div
       ref={rootRef}
-      className={`relative w-full ${embedded ? 'h-full min-h-[420px]' : 'h-[100dvh] min-h-[540px]'} bg-[#07070B] text-[#F4F2FB] overflow-hidden select-none`}
+      className={`ask-dark-surface relative w-full ${embedded ? 'h-full min-h-[420px]' : 'h-[100dvh] min-h-[540px]'} bg-black text-white overflow-hidden select-none`}
     >
       {/* Introduction Screen */}
       {!entered && (
@@ -516,24 +517,12 @@ export function VirtualTourViewer({
           <div className="absolute inset-0 bg-gradient-to-t from-[#07070B] via-[#07070B]/55 to-[#07070B]/70" />
 
           <div className="relative z-10 flex items-center justify-between gap-4">
-            <div className="flex items-center gap-3 font-display text-2xl tracking-[-0.03em]">
-              <svg width="22" height="22" viewBox="0 0 64 64" fill="none" aria-hidden="true">
-                <path d="M22 14H14V50H22" stroke="#F4F2FB" strokeWidth="4.5" />
-                <path d="M42 14H50V50H42" stroke="#F4F2FB" strokeWidth="4.5" />
-                <rect x="27" y="27" width="10" height="10" fill="#A78BFA" />
-              </svg>
-              <span>ASK Studio</span>
-              {tour.isDemo && (
-                <span className="ml-2 px-2.5 py-0.5 rounded-full border border-[#A78BFA]/70 bg-[#A78BFA]/15 font-mono-arch text-[10px] uppercase tracking-[0.14em] text-[#E9D5FF]">
-                  Demo Tour
-                </span>
-              )}
-            </div>
+            <AskLogo forceTone="dark" heightClass="h-10 sm:h-11" />
             {onClose && (
               <button
                 type="button"
                 onClick={onClose}
-                className="flex items-center gap-1.5 px-3.5 py-2 border border-white/25 bg-black/40 backdrop-blur-sm font-mono-arch text-[10px] uppercase tracking-[0.14em] hover:border-[#A78BFA] cursor-pointer"
+                className="flex items-center gap-1.5 px-3.5 py-2 border border-white/25 bg-black/40 backdrop-blur-sm font-mono-arch text-[10px] uppercase tracking-[0.14em] hover:border-white cursor-pointer"
               >
                 <X className="w-3.5 h-3.5" />
                 <span>Exit</span>
@@ -542,26 +531,23 @@ export function VirtualTourViewer({
           </div>
 
           <div className="relative z-10 max-w-3xl space-y-5 pb-4">
-            <div className="font-mono-arch text-[11px] uppercase tracking-[0.2em] text-[#A78BFA]">
+            <div className="font-mono-arch text-[11px] uppercase tracking-[0.2em] text-white/80">
               {tour.category} · {tour.location} · {orderedScenes.length} Connected 360° Views
             </div>
-            <h1 className="font-display text-4xl sm:text-6xl md:text-7xl leading-[0.96]">
+            <h1 className="ask-heading text-4xl sm:text-6xl md:text-7xl leading-[0.96]">
               {tour.title}
             </h1>
-            <p className="text-sm md:text-base text-[#D8D3E8] max-w-xl leading-relaxed">
-              {tour.description}
-            </p>
             <div className="pt-2 flex flex-wrap items-center gap-3">
               <button
                 type="button"
                 onClick={() => setEntered(true)}
-                className="inline-flex items-center gap-3 px-7 py-4 bg-[#A78BFA] text-[#0D0A16] font-mono-arch text-xs uppercase tracking-[0.18em] font-bold hover:bg-[#F4F2FB] transition-colors cursor-pointer"
+                className="inline-flex items-center gap-3 px-7 py-4 bg-white text-black font-mono-arch text-xs uppercase tracking-[0.18em] font-bold hover:bg-[#F4F2FB] transition-colors cursor-pointer"
               >
                 <Compass className="w-4 h-4" />
                 <span>Enter Virtual Tour</span>
                 <ArrowRight className="w-4 h-4" />
               </button>
-              <span className="font-mono-arch text-[10px] uppercase tracking-[0.14em] text-[#A69EC2]">
+              <span className="font-mono-arch text-[10px] uppercase tracking-[0.14em] text-white/65">
                 Drag to look · Pinch / Scroll to zoom · Click arrows to move
               </span>
             </div>
@@ -581,19 +567,19 @@ export function VirtualTourViewer({
       {/* Loading & Error Overlays */}
       {entered && loadingScene && !viewerError && (
         <div className="absolute inset-0 z-10 pointer-events-none flex items-center justify-center bg-black/30 backdrop-blur-[2px]">
-          <div className="px-4 py-2 border border-[#A78BFA]/40 bg-[#0D0A16]/85 font-mono-arch text-[11px] uppercase tracking-[0.16em]">
+          <div className="px-4 py-2 border border-white/40 bg-black/85 font-mono-arch text-[11px] uppercase tracking-[0.16em]">
             Loading {activeScene?.title || 'Scene'}...
           </div>
         </div>
       )}
 
       {entered && viewerError && (
-        <div className="absolute inset-0 z-20 flex items-center justify-center p-6 bg-[#07070B]/95">
-          <div className="max-w-md border border-red-400/40 bg-[#141022] p-6 text-center space-y-3">
+        <div className="absolute inset-0 z-20 flex items-center justify-center p-6 bg-black/95">
+          <div className="max-w-md border border-red-400/40 bg-black p-6 text-center space-y-3">
             <div className="font-mono-arch text-[11px] uppercase tracking-[0.16em] text-red-300">
               Panorama Unavailable
             </div>
-            <p className="text-sm text-[#D8D3E8]">{viewerError}</p>
+            <p className="text-sm text-white/85">{viewerError}</p>
           </div>
         </div>
       )}
@@ -601,24 +587,19 @@ export function VirtualTourViewer({
       {/* Viewer Top Chrome */}
       {entered && (
         <div className="absolute top-0 inset-x-0 z-20 p-3 md:p-5 flex items-start justify-between gap-2 pointer-events-none">
-          <div className="pointer-events-auto flex items-center gap-2.5 px-3 py-2 bg-[#0D0A16]/82 border border-white/15 backdrop-blur-md min-w-0 max-w-[54vw] sm:max-w-[380px]">
-            <svg width="16" height="16" viewBox="0 0 64 64" fill="none" aria-hidden="true" className="shrink-0">
-              <path d="M22 14H14V50H22" stroke="#F4F2FB" strokeWidth="5" />
-              <path d="M42 14H50V50H42" stroke="#F4F2FB" strokeWidth="5" />
-              <rect x="27" y="27" width="10" height="10" fill="#A78BFA" />
-            </svg>
+          <div className="pointer-events-auto flex items-center gap-3 px-3 py-2 bg-black/80 border border-white/20 rounded-[var(--radius-md)] backdrop-blur-md min-w-0 max-w-[54vw] sm:max-w-[380px]">
+            <AskLogo forceTone="dark" heightClass="h-6 sm:h-7" />
             <div className="min-w-0">
-              <div className="font-display text-sm md:text-lg leading-tight truncate">{tour.title}</div>
-              <div className="font-mono-arch text-[9px] uppercase tracking-[0.12em] text-[#A69EC2] mt-0.5 truncate">
+              <div className="ask-heading text-sm md:text-base leading-tight truncate">{tour.title}</div>
+              <div className="font-mono-arch text-[9px] uppercase tracking-[0.12em] text-white/65 mt-0.5 truncate">
                 {activeScene?.title || ''}
-                {tour.isDemo ? ' · Demo Tour' : ''}
               </div>
             </div>
           </div>
 
           <div className="pointer-events-auto flex flex-wrap items-center justify-end gap-1 sm:gap-1.5 max-w-[44vw] sm:max-w-none">
             {editMode && (
-              <span className="px-2.5 py-1.5 bg-[#A78BFA] text-[#0D0A16] font-mono-arch text-[10px] uppercase font-bold">
+              <span className="px-2.5 py-1.5 bg-white text-black font-mono-arch text-[10px] uppercase font-bold">
                 Click Panorama to Place Hotspot
               </span>
             )}
@@ -627,7 +608,7 @@ export function VirtualTourViewer({
               onClick={() => projectDialogRef.current?.showModal()}
               aria-label="Project information"
               title="Project information"
-              className="p-2 sm:p-2.5 bg-[#0D0A16]/82 border border-white/15 backdrop-blur-md hover:border-[#A78BFA] cursor-pointer"
+              className="p-2 sm:p-2.5 bg-black/82 border border-white/15 backdrop-blur-md hover:border-white cursor-pointer"
             >
               <Info className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
             </button>
@@ -639,8 +620,8 @@ export function VirtualTourViewer({
                 title="Floor plan"
                 className={`p-2 sm:p-2.5 border backdrop-blur-md cursor-pointer ${
                   floorPlanOpen
-                    ? 'bg-[#A78BFA] text-[#0D0A16] border-[#A78BFA]'
-                    : 'bg-[#0D0A16]/82 border-white/15 hover:border-[#A78BFA]'
+                    ? 'bg-white text-black border-white'
+                    : 'bg-black/82 border-white/15 hover:border-white'
                 }`}
               >
                 <MapIcon className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
@@ -653,8 +634,8 @@ export function VirtualTourViewer({
               title="Device motion control"
               className={`p-2 sm:p-2.5 border backdrop-blur-md cursor-pointer ${
                 gyroEnabled
-                  ? 'bg-[#A78BFA] text-[#0D0A16] border-[#A78BFA]'
-                  : 'bg-[#0D0A16]/82 border-white/15 hover:border-[#A78BFA]'
+                  ? 'bg-white text-black border-white'
+                  : 'bg-black/82 border-white/15 hover:border-white'
               }`}
             >
               <Compass className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
@@ -664,7 +645,7 @@ export function VirtualTourViewer({
               onClick={() => activeViewRef.current?.offsetFov(-0.14)}
               aria-label="Zoom in"
               title="Zoom in"
-              className="hidden sm:inline-flex p-2.5 bg-[#0D0A16]/82 border border-white/15 backdrop-blur-md hover:border-[#A78BFA] cursor-pointer"
+              className="hidden sm:inline-flex p-2.5 bg-black/82 border border-white/15 backdrop-blur-md hover:border-white cursor-pointer"
             >
               <ZoomIn className="w-4 h-4" />
             </button>
@@ -673,7 +654,7 @@ export function VirtualTourViewer({
               onClick={() => activeViewRef.current?.offsetFov(0.14)}
               aria-label="Zoom out"
               title="Zoom out"
-              className="hidden sm:inline-flex p-2.5 bg-[#0D0A16]/82 border border-white/15 backdrop-blur-md hover:border-[#A78BFA] cursor-pointer"
+              className="hidden sm:inline-flex p-2.5 bg-black/82 border border-white/15 backdrop-blur-md hover:border-white cursor-pointer"
             >
               <ZoomOut className="w-4 h-4" />
             </button>
@@ -682,16 +663,16 @@ export function VirtualTourViewer({
               onClick={() => void handleShare()}
               aria-label="Copy tour link"
               title={shareCopied ? 'Link copied' : 'Copy share link'}
-              className="p-2 sm:p-2.5 bg-[#0D0A16]/82 border border-white/15 backdrop-blur-md hover:border-[#A78BFA] cursor-pointer"
+              className="p-2 sm:p-2.5 bg-black/82 border border-white/15 backdrop-blur-md hover:border-white cursor-pointer"
             >
-              <Share2 className={`w-3.5 h-3.5 sm:w-4 sm:h-4 ${shareCopied ? 'text-[#A78BFA]' : ''}`} />
+              <Share2 className={`w-3.5 h-3.5 sm:w-4 sm:h-4 ${shareCopied ? 'text-white/80' : ''}`} />
             </button>
             <button
               type="button"
               onClick={() => void toggleFullscreen()}
               aria-label={isFullscreen ? 'Exit fullscreen' : 'Enter fullscreen'}
               title={isFullscreen ? 'Exit fullscreen' : 'Fullscreen'}
-              className="p-2 sm:p-2.5 bg-[#0D0A16]/82 border border-white/15 backdrop-blur-md hover:border-[#A78BFA] cursor-pointer"
+              className="p-2 sm:p-2.5 bg-black/82 border border-white/15 backdrop-blur-md hover:border-white cursor-pointer"
             >
               {isFullscreen ? <Minimize2 className="w-3.5 h-3.5 sm:w-4 sm:h-4" /> : <Maximize2 className="w-3.5 h-3.5 sm:w-4 sm:h-4" />}
             </button>
@@ -701,7 +682,7 @@ export function VirtualTourViewer({
                 onClick={onClose}
                 aria-label="Close virtual tour"
                 title="Back"
-                className="p-2 sm:p-2.5 bg-[#0D0A16]/82 border border-white/15 backdrop-blur-md hover:border-[#A78BFA] cursor-pointer"
+                className="p-2 sm:p-2.5 bg-black/82 border border-white/15 backdrop-blur-md hover:border-white cursor-pointer"
               >
                 <X className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
               </button>
@@ -711,23 +692,23 @@ export function VirtualTourViewer({
       )}
 
       {gyroNote && entered && (
-        <div className="absolute top-24 sm:top-20 right-4 z-20 px-3 py-1.5 bg-[#0D0A16]/90 border border-amber-400/50 text-amber-200 font-mono-arch text-[10px]">
+        <div className="absolute top-24 sm:top-20 right-4 z-20 px-3 py-1.5 bg-black/90 border border-amber-400/50 text-amber-200 font-mono-arch text-[10px]">
           {gyroNote}
         </div>
       )}
 
       {/* Collapsible Floor-Plan Navigation Panel */}
       {entered && floorPlanOpen && activeFloor && (
-        <aside className="absolute top-[6.5rem] sm:top-20 left-3 sm:left-4 z-20 w-[min(320px,calc(100vw-1.5rem))] max-h-[calc(100dvh-16rem)] overflow-y-auto bg-[#0D0A16]/92 border border-[#A78BFA]/35 backdrop-blur-md p-3.5 space-y-2.5 shadow-2xl">
+        <aside className="absolute top-[6.5rem] sm:top-20 left-3 sm:left-4 z-20 w-[min(320px,calc(100vw-1.5rem))] max-h-[calc(100dvh-16rem)] overflow-y-auto bg-black/92 border border-white/35 backdrop-blur-md p-3.5 space-y-2.5 shadow-2xl">
           <div className="flex items-center justify-between gap-2">
-            <span className="font-mono-arch text-[10px] uppercase tracking-[0.14em] text-[#A78BFA]">
+            <span className="font-mono-arch text-[10px] uppercase tracking-[0.14em] text-white/80">
               Floor Plan
             </span>
             <button
               type="button"
               onClick={() => setFloorPlanOpen(false)}
               aria-label="Collapse floor plan"
-              className="p-1 text-[#A69EC2] hover:text-white cursor-pointer"
+              className="p-1 text-white/65 hover:text-white cursor-pointer"
             >
               <X className="w-3.5 h-3.5" />
             </button>
@@ -741,8 +722,8 @@ export function VirtualTourViewer({
                   onClick={() => setSelectedFloorId(f.id)}
                   className={`px-2 py-1 font-mono-arch text-[9px] uppercase border cursor-pointer ${
                     f.id === activeFloor.id
-                      ? 'bg-[#A78BFA] text-[#0D0A16] border-[#A78BFA] font-bold'
-                      : 'border-white/20 text-[#D8D3E8] hover:border-[#A78BFA]'
+                      ? 'bg-white text-black border-white font-bold'
+                      : 'border-white/20 text-white/85 hover:border-white'
                   }`}
                 >
                   {f.name}
@@ -765,8 +746,8 @@ export function VirtualTourViewer({
                     style={{ left: `${mk.x}%`, top: `${mk.y}%` }}
                     className={`absolute -translate-x-1/2 -translate-y-1/2 w-5 h-5 rounded-full border-2 flex items-center justify-center transition-transform cursor-pointer ${
                       isCurrent
-                        ? 'bg-[#A78BFA] border-[#0D0A16] scale-125 shadow-lg'
-                        : 'bg-[#0D0A16]/85 border-[#A78BFA] hover:scale-110'
+                        ? 'bg-white border-black scale-125 shadow-lg'
+                        : 'bg-black/85 border-white hover:scale-110'
                     }`}
                   >
                     <span className="w-1.5 h-1.5 rounded-full bg-white" />
@@ -775,7 +756,7 @@ export function VirtualTourViewer({
               })}
             </div>
           ) : (
-            <div className="text-[11px] text-[#A69EC2]">No floor plan uploaded for {activeFloor.name}.</div>
+            <div className="text-[11px] text-white/65">No floor plan uploaded for {activeFloor.name}.</div>
           )}
         </aside>
       )}
@@ -783,14 +764,14 @@ export function VirtualTourViewer({
       {/* Bottom Room Selector & Floor Navigation */}
       {entered && !editMode && (
         <div className="absolute bottom-0 inset-x-0 z-20 p-3 md:p-5 pointer-events-none">
-          <div className="pointer-events-auto max-w-5xl mx-auto bg-[#0D0A16]/82 border border-white/15 backdrop-blur-md p-2.5 md:p-3 space-y-2">
+          <div className="pointer-events-auto max-w-5xl mx-auto bg-black/82 border border-white/15 backdrop-blur-md p-2.5 md:p-3 space-y-2">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <div className="flex items-center gap-2">
                 <button
                   type="button"
                   onClick={() => goRelativeRoom(-1)}
                   aria-label="Previous room"
-                  className="p-1.5 border border-white/20 hover:border-[#A78BFA] cursor-pointer"
+                  className="p-1.5 border border-white/20 hover:border-white cursor-pointer"
                 >
                   <ChevronLeft className="w-4 h-4" />
                 </button>
@@ -801,7 +782,7 @@ export function VirtualTourViewer({
                   type="button"
                   onClick={() => goRelativeRoom(1)}
                   aria-label="Next room"
-                  className="p-1.5 border border-white/20 hover:border-[#A78BFA] cursor-pointer"
+                  className="p-1.5 border border-white/20 hover:border-white cursor-pointer"
                 >
                   <ChevronRight className="w-4 h-4" />
                 </button>
@@ -816,8 +797,8 @@ export function VirtualTourViewer({
                       onClick={() => setSelectedFloorId(f.id)}
                       className={`inline-flex items-center gap-1 px-2.5 py-1 font-mono-arch text-[9px] uppercase border cursor-pointer ${
                         f.id === selectedFloorId
-                          ? 'bg-[#A78BFA] text-[#0D0A16] border-[#A78BFA] font-bold'
-                          : 'border-white/20 text-[#D8D3E8] hover:border-[#A78BFA]'
+                          ? 'bg-white text-black border-white font-bold'
+                          : 'border-white/20 text-white/85 hover:border-white'
                       }`}
                     >
                       <Layers className="w-3 h-3" />
@@ -827,7 +808,7 @@ export function VirtualTourViewer({
                 <button
                   type="button"
                   onClick={() => setRoomStripOpen((v) => !v)}
-                  className="px-2.5 py-1 font-mono-arch text-[9px] uppercase border border-white/20 text-[#A69EC2] hover:text-white cursor-pointer"
+                  className="px-2.5 py-1 font-mono-arch text-[9px] uppercase border border-white/20 text-white/65 hover:text-white cursor-pointer"
                 >
                   {roomStripOpen ? 'Hide Rooms' : 'Show Rooms'}
                 </button>
@@ -848,8 +829,8 @@ export function VirtualTourViewer({
                       onClick={() => navigateToScene(sc.id)}
                       className={`group shrink-0 w-32 md:w-36 text-left border transition-colors cursor-pointer overflow-hidden ${
                         active
-                          ? 'border-[#A78BFA] bg-[#A78BFA]/20'
-                          : 'border-white/15 bg-black/30 hover:border-[#A78BFA]/60'
+                          ? 'border-white bg-white/20'
+                          : 'border-white/15 bg-black/30 hover:border-white/60'
                       }`}
                     >
                       <div className="h-14 w-full bg-[#181326] overflow-hidden">
@@ -879,12 +860,12 @@ export function VirtualTourViewer({
         ref={infoDialogRef}
         aria-labelledby="vt-info-title"
         onClose={() => setActiveInfoHotspot(null)}
-        className="m-auto w-[min(460px,calc(100vw-2rem))] bg-[#141022] text-[#F4F2FB] border border-[#A78BFA]/45 p-0 shadow-2xl backdrop:bg-black/70"
+        className="m-auto w-[min(460px,calc(100vw-2rem))] bg-black text-white border border-white/45 p-0 shadow-2xl backdrop:bg-black/70"
       >
         {activeInfoHotspot && (
           <div className="p-6 space-y-4">
             <div className="flex items-start justify-between gap-3">
-              <div className="flex items-center gap-2 text-[#A78BFA] font-mono-arch text-[10px] uppercase tracking-[0.16em]">
+              <div className="flex items-center gap-2 text-white/80 font-mono-arch text-[10px] uppercase tracking-[0.16em]">
                 {getHotspotIcon(activeInfoHotspot.icon)}
                 <span>Architectural Note</span>
               </div>
@@ -892,7 +873,7 @@ export function VirtualTourViewer({
                 type="button"
                 aria-label="Close details"
                 onClick={() => infoDialogRef.current?.close()}
-                className="p-1 text-[#A69EC2] hover:text-white cursor-pointer"
+                className="p-1 text-white/65 hover:text-white cursor-pointer"
               >
                 <X className="w-4 h-4" />
               </button>
@@ -907,7 +888,7 @@ export function VirtualTourViewer({
                 className="w-full h-44 object-cover border border-white/15"
               />
             )}
-            <p className="text-sm text-[#D8D3E8] leading-relaxed whitespace-pre-line">
+            <p className="text-sm text-white/85 leading-relaxed whitespace-pre-line">
               {activeInfoHotspot.infoBody || 'Details pending studio verification.'}
             </p>
           </div>
@@ -918,18 +899,18 @@ export function VirtualTourViewer({
       <dialog
         ref={projectDialogRef}
         aria-labelledby="vt-project-title"
-        className="m-auto w-[min(500px,calc(100vw-2rem))] bg-[#141022] text-[#F4F2FB] border border-[#A78BFA]/45 p-6 shadow-2xl backdrop:bg-black/70"
+        className="m-auto w-[min(500px,calc(100vw-2rem))] bg-black text-white border border-white/45 p-6 shadow-2xl backdrop:bg-black/70"
       >
         <div className="space-y-4">
           <div className="flex items-start justify-between gap-3">
-            <span className="font-mono-arch text-[10px] uppercase tracking-[0.18em] text-[#A78BFA]">
+            <span className="font-mono-arch text-[10px] uppercase tracking-[0.18em] text-white/80">
               {tour.category} · {tour.location}
             </span>
             <button
               type="button"
               aria-label="Close project overview"
               onClick={() => projectDialogRef.current?.close()}
-              className="p-1 text-[#A69EC2] hover:text-white cursor-pointer"
+              className="p-1 text-white/65 hover:text-white cursor-pointer"
             >
               <X className="w-4 h-4" />
             </button>
@@ -938,12 +919,12 @@ export function VirtualTourViewer({
             {tour.title}
           </h2>
           {tour.isDemo && (
-            <div className="p-2.5 border border-[#A78BFA]/40 bg-[#A78BFA]/10 font-mono-arch text-[10px] text-[#E9D5FF]">
+            <div className="p-2.5 border border-white/40 bg-white/10 font-mono-arch text-[10px] text-white">
               Demonstration Virtual Tour using representative ASK Studio studio visuals.
             </div>
           )}
-          <p className="text-sm text-[#D8D3E8] leading-relaxed">{tour.description}</p>
-          <div className="pt-2 border-t border-white/10 flex flex-wrap gap-4 font-mono-arch text-[10px] uppercase text-[#A69EC2]">
+          <p className="text-sm text-white/85 leading-relaxed">{tour.description}</p>
+          <div className="pt-2 border-t border-white/10 flex flex-wrap gap-4 font-mono-arch text-[10px] uppercase text-white/65">
             <span>{orderedFloors.length} Floor(s)</span>
             <span>{orderedScenes.length} Panorama(s)</span>
             <span>Keyboard: Arrows · +/- · [ / ] · F</span>

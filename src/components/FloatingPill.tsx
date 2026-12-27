@@ -33,10 +33,10 @@ export function FloatingPill({ state, visible, onScrollToSection }: FloatingPill
       <button
         type="button"
         onClick={handleClick}
-        className="flex items-center gap-3 bg-[#090710]/92 text-[#F4F2FB] border border-[#A78BFA]/30 px-5 py-2.5 rounded-full text-[11px] md:text-xs tracking-[0.14em] uppercase backdrop-blur-md shadow-xl hover:border-[#A78BFA] transition-colors cursor-pointer whitespace-nowrap"
+        className="flex items-center gap-3 bg-[var(--ink-primary)] text-[var(--bg-page)] border border-[var(--border-strong)] px-5 py-2.5 rounded-full text-[11px] md:text-xs tracking-[0.14em] uppercase shadow-xl hover:opacity-85 transition-opacity cursor-pointer whitespace-nowrap"
       >
         <span className="max-w-[180px] sm:max-w-none truncate">{state.label}</span>
-        <span className="text-[#A78BFA]">|</span>
+        <span className="opacity-50">|</span>
         <span className="font-mono-arch text-[10px] tracking-[0.16em]">{state.actionLabel}</span>
       </button>
     </div>

@@ -3,7 +3,6 @@ import { usePageTransition } from './PageTransition';
 import { ResolvedImage } from './ResolvedImage';
 import { ResolvedVideo } from './ResolvedVideo';
 import { SplitLines } from './motion/SplitLines';
-import { SplitWords } from './motion/SplitWords';
 import { CornerTicks } from './motion/CornerTicks';
 import { isDarkHexColor, sanitizeUrl } from '../lib/security';
 
@@ -72,9 +71,7 @@ export function CmsCustomSections({ sections }: CmsCustomSectionsProps) {
                   ) : null}
                 </div>
                 {sec.body && (
-                  <p className="mt-5 max-w-2xl text-sm md:text-base opacity-80 leading-relaxed">
-                    {sec.body}
-                  </p>
+                  <div className="hidden" aria-hidden="true" />
                 )}
               </div>
             </section>
@@ -96,11 +93,10 @@ export function CmsCustomSections({ sections }: CmsCustomSectionsProps) {
                     </div>
                   )}
                   {sec.heading && (
-                    <h2 className="font-display text-3xl sm:text-5xl leading-[1.0] mb-3">
+                    <h2 className="ask-heading text-3xl sm:text-5xl leading-[1.0]">
                       {sec.heading}
                     </h2>
                   )}
-                  {sec.body && <p className="text-sm opacity-80 max-w-xl">{sec.body}</p>}
                 </div>
                 {sec.buttons && sec.buttons.length > 0 && (
                   <div className="flex flex-wrap gap-3">
@@ -165,11 +161,8 @@ export function CmsCustomSections({ sections }: CmsCustomSectionsProps) {
                   <SplitLines
                     lines={[sec.heading]}
                     as="h2"
-                    className="font-display text-4xl sm:text-5xl leading-[1.02] mb-4"
+                    className="ask-heading text-4xl sm:text-5xl leading-[1.02] mb-6"
                   />
-                )}
-                {sec.body && (
-                  <SplitWords text={sec.body} className="text-sm md:text-base opacity-80 leading-relaxed mb-6" />
                 )}
                 {sec.buttons && sec.buttons.length > 0 && (
                   <div className="flex flex-wrap gap-3">

@@ -8,7 +8,6 @@ import {
   Compass,
   Download,
   Eye,
-  Layers,
   Lock,
   MapPin,
   Maximize2,
@@ -22,9 +21,7 @@ import { Navbar } from '../components/Navbar';
 import { Footer } from '../components/Footer';
 import { SectionSubNav } from '../components/SectionSubNav';
 import { SplitLines } from '../components/motion/SplitLines';
-import { SplitWords } from '../components/motion/SplitWords';
 import { HairlineRule } from '../components/motion/HairlineRule';
-import { CornerTicks } from '../components/motion/CornerTicks';
 import { usePageTransition } from '../components/PageTransition';
 import { useDocumentMeta } from '../hooks/useDocumentMeta';
 import { useLenis } from '../hooks/useLenis';
@@ -293,48 +290,24 @@ export function BlueprintsPage() {
           />
           {/* Header */}
           <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6 pb-8">
-            <div>
-              <SplitLines
-                lines={['Technical Drawing Archive · PDF / PNG / JPG']}
-                as="div"
-                triggerOnScroll={false}
-                className="font-mono-arch text-xs tracking-[0.2em] uppercase text-[#77746E] mb-3"
-              />
-              <SplitLines
-                lines={['Architectural Blueprints']}
-                as="h1"
-                triggerOnScroll={false}
-                className="font-display text-5xl sm:text-6xl md:text-7xl leading-[0.95]"
-              />
-            </div>
+            <SplitLines
+              lines={['Blueprints']}
+              as="h1"
+              triggerOnScroll={false}
+              className="ask-heading text-5xl sm:text-6xl md:text-7xl leading-[0.94]"
+            />
 
             {selectedProject && (
-              <div className="flex flex-wrap items-center gap-2.5">
-                <button
-                  type="button"
-                  onClick={() => transitionTo(`/locations?project=${selectedProject.id}`)}
-                  className="flex items-center gap-2 px-3.5 py-2 border border-[#242421]/25 font-mono-arch text-[11px] uppercase tracking-[0.12em] hover:border-[#A78BFA] hover:text-[#A78BFA] transition-colors cursor-pointer"
-                >
-                  <MapPin className="w-3.5 h-3.5" />
-                  <span>Location</span>
-                </button>
-                <button
-                  type="button"
-                  onClick={() => transitionTo(`/models?project=${selectedProject.id}`)}
-                  className="flex items-center gap-2 px-3.5 py-2 border border-[#242421]/25 font-mono-arch text-[11px] uppercase tracking-[0.12em] hover:border-[#A78BFA] hover:text-[#A78BFA] transition-colors cursor-pointer"
-                >
-                  <Layers className="w-3.5 h-3.5" />
-                  <span>3D Model</span>
-                </button>
-              </div>
+              <button
+                type="button"
+                onClick={() => transitionTo(`/locations?project=${selectedProject.id}`)}
+                className="self-start lg:self-auto flex items-center gap-2 px-3.5 py-2 rounded-[var(--radius-md)] border border-[var(--border-strong)] font-mono-arch text-[11px] uppercase tracking-[0.12em] hover:bg-[var(--ink-primary)] hover:text-[var(--bg-page)] transition-colors cursor-pointer"
+              >
+                <MapPin className="w-3.5 h-3.5" />
+                <span>Location</span>
+              </button>
             )}
           </div>
-
-          <SplitWords
-            text="Browse coordinated floor plans, elevations, sections, site plans, structural drawings, and MEP layouts organized by project. Pan, zoom, and inspect sheets with controlled studio distribution."
-            triggerOnScroll={false}
-            className="text-sm md:text-base text-[#77746E] max-w-3xl mb-10"
-          />
 
           <HairlineRule className="mb-8" />
 
@@ -561,13 +534,7 @@ export function BlueprintsPage() {
                 className={`relative overflow-hidden select-none touch-none flex items-center justify-center ${
                   isDragging ? 'cursor-grabbing' : 'cursor-grab'
                 } ${isFullscreen ? 'flex-1' : 'h-[440px] sm:h-[520px] md:h-[560px]'}`}
-                style={{
-                  backgroundImage:
-                    'linear-gradient(to right, rgba(167,139,250,0.06) 1px, transparent 1px), linear-gradient(to bottom, rgba(167,139,250,0.06) 1px, transparent 1px)',
-                  backgroundSize: '36px 36px',
-                }}
               >
-                <CornerTicks tone="light" />
 
                 {selectedDoc && resolvedUrl ? (
                   <div

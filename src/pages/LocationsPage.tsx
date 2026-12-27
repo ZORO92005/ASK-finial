@@ -2,14 +2,12 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import L from 'leaflet';
 import 'leaflet/dist/leaflet.css';
-import { Compass, ExternalLink, FileText, Layers, MapPin, Navigation } from 'lucide-react';
+import { Compass, ExternalLink, FileText, MapPin, Navigation } from 'lucide-react';
 import { Navbar } from '../components/Navbar';
 import { Footer } from '../components/Footer';
 import { SectionSubNav } from '../components/SectionSubNav';
 import { SplitLines } from '../components/motion/SplitLines';
-import { SplitWords } from '../components/motion/SplitWords';
 import { HairlineRule } from '../components/motion/HairlineRule';
-import { CornerTicks } from '../components/motion/CornerTicks';
 import { ResolvedImage } from '../components/ResolvedImage';
 import { usePageTransition } from '../components/PageTransition';
 import { useTheme } from '../components/ThemeProvider';
@@ -189,31 +187,30 @@ export function LocationsPage() {
                 position:absolute;left:0;top:0;width:8px;height:8px;
                 transform:translate(-50%,-50%);
                 border-radius:9999px;
-                background:${isActive ? '#A78BFA' : '#F4F2FB'};
-                border:2px solid #0D0A16;
-                box-shadow:0 0 0 2px ${isActive ? '#F4F2FB' : 'rgba(167,139,250,0.85)'};
+                background:${isActive ? '#FFFFFF' : '#000000'};
+                border:2px solid ${isActive ? '#000000' : '#FFFFFF'};
+                box-shadow:0 0 0 1px ${isActive ? '#FFFFFF' : '#000000'};
               "></span>
               <div style="
                 position:absolute;left:${offsetX}px;top:${offsetY}px;
                 display:inline-flex;align-items:center;gap:6px;
                 width:max-content;
                 padding:5px 10px;
-                background:${isActive ? '#A78BFA' : '#181424'};
-                color:${isActive ? '#0D0A16' : '#F4F2FB'};
-                border:1.5px solid ${isActive ? '#F4F2FB' : '#A78BFA'};
+                background:${isActive ? '#FFFFFF' : '#000000'};
+                color:${isActive ? '#000000' : '#FFFFFF'};
+                border:1.5px solid ${isActive ? '#000000' : '#FFFFFF'};
                 border-radius:var(--radius-xs);
                 font-family:var(--font-mono-arch);
                 font-size:11px;
                 line-height:1.1;
-                letter-spacing:0.08em;
-                box-shadow:0 8px 24px rgba(0,0,0,0.32);
+                letter-spacing:0.06em;
+                box-shadow:0 6px 18px rgba(0,0,0,0.34);
                 white-space:nowrap;
                 transform:translate(-50%,-100%);
                 transition:transform 0.2s ease, background-color 0.2s ease;
               ">
-                <span style="width:6px;height:6px;flex-shrink:0;background:${isActive ? '#0D0A16' : '#A78BFA'};display:inline-block;"></span>
-                <span style="font-weight:700;flex-shrink:0;">${safeIndex}</span>
-                <span style="opacity:0.9;flex-shrink:0;">${safeDistrict}</span>
+                <span style="color:${isActive ? '#000000' : '#FFFFFF'};font-weight:700;opacity:1;flex-shrink:0;">${safeIndex}</span>
+                <span style="color:${isActive ? '#000000' : '#FFFFFF'};font-weight:500;opacity:1;flex-shrink:0;">${safeDistrict}</span>
               </div>
             </div>
           `,
@@ -290,20 +287,12 @@ export function LocationsPage() {
           />
           {/* Header */}
           <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6 pb-8">
-            <div>
-              <SplitLines
-                lines={['Geographic Directory · Spatial Index']}
-                as="div"
-                triggerOnScroll={false}
-                className="font-mono-arch text-xs tracking-[0.2em] uppercase text-[#77746E] mb-3"
-              />
-              <SplitLines
-                lines={['Project Locations']}
-                as="h1"
-                triggerOnScroll={false}
-                className="font-display text-5xl sm:text-6xl md:text-7xl leading-[0.95]"
-              />
-            </div>
+            <SplitLines
+              lines={['Locations']}
+              as="h1"
+              triggerOnScroll={false}
+              className="ask-heading text-5xl sm:text-6xl md:text-7xl leading-[0.94]"
+            />
 
             <div className="flex flex-wrap gap-2">
               {STATUS_FILTERS.map((status) => (
@@ -311,10 +300,10 @@ export function LocationsPage() {
                   key={status}
                   type="button"
                   onClick={() => setStatusFilter(status)}
-                  className={`px-3.5 py-2 font-mono-arch text-[11px] uppercase tracking-[0.1em] border transition-colors cursor-pointer ${
+                  className={`px-3.5 py-2 rounded-[var(--radius-md)] font-mono-arch text-[11px] uppercase tracking-[0.1em] border transition-colors cursor-pointer ${
                     statusFilter === status
-                      ? 'bg-[#242421] text-[#F4F2ED] border-[#242421]'
-                      : 'border-[#242421]/20 hover:border-[#242421]'
+                      ? 'bg-[var(--ink-primary)] text-[var(--bg-page)] border-[var(--ink-primary)]'
+                      : 'border-[var(--border-subtle)] hover:border-[var(--ink-primary)]'
                   }`}
                 >
                   {status}
@@ -323,23 +312,14 @@ export function LocationsPage() {
             </div>
           </div>
 
-          <SplitWords
-            text="Explore ASK Architectural Studio commissions plotted across Bilaspur and central India. Select any architectural marker to inspect site context, launch Google Maps directions, or jump directly to the project's 3D model and blueprint set."
-            triggerOnScroll={false}
-            className="text-sm md:text-base text-[#77746E] max-w-3xl mb-10"
-          />
-
           <HairlineRule className="mb-10" />
 
-          {/* Map + Project Information Panel */}
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 mb-16">
-            {/* Interactive Map Viewport (keep ask-map-dark on wrapper so React never overwrites Leaflet's container classes) */}
-            <div className={`lg:col-span-7 relative border border-[#242421]/20 bg-[#D9D5CD] min-h-[420px] md:min-h-[560px] flex flex-col overflow-hidden ${isDark ? 'ask-map-dark' : ''}`}>
-              <CornerTicks />
+            <div className={`lg:col-span-7 relative border border-[var(--border-subtle)] rounded-[var(--radius-xl)] bg-[var(--bg-surface)] min-h-[420px] md:min-h-[560px] flex flex-col overflow-hidden ${isDark ? 'ask-map-dark' : 'ask-map-light'}`}>
               <div
                 ref={mapContainerRef}
                 className="w-full flex-1 min-h-[420px] md:min-h-[560px] z-10"
-                aria-label="Interactive Project Location Map"
+                aria-label="Project Location Map"
               />
               {tileError && (
                 <div className="absolute top-3 left-3 right-3 sm:right-auto z-[401] bg-[#242421]/92 text-[#F4F2ED] border border-[#A78BFA]/40 px-3 py-2 font-mono-arch text-[10px]">
@@ -401,30 +381,15 @@ export function LocationsPage() {
                     {selectedProject.title}
                   </h2>
 
-                  <div className="flex items-start gap-2 text-xs font-mono-arch text-[#77746E] mb-4">
-                    <MapPin className="w-4 h-4 shrink-0 text-[#A78BFA] mt-0.5" />
+                  <div className="flex items-start gap-2 text-xs font-mono-arch text-[var(--ink-muted)] mb-6">
+                    <MapPin className="w-4 h-4 shrink-0 mt-0.5" />
                     <div>
                       <div>{selectedProject.coordinates.address}</div>
                       <div className="mt-1 opacity-80">
-                        GPS: {selectedProject.coordinates.lat.toFixed(4)}° N,{' '}
+                        {selectedProject.coordinates.lat.toFixed(4)}° N,{' '}
                         {selectedProject.coordinates.lng.toFixed(4)}° E
                       </div>
                     </div>
-                  </div>
-
-                  <p className="text-sm text-[#77746E] leading-relaxed mb-5">
-                    {selectedProject.summary}
-                  </p>
-
-                  <div className="flex flex-wrap gap-1.5 mb-6">
-                    {selectedProject.scope.map((item) => (
-                      <span
-                        key={item}
-                        className="font-mono-arch text-[10px] uppercase tracking-[0.1em] border border-[#242421]/20 px-2.5 py-1"
-                      >
-                        {item}
-                      </span>
-                    ))}
                   </div>
                 </div>
               ) : (
@@ -451,30 +416,21 @@ export function LocationsPage() {
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
                     <button
                       type="button"
-                      onClick={() => transitionTo(`/models?project=${selectedProject.id}`)}
-                      className="flex items-center justify-center gap-2 px-3.5 py-2.5 border border-[#242421]/25 font-mono-arch text-[11px] uppercase tracking-[0.12em] hover:border-[#A78BFA] hover:text-[#A78BFA] transition-colors cursor-pointer"
-                    >
-                      <Layers className="w-3.5 h-3.5" />
-                      <span>3D Model</span>
-                    </button>
-                    <button
-                      type="button"
                       onClick={() => transitionTo(`/blueprints?project=${selectedProject.id}`)}
-                      className="flex items-center justify-center gap-2 px-3.5 py-2.5 border border-[#242421]/25 font-mono-arch text-[11px] uppercase tracking-[0.12em] hover:border-[#A78BFA] hover:text-[#A78BFA] transition-colors cursor-pointer"
+                      className="flex items-center justify-center gap-2 px-3.5 py-2.5 border border-[var(--border-strong)] rounded-[var(--radius-md)] font-mono-arch text-[11px] uppercase tracking-[0.12em] hover:bg-[var(--ink-primary)] hover:text-[var(--bg-page)] transition-colors cursor-pointer"
                     >
                       <FileText className="w-3.5 h-3.5" />
                       <span>Blueprints</span>
                     </button>
+                    <button
+                      type="button"
+                      onClick={() => transitionTo(`/projects/${selectedProject.slug}`)}
+                      className="flex items-center justify-center gap-2 px-3.5 py-2.5 border border-[var(--border-strong)] rounded-[var(--radius-md)] font-mono-arch text-[11px] uppercase tracking-[0.12em] hover:bg-[var(--ink-primary)] hover:text-[var(--bg-page)] transition-colors cursor-pointer"
+                    >
+                      <Compass className="w-3.5 h-3.5" />
+                      <span>Project</span>
+                    </button>
                   </div>
-
-                  <button
-                    type="button"
-                    onClick={() => transitionTo(`/projects/${selectedProject.slug}`)}
-                    className="w-full flex items-center justify-center gap-2 px-3.5 py-2.5 border border-[#242421]/15 font-mono-arch text-[11px] uppercase tracking-[0.12em] text-[#77746E] hover:text-[#242421] hover:border-[#242421]/40 transition-colors cursor-pointer"
-                  >
-                    <Compass className="w-3.5 h-3.5" />
-                    <span>Open Full Project Dossier</span>
-                  </button>
                 </div>
               )}
             </aside>

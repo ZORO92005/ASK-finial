@@ -50,7 +50,7 @@ export function SmartCursor() {
         label ? 'opacity-100' : 'opacity-0'
       }`}
     >
-      <div className="bg-[#242421]/92 text-[#F4F2ED] border border-[#A78BFA]/45 px-3 py-1 rounded-full font-mono-arch text-[10px] tracking-[0.16em] uppercase backdrop-blur-sm shadow-lg">
+      <div className="bg-[var(--ink-primary)] text-[var(--bg-page)] px-3 py-1 rounded-full font-mono-arch text-[10px] tracking-[0.16em] uppercase shadow-lg">
         {label}
       </div>
     </div>
